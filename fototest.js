@@ -1,0 +1,20 @@
+const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), { execSync } = require('child_process'); (async () => {
+ const S = __dirname + '/fotokarta/', srv = http.createServer((q, r) => { const f = S + (q.url === '/' ? 'index.html' : q.url.slice(1)); fs.existsSync(f) ? r.end(fs.readFileSync(f)) : (r.statusCode = 404, r.end()); }).listen(8123);
+ const dir = process.env.TMP_; execSync(`python3 -c "
+from PIL import Image
+import math
+N=256*2**19;M=.29858*math.cos(math.radians(55.6715))
+def ll(x,z):
+  lo=(x/M+281270*256+1024)/N*360-180;y=(z/M+164099*256+1024)/N;return math.degrees(math.atan(math.sinh(math.pi*(1-2*y)))),lo
+dms=lambda d:(int(d),int(d*60%60),round(d*3600%60,4))
+la,lo=ll(134,88);im=Image.open('${__dirname}/f_roof.png').convert('RGB');e=Image.Exif();g=e.get_ifd(0x8825);g.update({1:'N',2:dms(la),3:'E',4:dms(lo),17:90.0});im.save('${dir}/gps.jpg',exif=e)
+im.save('${dir}/plain.jpg')"`);
+ const b = await chromium.launch(), run = async (name, opt) => { const c = await b.newContext(opt), p = await c.newPage(), out = []; p.on('pageerror', e => out.push('ERR ' + e.message)); await p.addInitScript(() => { const docs = JSON.parse(localStorage.d || '{}'), subs = [], fire = () => { localStorage.d = JSON.stringify(docs); subs.forEach(f => f({ docs: Object.entries(docs).map(([id, v]) => ({ id, data: () => v })), metadata: {} })); }; let n = 0; window.docs = docs; window.up = {}; window.claude = { use: async k => k === 'db' ? { doc: p => ({ set: async v => { docs[p.slice(6)] = JSON.parse(JSON.stringify(v)); fire(); }, delete: async () => { delete docs[p.slice(6)]; fire(); } }), collection: () => ({ onSnapshot: f => { subs.push(f); setTimeout(fire, 20); } }) } : { upload: async b => { const id = 'a' + ++n; up[id] = b.size; return { id, url: '/_blob/' + id }; }, delete: async i => { delete up[i]; } } }; });
+  await p.goto('http://localhost:8123/'); await p.waitForTimeout(900); await p.screenshot({ path: `k_${name}1.png` }); const v = p.viewportSize(), mx = v.width / 2 | 0, my = v.height * .45 | 0, D = () => p.evaluate(() => Object.values(docs)), shape = d => d.map(q => [q.x, q.z, q.dir, q.note, q.photos.length].join());
+  await p.setInputFiles('#f', [dir + '/gps.jpg', dir + '/plain.jpg', dir + '/plain.jpg']); await p.waitForTimeout(900); out.push('gps ' + shape(await D())); await p.screenshot({ path: `k_${name}2.png` });
+  await p.mouse.click(mx, my); await p.waitForTimeout(700); await p.click('#same'); await p.waitForTimeout(900); out.push('placed ' + shape(await D())); await p.fill('#note', 'Cykelstället'); await p.waitForTimeout(700); await p.screenshot({ path: `k_${name}3.png` });
+  const bx = await p.evaluate(() => { const c = document.querySelector('#box').getBoundingClientRect(); return c.top; }); out.push('box top ' + (bx | 0));
+  const pinY = v.width < 680 ? 0.3 * v.height : my; const up = my > v.height * .38 && v.width < 680 ? pinY : my; await p.mouse.move(mx, up - 94); await p.mouse.down(); await p.mouse.move(mx + 80, up, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(200); out.push('turned ' + shape(await D())); await p.mouse.move(mx, up - 34); await p.mouse.down(); await p.mouse.move(mx + 30, up - 34, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(200); out.push('moved ' + shape(await D()));
+  await p.click('#x'); for (let i = 0; i < 4; i++) await p.click('#in'); await p.waitForTimeout(300); await p.screenshot({ path: `k_${name}4.png` }); await p.mouse.click(mx, my + 60); await p.waitForTimeout(100); out.push('box ' + await p.evaluate(() => [!document.querySelector('#box').hidden, document.querySelector('#h').textContent])); await p.click('#x'); out.push('unsaved kept out ' + (await D()).length);
+  await p.reload(); await p.waitForTimeout(800); out.push('after reload ' + shape(await D()) + ' | ' + await p.textContent('#cnt')); console.log(name + '\n ' + out.join('\n ')); await c.close(); };
+ await Promise.all([run('mob', { ...devices['iPhone 13'], defaultBrowserType: undefined }), run('dat', { viewport: { width: 1100, height: 700 } })]); await b.close(); srv.close(); })();

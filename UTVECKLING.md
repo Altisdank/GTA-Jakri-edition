@@ -1,0 +1,66 @@
+# Hur spelet är byggt
+
+    bash build.sh src jakriborg.html      # hämtar three 0.170 och esbuild 0.24 första gången
+    node check.js jakriborg.html chk.png
+
+Allt hamnar i en enda HTML-fil som fungerar utan internet.
+
+## Filer i `src/`
+- `city.json`: kartan (byggnader, gator, mur, järnväg, bro, förskola, butikslägen, torg).
+- `houses.js`: husen. `ST` är färgerna i Jakriborg (index 0 = mataffärens hus, 1 = rosa hörnhuset), `EAST` andra sidan järnvägen. Sätter `CITY.corner` = `{w, p, at, dir}` för hörnet vid Hansavägen.
+- `world.js`: mark, järnväg, Stationsbron, stadsmur, skyltfönster, skyltar, lyktor, förskola. Returnerar bland annat `spots` och `doors` (`doors.mat` = `{x, z, a}` framför Matöppets dörr, tänkt för rånet).
+- `life.js`: folk, bilar, tåg. `create(...)` ger `{folk, cars, hit, bump, bell, update}`. Folk är instansade kroppsdelar (`B.*`), bilar `A.*`. Barnen har `kid: 1`. I dag kliver folk åt sidan för cykeln.
+- `bike.js`: cykelfysik, cyklist, ljud. `env = {segs, posts, cars, people, surface, bounds}`.
+- `main.js`: styrning, kamera, minikarta, målpil, spelslinga. `window.twin` är testkroken (`sim(sek, tyst, fps)` med flera).
+
+Koordinater: x öster, z söder, y upp, meter. Riktning `a`: framåt = (sin a, cos a), lokal +x = förarens vänster. Fysik i fast 120 Hz.
+
+
+## Tester
+Kräver Playwright och Chromium. Kör högst två eller tre samtidigt, de flesta tar under en minut.
+`check.js` (startar, inga fel), `phys.js` (cykel), `ride.js` (cykla genom byn), `traffic.js` (bilar), `gta.js` (gå, slåss, köra), `input.js` (styrning), `hall.js` och `inne.js` (inomhus), `perf.js` (fart).
+
+## JakriGTA v2
+- `src/ice.js`: isprinsessans trick (isfläckar, isskott, hagel, istaggar, infrysning). `src/cops.js`: efterlyst-stjärnor, polisbilar som hittar vägen, poliser till fots, gripen. `src/nav.js`: rutnät för vägval (gående/bil).
+- `src/game.js`: ny bilmotor i `drive(c, I)` (växlar, viktförskjutning, däckkurva, sladdhjälp), samma motor driver polisbilarna. Barnen: `on.royal` kastar omkull spelaren, inget biter på dem.
+- `src/world.js`: trappor, perronger, höjd via `floorAt`, bänken `bench`, vete och vägskylt vid Hansavägen. `src/life.js`: fyra tåg, trafikslingor runt och in i Jakriborg.
+- Rättat: ett platt lock (rälsband i markhöjd) låg över spåren och dolde dem.
+- Test: `node new.js [kids kidcar ice cops chase train traf close corner]`.
+
+## Svarta hus och hack (rättat)
+- Orsak: ritade bilder låg i grafikminnet och blev tomma när grafiken startade om. Nu skapas alla 2D-canvasar med `willReadFrequently: true`, och texturerna skickas om vid `webglcontextrestored`. `node tri.js` härmar felet (lost.png).
+- `life.cull(cam)` kopierar bara synliga personer och bilar till de ritade meshlistorna. Anropa alltid `cull()` i main.js före `renderer.render`, annars visar three förra bildens lista.
+- `STEPS` i main.js sänker kvaliteten i sex steg när det går trögt. `node lv.js` mäter varje steg.
+
+## Version 3: fysik, polis, saker som går sönder, blod
+
+- `src/smash.js`: allt som går att köra ner (`props` i `world.js`: vikt, fart som bil/cykel behöver, form). Bakas in i stadens stora modeller; vid träff nollas just den biten, kollisionen tas bort och saken blir en egen tumlande låda. Lagas efter 90 s när spelaren är långt bort. Träd, hus, spårkant, lekplats och barnens bänk är fasta.
+- `src/gore.js`: droppar, fläckar, släpspår, pölar, sår och fläckar på bilen. Aldrig på prinsen och prinsessan.
+- `src/rag.js`: `hulls` är bilar i rörelse, så att kroppar glider upp på huv och tak.
+- Bilen tappar ungefär 1 % fart per person, cykeln ungefär 10 %. Slowmotion är borttagen.
+- `src/cops.js`: 1 bil vid 1 till 2 stjärnor, högst 2 vid 3. Skickas efter 8 s, letar där du senast sågs, ger upp efter 8 s utan att se dig.
+- Hack: shaders, texturer och modeller laddas före start, cykeln glider längs väggar, skuggor stängs av utan att shaders byggs om.
+- Placeringen av cykelställ, staket, papperskorgar och kafébord är gissad och bör rättas efter foton.
+- Tester: `hit_props.js`, `hit_gore.js`, `hit_cops.js`, `jank.js`, `load.js <fil>`. Kör högst två webbläsare samtidigt.
+
+## Fusk
+
+`src/cheat.js`: Flyga, Ingen tyngdkraft, Superstyrka, Odödlig, Ingen polis. Knappen Fusk eller M öppnar listan, 1 till 5 slår av och på, koderna FLYG, SVÄV, STARK, ODÖD och LUGN går att skriva. `top(x, z, max)` ger takhöjden och byggs första gången ett fusk slås på. `air.g` är tyngdkraften för kroppar och lösa saker. Bilar och cykel stannar på marken. Test: `node fusk.js`.
+
+## Fotokartan
+
+`fotokarta/` är en egen sida där bilder läggs på rätt plats. `topview.js` ritar spelet rakt uppifrån till `ovan0-3.jpg`. Platserna sparas i samlingen `spots` med samma koordinater som spelet: x österut, z söderut i meter, `dir` i radianer medurs från norr. Test: `TMP_=<mapp> node fototest.js`.
+
+## Hansavägen och trapphuset (utkast)
+Byggt efter foton. Allt ligger i `src/hansa.js`: `H` är listan med husen från öster till väster (bredd, färger, fönster, balkonger, rör), `prepare` flyttar vägen lite och öppnar husets golvyta så att man kan gå in, `inner` är portik, hall, trappa och korridorer med ljuset målat i hörnfärgerna. `room(x, z)` ger golvhöjd och takhöjd inomhus. Husen 1–8 är gjorda efter foton, 9–15 är delvis gissade. Foton, namn, husnummer och bilnummer ska aldrig in i spelet (utom Passatens skylt).
+Test: `node hall.js` går hela vägen in, upp och ut igen. `node draft.js ost tre port valv hall trapp korr upp` tar bilder.
+
+## Version 5: hiss, lägenheter, Passaten, kafeterian
+- `src/inside.js`: allt som rör sig inomhus. `cell(x, z, y)` ger golv och tak per våning, `step` är kollisionen, `doors` de tio lägenhetsdörrarna, `lift` hissen (E, 2, 3), `HATCH` luckan till taket. Byggs efter att staden bakats ihop, så att dörrar och hiss kan röra sig. Möblerna är påhittade.
+- `src/tank.js`: röda Passaten (`HOME` är parkeringen) och pansarvagnen. Nyckeln (`KEY`) hänger i hissen och åker med den. Kanonen fungerar inte vid förskolan och barnen kan aldrig träffas.
+- Hjärups Cafeteria i `src/world.js`: skylt, meny och bord. Adressen är Köpmannagatan 12-14, men vilket hus i spelet det är och hur fasaden ser ut är gissat.
+- Test: `node inne.js [lift doors nyckel tank cars caf pics]`.
+- `jank.js` behöver filnamn och tar för lång tid i ett svep: `node jank.js jakriborg.html load car`, sen `bike foot`, `wall bwall`, `cam prog`, `cpu cost`.
+
+## Kvar
+Gården med de röda husen, resten av Hansavägen, Matöppet invändigt och rån, snyggare grafik, APK och EXE.
