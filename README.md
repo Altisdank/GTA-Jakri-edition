@@ -2,7 +2,7 @@
 
 Ett litet öppet 3D-spel i webbläsaren som utspelar sig i Jakriborg i Hjärup. Byggt med three.js på kartdata.
 
-## [Spela här](https://claude.ai/artifact/UwJj2mCuE1h6Jnzkjwz3kz)
+## [Spela här](https://altisdank.com/GTA-Jakri-edition/)
 
 Det går också att ladda ner `jakriborg.html` och öppna den i en webbläsare. Den fungerar utan internet.
 

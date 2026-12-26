@@ -5,6 +5,8 @@
 
 Allt hamnar i en enda HTML-fil som fungerar utan internet.
 
+Webbsidan är grenen `gh-pages`: lägg den byggda `jakriborg.html` där som `index.html` och pusha.
+
 ## Filer i `src/`
 - `city.json`: kartan (byggnader, gator, mur, järnväg, bro, förskola, butikslägen, torg).
 - `houses.js`: husen. `ST` är färgerna i Jakriborg (index 0 = mataffärens hus, 1 = rosa hörnhuset), `EAST` andra sidan järnvägen. Sätter `CITY.corner` = `{w, p, at, dir}` för hörnet vid Hansavägen.
