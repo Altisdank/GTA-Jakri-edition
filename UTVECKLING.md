@@ -61,6 +61,7 @@ Test: `node hall.js` går hela vägen in, upp och ut igen. `node draft.js ost tr
 - `src/inside.js`: allt som rör sig inomhus. `cell(x, z, y)` ger golv och tak per våning, `step` är kollisionen, `doors` de tio lägenhetsdörrarna, `lift` hissen (E, 2, 3), `HATCH` luckan till taket. Byggs efter att staden bakats ihop, så att dörrar och hiss kan röra sig. Möblerna är påhittade.
 - `src/tank.js`: röda Passaten (`HOME` är parkeringen) och pansarvagnen. Nyckeln (`KEY`) hänger i hissen och åker med den. Kanonen fungerar inte vid förskolan och barnen kan aldrig träffas.
 - Hjärups Cafeteria i `src/world.js`: skylt, meny och bord. Adressen är Köpmannagatan 12-14, men vilket hus i spelet det är och hur fasaden ser ut är gissat.
+- `src/blast.js`: explosioner. Eld och rök ritas i ett svep, hål i husen klipps i shadern (högst 10 samtidigt, äldst försvinner), brända bilar (`c.wreck`) går inte att köra och lagas efter en stund när ingen är nära. Barnen påverkas aldrig. Test: `node boom.js [hit pics touch perf]`.
 - Test: `node inne.js [lift doors nyckel tank cars caf pics]`.
 - `jank.js` behöver filnamn och tar för lång tid i ett svep: `node jank.js jakriborg.html load car`, sen `bike foot`, `wall bwall`, `cam prog`, `cpu cost`.
 
