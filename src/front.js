@@ -3,12 +3,12 @@ import * as THREE from 'three';
 import { pic, sheet } from './canv.js';
 export const has = () => !!pic('fasad');
 let s = 4242; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;   // own row of random numbers: the town itself does not change
-const AW = 1024, AH = 1696, PW = 768, PH = 512, CW = 204, CH = 308;
+const AW = 1024, AH = 1696, PW = 1024, PH = 1024, CW = 204, CH = 308;
 const COL = { '#f1eee4': 0, '#fbfaf5': 0, '#f4f2ec': 0, '#f8f6ef': 0, '#2e2a26': 1, '#3c4247': 1, '#2f4a3c': 2, '#2e4a5a': 3, '#7a2a22': 4 };
 const DOOR = { '#1f6b3c': 0, '#2f4a3c': 0, '#2c6a66': 0, '#7a2a22': 1, '#6c3a2c': 1, '#2e4a5a': 2, '#4a5a60': 2, '#2e3c42': 2, '#38444a': 2, '#c8c2b2': 3, '#2e2a26': 4, '#3c4247': 4 };
 const cut = (x, y, w, h, W, H) => [x / W, 1 - (y + h) / H, (x + w) / W, 1 - y / H];
 const WIN = (c, k) => cut(c * CW + 4, k * CH + 4, 196, 300, AW, AH), DR = c => cut(c * CW + 4, 4 * CH + 4, 196, 428, AW, AH);
-export const PL = { rose: [cut(4, 4, 334, 504, PW, PH), .66], holly: [cut(330, 4, 257, 504, PW, PH), .51], bush: [cut(592, 4, 172, 155, PW, PH), 1.1], box: [cut(592, 300, 172, 111, PW, PH), 1.55] };
+export const PL = { rose: [cut(0, 0, 256, 344, PW, PH), .74], holly: [cut(260, 0, 300, 340, PW, PH), .9], ivy: [cut(564, 0, 250, 340, PW, PH), .75], hang: [cut(818, 0, 206, 220, PW, PH), .97], bush: [cut(0, 348, 200, 175, PW, PH), 1.14], box: [cut(204, 348, 260, 150, PW, PH), 1.75], pot: [cut(468, 348, 210, 108, PW, PH), 1.95], grass: [cut(682, 348, 230, 200, PW, PH), 1.15], lamp: [cut(916, 348, 106, 140, PW, PH), .75] };
 const buf = () => ({ p: [], u: [], n: [] }), F = buf(), G = buf();
 /* a..b along the ground, y0..y1 up, n the way it faces */
 const put = (B, ax, az, bx, bz, y0, y1, [u0, v0, u1, v1], nx, ny, nz) => { B.p.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y1, az); B.u.push(u0, v0, u1, v0, u1, v1, u0, v1); for (let i = 0; i < 4; i++) B.n.push(nx, ny, nz); };
@@ -20,7 +20,7 @@ export const wall = (A, B, nx, nz, cover, shop) => { const L = Math.hypot(B[0] -
     win(u, y, w, h, frame) { if (hid(u, w)) return false; const q = r(); piece(F, u, w, y, h, WIN(COL[frame] ?? 0, q < .42 ? 0 : q < .56 ? 1 : q < .7 ? 2 : 3), .035); return true; },
     door(u, w, h, c) { if (hid(u, w)) return false; piece(F, u, w, 0, h, DR(DOOR[c] ?? 4), .04); return true; },
     /* roses climb flat on the wall, hollyhocks stand in front of it, boxes hang under a window */
-    plant(kind, u, h, y = 0) { const [uv, k] = PL[kind], w = h * k; if (hid(u, w, 1.1) || shop(...at(u, .5))) return; const flip = r() < .5 ? uv : [uv[2], uv[1], uv[0], uv[3]]; if (kind === 'rose' || kind === 'box') { piece(G, u, w, y, h, flip, kind === 'box' ? .2 : .09, .6); return; } for (const [e, q] of [[.8, .1], [-.7, .16]]) { const c = at(u, .3), ca = Math.cos(e), sa = Math.sin(e), vx = dx * ca + nx * sa * .4, vz = dz * ca + nz * sa * .4; put(G, c[0] - vx * w / 2 + nx * q, c[1] - vz * w / 2 + nz * q, c[0] + vx * w / 2 + nx * q, c[1] + vz * w / 2 + nz * q, y, y + h, flip, nx * .5, .8, nz * .5); } },
+    plant(kind, u, h, y = 0) { const [uv, k] = PL[kind], w = h * k; if (hid(u, w, 1.1) || shop(...at(u, .5))) return; const flip = r() < .5 ? uv : [uv[2], uv[1], uv[0], uv[3]]; if ('rose ivy box hang lamp'.includes(kind)) { piece(G, u, w, y, h, flip, kind === 'box' ? .2 : kind === 'hang' ? .16 : .09, .6); return; } for (const [e, q] of [[.8, .1], [-.7, .16]]) { const c = at(u, .3), ca = Math.cos(e), sa = Math.sin(e), vx = dx * ca + nx * sa * .4, vz = dz * ca + nz * sa * .4; put(G, c[0] - vx * w / 2 + nx * q, c[1] - vz * w / 2 + nz * q, c[0] + vx * w / 2 + nx * q, c[1] + vz * w / 2 + nz * q, y, y + h, flip, nx * .5, .8, nz * .5); } },
     r }; };
 const mesh = (B, map, o) => { const g = new THREE.BufferGeometry(), n = B.p.length / 12, ix = new Uint32Array(n * 6); for (let i = 0; i < n; i++) ix.set([0, 1, 2, 0, 2, 3].map(k => k + i * 4), i * 6); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setIndex(new THREE.BufferAttribute(ix, 1)); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide, alphaTest: .45, roughness: .75, ...o })); m.receiveShadow = true; m.userData.still = 1; B.p = B.u = B.n = null; return m; };
 /* a shop front goes here: take away what it would cover */

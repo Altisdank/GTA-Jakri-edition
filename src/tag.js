@@ -1,0 +1,28 @@
+// The trains: rounded carriages with a sloping nose, after the painted views (src/img/tag.webp: the leading carriage on top, a middle one below). The picture is laid on from the side,
+// so the windscreen, lamps and doors land where the shape has them. The Öresund train is the same picture in grey.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { tex } from './world.js';
+import { pic } from './canv.js';
+const L = 18.2, HL = L / 2, TOP = 1.93, H = 232 * .0154, Y = px => 1.85 - (px - 35) * .0154, Z = px => HL - (px - 135) * L / 1465, PI = Math.PI;
+/* half width and height round the body, from the sill to the middle of the roof */
+const SEC = [[.93, 0], [.985, .05], [1, .14], [1, .4], [.995, .62], [.97, .76], [.91, .87], [.79, .94], [.58, .98], [.3, .997], [0, 1]];
+/* the nose: [picture x, top, bottom, half width] */
+const NOSE = [[135, 189, 206, .82], [138, 183, 236, .95], [143, 176, 247, 1.02], [150, 168, 255, 1.09], [160, 150, 262, 1.16], [175, 128, 263, 1.23], [190, 107, 263, 1.28], [210, 83, 263, 1.33], [230, 64, 263, 1.37], [250, 50, 262, 1.4], [280, 38, 260, 1.44], [310, 35, 258, 1.46], [345, 35, 258, 1.475]];
+const body = lead => { const rows = (lead ? NOSE.map(([x, a, b, w]) => [Z(x), Y(a), Y(b), w]) : [[HL, Y(38), Y(256), 1.44], [HL - .06, Y(35), Y(258), 1.475]]).concat([[-HL + .06, Y(35), Y(258), 1.475], [-HL, Y(38), Y(256), 1.44]]), P = [], U = [], I = [], n = SEC.length * 2 - 1;
+  const uv = (y, z) => [Math.min(.998, Math.max(.002, (HL - z) / L)), (lead ? .5 : 0) + .5 * Math.min(.985, Math.max(.015, 1 - (TOP - y) / H))];
+  for (const [z, t, b, w] of rows) { const s = SEC.map(([u, v]) => [w * u, b + (t - b) * v]); for (const [x, y] of [...s, ...s.slice(0, -1).reverse().map(([x, y]) => [-x, y])]) { P.push(x, y, z); U.push(...uv(y, z)); } }
+  for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; I.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
+  for (const [j, s] of [[0, 1], [rows.length - 1, 0]]) { const o = P.length / 3; for (let i = 0; i < n; i++) { P.push(P[(j * n + i) * 3], P[(j * n + i) * 3 + 1], P[(j * n + i) * 3 + 2]); U.push(...(lead && j === 0 ? [.06, .69] : [.985, (lead ? .5 : 0) + .03])); } for (let i = 1; i < n - 1; i++) s ? I.push(o, o + i, o + i + 1) : I.push(o, o + i + 1, o + i); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g.toNonIndexed(); };
+const bx = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z).toNonIndexed(), disc = (r, w, x, y, z) => new THREE.CylinderGeometry(r, r, w, 16).rotateZ(PI / 2).translate(x, y, z).toNonIndexed();
+/* roof boxes in the roof's own colour: a lid that is smaller than its foot */
+const lid = (w, h, d, z) => { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { if (p.getY(i) > 0) p.setXYZ(i, p.getX(i) * .86, p.getY(i), p.getZ(i) * .93); u.setXY(i, .5, .497); } g.translate(0, 1.84 + h / 2, z); g.computeVertexNormals(); return g; };
+const bogie = z => [bx(2.3, .3, 2.7, 0, -1.86, z), bx(1.9, .22, .8, 0, -1.68, z), ...[-.95, .95].flatMap(d => [disc(.43, .14, -.76, -1.76, z + d), disc(.43, .14, .76, -1.76, z + d), disc(.12, 2.5, 0, -1.78, z + d)])];
+const under = lead => { const o = [...bogie(lead ? HL - 3.35 : HL - 2.6), ...bogie(-HL + 2.6), bx(2.5, .42, 6.6, 0, -1.72, 0), bx(2.3, 2.85, .34, 0, .05, -HL - .12), bx(.3, .22, .5, 0, -1.45, -HL - .1)]; if (lead) o.push(bx(1.15, .5, .06, 0, -1.12, HL + .005), bx(.42, .26, .5, 0, -1.12, HL + .16), bx(.5, .34, .1, 0, -1.12, HL + .34), bx(1.7, .12, .5, 0, -1.62, HL - .55), bx(.05, 1.5, .03, .3, .0, HL - 10)); else o.push(bx(2.3, 2.85, .34, 0, .05, HL + .12)); return mergeGeometries(o); };
+const arm = () => mergeGeometries([bx(.06, .06, 1.5, 0, 0, 0).rotateX(-.75).translate(0, 2.4, .25), bx(1.5, .05, .1, 0, 2.95, -.3), bx(1, .1, .9, 0, 1.95, .5)]);
+export const wagons = () => { const shape = [body(0), body(1)].map((g, i) => mergeGeometries([g, lid(1.5, .2, 2.3, i ? -.3 : .1), lid(1.1, .1, 1.1, i ? 3.2 : 4.6), lid(1.1, .1, 1.2, -5.2), lid(.7, .12, .45, -2.9)])), low = [under(0), under(1)], pan = arm(), dark = new THREE.MeshStandardMaterial({ color: '#23262a', roughness: .75 });
+  const mat = grey => new THREE.MeshStandardMaterial({ roughness: .35, metalness: .1, map: tex(1024, 384, (g, w, h) => { const p = pic('tag'); if (!p) { g.fillStyle = '#8d72c4'; g.fillRect(0, 0, w, h); return; } g.drawImage(p, 0, 0, w, h); if (!grey) return; const d = g.getImageData(0, 0, g.canvas.width, g.canvas.height), a = d.data; for (let i = 0; i < a.length; i += 4) { const l = a[i] * .3 + a[i + 1] * .59 + a[i + 2] * .11, s = Math.min(1, Math.max(0, (a[i + 2] - a[i + 1]) / 60)), k = l + s * 18; a[i] = k * .97; a[i + 1] = k; a[i + 2] = k * 1.04; } g.putImageData(d, 0, 0); }) }), M = { paga: mat(0), ore: mat(1) };
+  const head = new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#fff3d0', emissiveIntensity: 1.2 }), eyes = mergeGeometries([-1, 1].map(s => new THREE.SphereGeometry(1, 10, 6).scale(.07, .06, .05).translate(s * 1.06, Y(177), Z(176) + .22).toNonIndexed()));
+  /* end: 1 nose forward, -1 nose backward, 0 a middle carriage */
+  return (k, end, pant) => { const b = new THREE.Group(), g = end < 0 ? new THREE.Group() : b, i = end ? 1 : 0; if (g !== b) { g.rotation.y = PI; b.add(g); } const add = (q, m) => { const o = new THREE.Mesh(q, m); o.castShadow = true; g.add(o); return o; }; add(shape[i], M[k]); add(low[i], dark); if (pant) add(pan, dark); return b; }; };

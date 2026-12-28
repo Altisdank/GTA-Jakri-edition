@@ -99,3 +99,10 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - `src/figurer.js` + `src/img/folk.webp`: tolv figurer. Varje kroppsdel är ett rör vars form och bildutsnitt läses ur en tabell i shadern, så alla tolv delar samma sju meshar och samma rörelser som förut. Poliser, prinsessan och prinsen har kvar sina gamla kroppar. Samma figurer står i Matöppet.
 - `src/fordon.js`: åtta bilmodeller (`c.ty` 0–7), två delade material. Polisbilar och Passaten är som förut.
 - `src/img/varor.webp`: sexton varor, `WARE`/`STOCK` i `butik.js` styr vad som står var.
+
+- Omgång två: nya texturer och växter (`src/img/`), tågen i `src/tag.js`, ny kombikaross för Passaten och polisbilarna i `src/car.js`, ny pansarvagn i `src/tank.js`. Inga riktiga bilmärken.
+- Vägarna utanför stan (även den från Matöppet ut i åkern) är plogade: `wxK` sänks på asfalten i `land.js` och `main.js`. `Land.lines` ritar dem på minikartan.
+
+## Idéer till senare (inte påbörjade)
+- Välj karaktär när spelet börjar: hur spelaren ser ut.
+- En påhittad klädaffär som man kan gå in i och byta kläder och utseende på sin karaktär.
