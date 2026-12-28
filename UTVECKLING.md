@@ -47,7 +47,7 @@ Kräver Playwright och Chromium. Kör högst två eller tre samtidigt, de flesta
 
 ## Fusk
 
-`src/cheat.js`: Flyga, Ingen tyngdkraft, Superstyrka, Odödlig, Ingen polis. Knappen Fusk eller M öppnar listan, 1 till 5 slår av och på, koderna FLYG, SVÄV, STARK, ODÖD och LUGN går att skriva. `top(x, z, max)` ger takhöjden och byggs första gången ett fusk slås på. `air.g` är tyngdkraften för kroppar och lösa saker. Bilar och cykel stannar på marken. Test: `node fusk.js`.
+`src/cheat.js`: listan med fusk. Den öppnas bara med en hemlig kod som inte står i repot; testerna får den i miljövariabeln `KOD`. `top(x, z, max)` ger takhöjden och byggs första gången ett fusk slås på. `air.g` är tyngdkraften för kroppar och lösa saker. Bilar och cykel stannar på marken. Test: `node fusk.js`.
 
 ## Fotokartan
 
@@ -68,10 +68,19 @@ Test: `node hall.js` går hela vägen in, upp och ut igen. `node draft.js ost tr
 - `jank.js` behöver filnamn och tar för lång tid i ett svep: `node jank.js jakriborg.html load car`, sen `bike foot`, `wall bwall`, `cam prog`, `cpu cost`.
 
 ## Kvar
-Gården med de röda husen, resten av Hansavägen, Matöppet invändigt och rån, snyggare grafik, APK och EXE.
+Gården med de röda husen, resten av Hansavägen, Matöppet invändigt (påbörjat i grenen `matoppet`) och rån, APK och EXE.
 
 ## TAF, version 6
 - `src/land.js` och `src/land.bin`: Lomma, Hjärup och Lund från OpenStreetMap, laddas i rutor på 400 m runt spelaren. Filen görs av `karta/packa.py`. Tanken är att bygga vidare på Lund och Nova senare: där finns hus, vägar, träd, domkyrkan och Novas skylt, men inga människor eller bilar.
 - `src/cheat.js` är listan med fusk, `src/fun.js` är de knasiga: flygande bil, raketturbo, jätte, pytteliten, disko, pizzaregn och koregn. Barnen träffas aldrig. `roligt.js` testar dem.
 - Startbilden är fasta former i `src/index.html`. Typsnittet (Pricedown) får inte läggas i repot, bara den färdiga loggan.
 - Den gamla adressen `/GTA-Jakri-edition/` står på tryckta QR-koder. Den skickas vidare från repot `Altisdank.github.io`. Ta aldrig bort den, och skapa inget nytt repo med det gamla namnet.
+
+## TAF, version 7: vinter
+- `src/look.js`: bilden efter ritningen (glöd, rörelseoskärpa, film-toner, speglingar). `STEPS` i `main.js` sänker kvaliteten på svaga enheter.
+- `src/sky.js`: himmel, dygn (en timme i verkligheten) och väder, årstid och snö. `src/jul.js`: gran och julbelysning. Granen och snön försvinner efter januari.
+- Snö och is gör vägen halare. `node halka.js` mäter.
+- `src/car.js`: bilarnas karosser, förare och vyer.
+- Mobil: vänster tumme gasar, bromsar och backar. Snabb är av och på och drar ork. Helskärm startas med `pointerup`, eftersom en dragande tumme aldrig ger `click`. Test: `node back.js`, `node snabb.js`.
+- Webben: `gh-pages` har `index.html` (alla spelar den) och `test/index.html` (provversion).
+- `bash ko.sh ut.txt "err" "gta drive"` kör tester i rad. `hit_cops.js`, `hit_props.js` och `hit_gore.js` startar en webbläsare per del, så ange delar, annars blir datorn överlastad och de ger falska fel.

@@ -1,4 +1,5 @@
 // Bicycle engine: fixed 120 Hz single-track model (power, drag, rolling resistance, brakes, lean, reverse on foot), wheel-circle contacts, rider with IK, sound.
+import { wx } from './sky.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 export const H = 1 / 120;
@@ -21,7 +22,7 @@ export function makeBike(scene, start, env) {
     return hit;
   }
   function step(I) {                                         // I: { steer -1..1 (+ left), pedal 0..1, brake 0..1, sprint, hard }
-    Object.assign(prev, me); clock += H; if (tick++ % 12 === 0) me.surf = env.surface(me.x, me.z); const [crr, grip, shake] = SURF[me.surf], v = me.v, av = abs(v);
+    Object.assign(prev, me); clock += H; if (tick++ % 12 === 0) me.surf = env.surface(me.x, me.z); const [crr, grip0, shake] = SURF[me.surf], grip = grip0 * (me.surf === 'ice' ? 1 : wx.grip), v = me.v, av = abs(v);
     /* legs: power limited, torque limited from standstill, pulses with the cranks */
     const go = I.pedal > .05 && v > -.05; me.drive += ((go ? I.pedal : 0) - me.drive) * min(1, H * (go ? 5 : 14)); me.spr += ((I.sprint && go ? 1 : 0) - me.spr) * H * 3;
     const watt = (185 + 330 * max(0, 1 - av / 6.5) + 330 * me.spr) * me.drive, F = min(watt / max(av, .6), (195 + 60 * me.spr) * me.drive) * (1 + .28 * cos(2 * me.ph - PI)); me.power = watt;

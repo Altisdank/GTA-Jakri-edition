@@ -1,0 +1,78 @@
+// Time of day and weather: one day in the game is one hour for real. Sun, moon, stars, clouds, rain, snow, wind, wet and white ground, lit windows and lamps.
+import * as THREE from 'three';
+import { cheat } from './cheat.js';
+const { sin, cos, min, max, abs, exp, PI, hypot, floor, random: R } = Math, clamp = (x, a, b) => min(b, max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+/* shared by every lit material: [snow on the ground, wet, night, time], [lamps: x y z strength] and the player's headlights */
+export const SW = new Float32Array(2), FINE = new Float32Array(2);   // FINE[0]: relief in walls and ground, for computers that manage it
+const NL = 6, W = new Float32Array(4), LP = new Float32Array(NL * 4), HL = new Float32Array(8);
+{ const L = THREE.ShaderLib.standard, add = { wxW: { value: W }, wxL: { value: LP }, wxH: { value: HL }, wxS: { value: SW }, wxQ: { value: FINE } }; Object.assign(L.uniforms, add); Object.assign(THREE.ShaderLib.physical.uniforms, add);
+  L.vertexShader = L.vertexShader.replace('#include <common>', '#include <common>\n#ifdef GLASV\nattribute float aL;varying float vL;\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef GLASV\nvL=aL;\n#endif'); THREE.ShaderLib.physical.vertexShader = L.vertexShader;
+  const head = `#ifndef RELIEF
+#define RELIEF .05
+#endif
+float wxK=1.;
+#ifdef GLASV
+varying float vL;
+#endif
+uniform vec2 wxQ;uniform vec4 wxW;uniform vec4 wxL[${NL}];uniform vec4 wxH[2];float wxR(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float wxN(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(wxR(i),wxR(i+vec2(1,0)),f.x),mix(wxR(i+vec2(0,1)),wxR(i+vec2(1,1)),f.x),f.y);}\n#include <common>`;
+  L.fragmentShader = L.fragmentShader.replace('#include <common>', head).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  #if defined(USE_MAP) && !defined(USE_ALPHATEST)
+  { /* brick, plaster, tiles and stones stand out: the picture's own light and dark is read as height, close to the camera */
+    vec2 ux=dFdx(vMapUv),uy=dFdy(vMapUv);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float vd=length(vViewPosition),near_=1.-smoothstep(18.,42.,vd);
+    if(wxQ.x>0.&&near_>0.){const vec3 L_=vec3(.3,.59,.11);float h0=dot(textureGrad(map,vMapUv,ux,uy).rgb,L_),hx=dot(textureGrad(map,vMapUv+ux,ux,uy).rgb,L_)-h0,hy=dot(textureGrad(map,vMapUv+uy,ux,uy).rgb,L_)-h0;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);vec3 g=sign(det)*(hx*r1+hy*r2)*RELIEF*near_;normal=normalize(abs(det)*normal-g);}
+  }
+  #endif
+  { vec3 wp=transpose(mat3(viewMatrix))*(-vViewPosition)+cameraPosition,wn=normalize(transpose(mat3(viewMatrix))*normal),base=diffuseColor.rgb;
+    float up=smoothstep(.45,.85,wn.y);
+    if(wp.y<.34&&up>.9){float m=wxN(wp.xz*.09)*.6+wxN(wp.xz*.41+7.)*.4;diffuseColor.rgb*=.80+.40*m;}
+    if(wxW.y>.01){float k=wxW.y*(.35+.65*up);diffuseColor.rgb*=1.-.38*k;roughnessFactor=mix(roughnessFactor,min(roughnessFactor,.34),k*up*.75);}
+    if(wxW.x>.01){up=smoothstep(.25,.6,wn.y);float n=wxN(wp.xz*.55)*.55+wxN(wp.xz*2.3)*.3+wxN(wp.xz*9.)*.15,c=up*smoothstep(1.-wxW.x*1.25,1.25-wxW.x*1.1,n+wxW.x*.12)*wxK;
+#ifdef USE_ALPHATEST
+c*=.4;
+#endif
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.84,.90)*(.70+.42*n),c*.95);roughnessFactor=mix(roughnessFactor,.85,c);}
+    if(wxW.z>.01){vec3 add_=vec3(0.);for(int i=0;i<${NL};i++){vec3 d=wxL[i].xyz-wp;float q=dot(d,d);if(q<420.&&wxL[i].w>0.){float l=sqrt(q);add_+=vec3(1.,.54,.20)*1.25*wxL[i].w*(.25+.75*max(dot(wn,d/l),0.))/(1.+q*.15)*(1.-q/420.);}}
+      if(wxH[1].w>0.){vec3 d=wp-wxH[0].xyz;float l=length(d);if(l<60.){float k=smoothstep(.86,.985,dot(d/l,wxH[1].xyz));add_+=vec3(1.,.93,.78)*k*wxH[1].w*(.3+.7*max(dot(wn,-d/l),0.))/(1.+l*l*.012)*(1.-l/60.);}}
+      totalEmissiveRadiance+=diffuseColor.rgb*add_*wxW.z;
+      #ifdef GLAS
+        float on_=step(GLAS_RND,.42),lum_=dot(base,vec3(.3,.59,.11));totalEmissiveRadiance+=mix(vec3(1.,.55,.2),vec3(1.,.78,.5),fract(GLAS_RND*37.))*on_*(1.-smoothstep(.03,.26,lum_))*wxW.z*.8+base*vec3(1.,.66,.34)*on_*wxW.z*.22;
+      #endif
+    } }`); THREE.ShaderLib.physical.fragmentShader = L.fragmentShader; }
+/* winter in the game: December and January by the player's own calendar. Tree, lights and hats are out and snow lies on the ground; the rest of the year it never snows. ?jul=1 or ?jul=0 decides by hand */
+export const season = (d = new Date(), q = new URLSearchParams(location.search).get('jul')) => q ? q === '1' : d.getMonth() === 11 || d.getMonth() === 0;
+export const pools = { m: null }, wx = { grip: 1, wind: 0, gx: 0, gz: 0, night: 0, wet: 0, white: 0 };
+const KIND = { sol: ['Sol', .12, 0, 0, .12, 0], moln: ['Molnigt', .8, 0, 0, .25, .1], regn: ['Regn', .97, 1, 0, .4, .35], blast: ['Blåst', .5, 0, 0, 1, 0], sno: ['Snö', .93, 0, 1, .22, .55] }, NAMES = Object.keys(KIND);
+const C = s => new THREE.Color(s), mix3 = (out, stops, e) => { let i = 0; while (i < stops.length - 2 && e > stops[i + 1][0]) i++; const [a, p] = stops[i], [b, q] = stops[i + 1]; return out.copy(p).lerp(q, clamp((e - a) / (b - a), 0, 1)); };
+const HEMI = [[-14, C('#6f88cc')], [-4, C('#7480bd')], [2, C('#a89fb8')], [12, C('#c6d0e6')], [40, C('#d8e6f6')]], GR = [[-14, C('#3a4468')], [-4, C('#3a3a50')], [2, C('#8a6a58')], [12, C('#a5825f')], [40, C('#a99a80')]], FOG = [[-14, C('#0d1426')], [-5, C('#222b4a')], [0, C('#a06a5c')], [7, C('#d9ad84')], [18, C('#cfd2cd')], [40, C('#c4d8e4')]], SUNC = [[0, C('#ff7a32')], [8, C('#ffa458')], [20, C('#ffd2a0')], [40, C('#fff0dc')]], GREY = C('#8d98a3'), WHITE = C('#c9d1da');
+export function makeSky({ renderer, scene, sun, hemi, lux, SUN, basis, lamps, snd, thunder, start = 16.6 }) {
+  const WIN = season(), USE = WIN ? ['sno', 'sol', 'sno', 'moln', 'blast'] : ['sol', 'moln', 'regn', 'blast'], S = { h: start, kind: 'sol', left: WIN ? 70 : 200, cloud: .12, rain: 0, snow: 0, wind: .12, mist: 0, wet: 0, white: WIN ? .85 : 0, flash: 0, speed: 1 }; let bag = WIN ? ['blast', 'sno', 'moln', 'sno'] : ['regn', 'blast', 'moln'], envT = 0, stepT = 0, now = 0, lampT = 0; const day = new THREE.Vector3(), moon = new THREE.Vector3(), col = C('#fff'), tmp = C('#fff');
+  /* rain, snow and leaves in the wind: a box of drops that follows the camera; the picture card moves them */
+  const N = matchMedia('(pointer:coarse)').matches ? 1500 : 3200, drops = () => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('q', new THREE.InstancedBufferAttribute(Float32Array.from({ length: N * 4 }, R), 4)); g.instanceCount = 0; return g; };
+  const U = { t: { value: 0 }, w: { value: new THREE.Vector3() }, c: { value: C('#fff') }, a: { value: 1 }, off: { value: new THREE.Vector3() } }, mk = (box, vs, fs) => { const m = new THREE.Mesh(drops(), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, uniforms: { ...U }, vertexShader: `attribute vec4 q;uniform float t;uniform vec3 w,off;varying vec2 k;varying float f;void main(){k=vec2(position.x,position.y);vec3 B=${box};${vs} vec3 e=p-cameraPosition;f=(1.-smoothstep(.35,.5,length(e/B)))*smoothstep(1.2,3.2,length(e));gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`, fragmentShader: `uniform vec3 c;uniform float a;varying vec2 k;varying float f;void main(){${fs}\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); m.frustumCulled = false; m.renderOrder = 1200; m.visible = false; scene.add(m); return m; };
+  const wrapB = 'vec3 p=mod(o-cameraPosition+B*.5,B)+cameraPosition-B*.5;';
+  const rain = mk('vec3(26.,16.,26.)', `vec3 V=vec3(w.x,-15.-q.w*4.,w.z);vec3 o=q.xyz*B+off*(.9+.2*q.w)+vec3(0.,V.y*t,0.);${wrapB}vec3 d=normalize(V),s=normalize(cross(d,p-cameraPosition));vec3 P=p+s*position.x*.007-d*position.y*(.45+.35*q.w);`, 'gl_FragColor=vec4(c,a*f*(1.-abs(k.x))*sin(k.y*3.14)*.42);');
+  const snow = mk('vec3(24.,14.,24.)', `vec3 o=q.xyz*B+off*(.6+.4*q.w)+vec3(sin(t*(.6+q.x)+q.y*40.)*.5,-(1.1+q.w*.9)*t,cos(t*(.5+q.z)+q.x*40.)*.5);${wrapB}vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),u=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);float z=.018+.026*q.w;vec3 P=p+r*position.x*z+u*(position.y*2.-1.)*z;`, 'float d=length(vec2(k.x,k.y*2.-1.));gl_FragColor=vec4(c,a*f*smoothstep(1.,.35,d)*.95);');
+  const leaf = mk('vec3(34.,9.,34.)', `float l=t*(1.+q.w);vec3 o=q.xyz*B+off*(.7+.5*q.w)+vec3(0.,sin(l*1.7+q.x*30.)*.9,0.);${wrapB}p.y=max(p.y,.06+q.y*3.5);vec3 x=normalize(vec3(cos(l*4.+q.y*9.),sin(l*5.+q.x*9.),sin(l*3.))),y=normalize(cross(x,vec3(.3,1.,.2)));vec3 P=p+x*position.x*.05+y*(position.y-.5)*.15;`, 'float d=length(vec2(k.x,k.y*2.-1.));if(d>1.)discard;gl_FragColor=vec4(mix(vec3(.55,.25,.05),vec3(.45,.42,.08),k.y)*(c.r*.8+.15),a);');
+  S.next = k => { if (!k) { if (!bag.length) bag = USE.filter(q => q !== S.kind).sort(() => R() - .5); k = bag.shift(); } S.kind = k; S.left = 150 + R() * 110; return KIND[k][0]; };
+  /* wind and rain are one noise buffer through two filters */
+  let au; const sound = (v, w, dry) => { if (!au) { const [ac, out] = snd(); if (!ac) return; const b = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1; const line = (type, f, q) => { const s = ac.createBufferSource(), F = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; F.type = type; F.frequency.value = f; F.Q.value = q; g.gain.value = 0; s.connect(F).connect(g).connect(out); s.start(); return { F, g }; }; au = { ac, r: line('highpass', 1900, .3), w: line('bandpass', 320, .9) }; } const t = au.ac.currentTime; au.r.g.gain.setTargetAtTime(v * (dry ? .035 : .13), t, .4); au.r.F.frequency.setTargetAtTime(dry ? 500 : 1900, t, .4); au.w.g.gain.setTargetAtTime(w * w * (dry ? .1 : .34) * (.7 + .5 * sin(now * .7) * sin(now * .31)), t, .5); au.w.F.frequency.setTargetAtTime(240 + w * 260 + 130 * sin(now * .9), t, .5); };
+  S.tick = (dt, x, z, dry, car, far) => { now += dt; S.h = (S.h + dt * (cheat.fast ? 60 : 1) / 150) % 24; if ((S.left -= dt) < 0) S.next();
+    const K = KIND[S.kind], go = (k, v, T) => { S[k] += clamp(v - S[k], -dt / T, dt / T); }; go('cloud', K[1], 14); go('rain', S.cloud > .6 ? K[2] : 0, 12); go('snow', S.cloud > .6 ? K[3] : 0, 12); go('wind', K[4], 10); go('mist', K[5], 20);
+    if (S.rain > .1) S.wet = min(1, S.wet + dt * S.rain / 35); else S.wet = max(0, S.wet - dt / 160 * (S.snow > .2 ? .3 : 1)); if (S.snow > .1) S.white = min(1, S.white + dt * S.snow / 55); else if (!WIN || S.white > .8) S.white = max(WIN ? .8 : 0, S.white - dt / (S.rain > .3 ? 35 : 110)); else S.white = min(.8, S.white + dt / 60);
+    const q = (S.h - 5) / 16, el = S.h > 5 && S.h < 21 ? sin(q * PI) * 50 : -sin(((S.h + 3) % 24) / 8 * PI) * 30, az = -1.1 + q * 3.3; { const e = el * PI / 180, a = 2.35 - az; day.set(cos(e) * sin(a), sin(e), cos(e) * cos(a)); const m = .62; moon.set(cos(m) * sin(2.2 + now * .0006), sin(m), cos(m) * cos(2.2 + now * .0006)); }
+    const night = 1 - sm(-5, 4, el), dark = max(night, S.cloud > .9 ? sm(9, 2, el) : 0); wx.night = night; const isDay = el > -1.5, src = isDay ? day : moon; if ((stepT -= dt) < 0 || S.was !== isDay) { stepT = cheat.fast ? 0 : 1.5; S.was = isDay; SUN.copy(src); if (SUN.y < .07) { SUN.y = .07; SUN.normalize(); } basis(); }
+    const ov = 1 - .93 * sm(.45, .95, S.cloud); S.flash = max(0, S.flash - dt * 1.6); if (S.rain > .9 && !dry && R() < dt / 38) { S.flash = 1; thunder(.8 + R() * 2); }
+    if (isDay) { mix3(sun.color, SUNC, el); sun.intensity = sm(-1.5, 5, el) * (7 - sm(10, 40, el) * 2) * ov; } else { sun.color.set('#8fa9e6'); sun.intensity = sm(-1.5, -7, el) * 1.5 * ov; }
+    mix3(hemi.color, HEMI, el).lerp(tmp.copy(GREY).multiplyScalar(.35 + .75 * (1 - night)), sm(.4, 1, S.cloud) * .6); mix3(hemi.groundColor, GR, el); hemi.intensity = (1.25 + 1.05 * (1 - night)) * (1 + S.flash * 1.6) * (1 + .15 * S.white) * (1 + .75 * sm(.4, 1, S.cloud));
+    /* lamps are on indoors: the same light in there all day */
+    S.in = clamp((S.in || 0) + (dry ? dt : -dt) * 2.5, 0, 1); if (S.in) { hemi.color.lerp(tmp.set('#e6dfd2'), S.in); hemi.groundColor.lerp(tmp.set('#a5825f'), S.in); hemi.intensity += (2 - hemi.intensity) * S.in; }
+    mix3(col, FOG, el).lerp(tmp.copy(S.snow > .3 ? WHITE : GREY).multiplyScalar(.05 + .95 * (1 - night)), sm(.4, 1, S.cloud) * .85); scene.fog.color.copy(col); if (S.mist > .02) { scene.fog.near *= 1 - .75 * S.mist; scene.fog.far *= 1 - .55 * S.mist; }
+    scene.environmentIntensity = .1 + .5 * (1 - night) * (.6 + .4 * ov); scene.environmentIntensity += (.55 - scene.environmentIntensity) * S.in; lux.weather({ day, moon, night, cloud: S.cloud, fog: col, ov, el, flash: S.flash, wind: S.wind, t: now, wet: S.wet, snow: S.white, inn: S.in, sunc: sun.color });
+    if ((envT -= dt * (cheat.fast ? 8 : 1)) < 0) { envT = 14; lux.env(); }
+    wx.white = S.white; wx.wet = max(0, S.wet - S.white); if (pools.m) { pools.m.opacity = sm(.3, .9, wx.wet) * .8; pools.m.visible = pools.m.opacity > .01; } W[0] = dry ? 0 : S.white; W[1] = dry ? 0 : S.wet; W[2] = dark; W[3] = now;
+    if ((lampT -= dt) < 0) { lampT = .3; const L = lamps().map(p => [hypot(p[0] - x, p[2] - z), p]).sort((a, b) => a[0] - b[0]); for (let i = 0; i < NL; i++) { const e = L[i]; if (e) LP.set([e[1][0], e[1][1], e[1][2], 2.6 * sm(60, 42, e[0])], i * 4); else LP[i * 4 + 3] = 0; } }
+    if (car) { const s = sin(car.a), c = cos(car.a); HL.set([car.x + s * 2.2, .75 + (car.fy || 0), car.z + c * 2.2, 0, s * .985, -.13, c * .985, 22]); } else HL[7] = 0;
+    /* gusts */
+    const g = S.wind * (.65 + .35 * sin(now * .9) * sin(now * .37 + 1)), a = .7 + .3 * sin(now * .05); wx.wind = S.wind; SW[0] = .02 + .3 * g * g; SW[1] = now; wx.gx = sin(a) * g * 9; wx.gz = cos(a) * g * 9; wx.grip = 1 - .16 * sm(.3, 1, S.wet) - .46 * sm(.25, .9, S.white);
+    U.t.value = now; U.w.value.set(wx.gx, 0, wx.gz); U.off.value.x += wx.gx * dt; U.off.value.z += wx.gz * dt; U.c.value.setRGB(.75, .82, .95).multiplyScalar(.16 + .84 * (1 - night)); const put = (m, k) => { m.visible = k > .01 && !dry && !far; m.geometry.instanceCount = N * k | 0; }; put(rain, S.rain); put(snow, S.snow); put(leaf, sm(.55, 1, S.wind) * .07); sound(S.rain, S.wind, dry); };
+  S.label = () => `${String(floor(S.h)).padStart(2, '0')}:${String(floor(S.h % 1 * 6) * 10).padStart(2, '0')} ${wx.night > .6 && S.kind === 'sol' ? 'Klar natt' : KIND[S.kind][0]}`; S.warm = v => { for (const m of [rain, snow, leaf]) { m.visible = v; m.geometry.instanceCount = v ? 1 : 0; } }; return S; }

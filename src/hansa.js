@@ -1,4 +1,5 @@
 // The gable row along Hansavägen, built after photos taken there: every facade on its own, plank fence, gravel parking, and the way in through the arcade: hall, stairs, corridors.
+import { pools } from './sky.js';
 import { pic, roofTex, lift, coat } from './canv.js';
 import * as THREE from 'three';
 import { prop, tex, posts, edges } from './world.js';
@@ -84,7 +85,7 @@ export function build(C, scene) { const G = new THREE.Group(); G.position.set(OX
   const speck = (base, n, f) => tex(256, 256, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { g.fillStyle = f(); g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 3); } }, 1, 1), FZ = 1.75;
   const asf = std('#fff', { map: speck('#484a4b', 3000, () => `rgba(${r() < .5 ? '20,20,20' : '170,170,165'},${r() * .3})`) }), grav = std('#fff', { map: speck('#6e5f55', 7000, () => { const k = 60 + r() * 100; return `rgba(${k + 18},${k},${k - 8},.6)`; }) }), soil = std('#fff', { map: speck('#5d6242', 5000, () => `hsla(${50 + r() * 60},${20 + r() * 25}%,${18 + r() * 28}%,.6)`) });
   flat(-1, ROW + 1, 0, FZ, .1, soil); flat(-3, LEN + 1, FZ - .1, 4, .086, asf); flat(E - .1, E + 5.9, -.02, FZ + .1, .104, asf); flat(-4, 101, 8.6, 16.4, .1, grav, 3); flat(-4, 104, 16.4, 21, .1, soil);
-  const wet = std('#59636b', { roughness: .06, metalness: .35 }); for (let i = 0; i < 17; i++) { const g = new THREE.CircleGeometry(1, 28).rotateX(-PI / 2), p = g.attributes.position; for (let k = 1; k < p.count; k++) { const e = k / 28 * 2 * PI, f = .8 + .14 * sin(e * 2 + i) + .1 * sin(e * 3 + i * 2); p.setXYZ(k, p.getX(k) * f, 0, p.getZ(k) * f); } const o = mesh(g, wet, r() * 98, .118, 9.2 + r() * 1.1); o.scale.set(1 + r() * 1.6, 1, .3 + r() * .4); o.castShadow = false; }
+  const wet = std('#59636b', { roughness: .06, metalness: .35, transparent: true, opacity: 0, depthWrite: false }); pools.m = wet; for (let i = 0; i < 17; i++) { const g = new THREE.CircleGeometry(1, 28).rotateX(-PI / 2), p = g.attributes.position; for (let k = 1; k < p.count; k++) { const e = k / 28 * 2 * PI, f = .8 + .14 * sin(e * 2 + i) + .1 * sin(e * 3 + i * 2); p.setXYZ(k, p.getX(k) * f, 0, p.getZ(k) * f); } const o = mesh(g, wet, r() * 98, .118, 9.2 + r() * 1.1); o.scale.set(1 + r() * 1.6, 1, .3 + r() * .4); o.castShadow = false; }
   /* speed bump by the entrance and one at the east end, black with yellow */
   const bump = std('#fff', { map: tex(256, 32, (g, w, h) => { g.fillStyle = '#1d1e1f'; g.fillRect(0, 0, w, h); g.fillStyle = '#d8a520'; for (let i = 0; i < 4; i++) g.fillRect(i * 64 + 6, 5, 26, 9); }, 2, 1) }); for (const x of [E + 7.4, 5]) box(bump, .42, .06, 5.4, x, .1, 6.1); const lines = mt('#d9d7cd'); for (let i = 0; i < 5; i++) box(lines, .16, .012, 1.5, E + 5 + i * .3, .1, 4.4).castShadow = false;
   /* ---- plank fence: dark weathered boards with a picket top ---- */

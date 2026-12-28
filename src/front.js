@@ -26,4 +26,6 @@ const mesh = (B, map, o) => { const g = new THREE.BufferGeometry(), n = B.p.leng
 /* a shop front goes here: take away what it would cover */
 export const clear = (x, z, nx, nz, half) => { for (const B of [F, G]) for (let i = 0; i < B.p.length; i += 12) { const cx = (B.p[i] + B.p[i + 3]) / 2 - x, cz = (B.p[i + 2] + B.p[i + 5]) / 2 - z; if (B.p[i + 1] < 2.6 && Math.abs(cx * nx + cz * nz) < 1 && Math.abs(cx * nz - cz * nx) < half) for (let k = 0; k < 12; k++) B.p[i + k] = 0; } };
 export const plantTex = () => plantTex.t ||= sheet('plant', PW, PH);
-export const finish = scene => { const t = sheet('fasad', AW, AH); scene.add(mesh(F, t, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), mesh(G, plantTex(), { roughness: .9 })); return t; };
+/* every window has its own number, which decides if somebody is at home in the evening; doors stay dark */
+const lit = m => { const p = m.geometry.attributes.position, a = new Float32Array(p.count); for (let i = 0; i < a.length; i += 4) a.fill(p.getY(i) < .1 ? 1 : Math.random(), i, i + 4); m.geometry.setAttribute('aL', new THREE.BufferAttribute(a, 1)); m.material.defines = { ...m.material.defines, GLAS: 1, GLASV: 1, GLAS_RND: 'vL' }; return m; };
+export const finish = scene => { const t = sheet('fasad', AW, AH); scene.add(lit(mesh(F, t, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })), mesh(G, plantTex(), { roughness: .9 })); return t; };
