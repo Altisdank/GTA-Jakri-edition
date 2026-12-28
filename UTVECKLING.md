@@ -106,6 +106,7 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Bara pansarvagnens skott gör hål i väggar och förstör bilar (`src/blast.js`). Ett vrak går inte att ta. Pistolen skadar inte bilar.
 - Introt medan spelet laddar: `intro.mp4` (dator) och `intro-mobil.mp4` (mobil) ligger bara på `gh-pages`, bredvid `index.html` och i `test/`. Saknas filen visas titeln som förut. `introSlut()` tar bort filmen när spelet är klart.
 - Bildkvalitet: steg 0 i `LV` är bara för datorer (skarpare bild och skuggor), mobiler börjar på steg 1. Går det för långsamt sänks den av sig själv.
+- Långsamma fordon: två epor (`c.kat` 26 blå, 27 röd, 30 km/h, back 10) i `bilar.js`, och åkgräsklipparen i `src/klipp.js` (8 km/h, back 3, föraren syns när man kör). `c.max`/`c.back` begränsar farten i `drive`.
 
 ## Idéer till senare (inte påbörjade)
 - Välj karaktär när spelet börjar: hur spelaren ser ut.

@@ -1,10 +1,10 @@
-// Twenty-six cars computed from pictures of real shapes: the outline from the side, the front and the back gives the body, and the same pictures are painted on it. No maker's marks.
+// Twenty-eight cars (the last two are slow EPA pick-ups, 30 km/h) computed from pictures of real shapes: the outline from the side, the front and the back gives the body, and the same pictures are painted on it. No maker's marks.
 // All share one grid of points. Where each point lies is read from a table, a row per kind, so every car in town is drawn in one go. Colour of an instance: red = minus one minus the kind, green = paint, blue = twice four times the lamps, plus the snow on the windows.
 import * as THREE from 'three';
 import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
 import raw from './bilar.bin';
 import { sheet, pic } from './canv.js';
-const KN = 26, RI = 48, RJ = 27, NV = RI * RJ, IN = 20, MI = 7, MJ = 5, NM = MI * MJ, NW = (NV + 2 * NM) * 2 + 5;
+const KN = 28, RI = 48, RJ = 27, NV = RI * RJ, IN = 20, MI = 7, MJ = 5, NM = MI * MJ, NW = (NV + 2 * NM) * 2 + 5;
 const b = unzlibSync(raw), dv = new DataView(b.buffer, b.byteOffset), info = k => Array.from({ length: IN }, (_, i) => dv.getFloat32((k * IN + i) * 4, true));
 export const INFO = Array.from({ length: KN }, (_, k) => info(k)), ON = () => !!(pic('bilar') && pic('bilmask'));
 export const PAINT = ['#edf1f3', '#adb4b7', '#575d62', '#21232b', '#891c30', '#cb2834', '#e26c24', '#f3c02a', '#285346', '#889a85', '#1f3658', '#2161a0', '#76b0ce', '#a45137', '#c3ac8f', '#673f80'], BURNT = 40;
@@ -27,7 +27,7 @@ int bK() { return int(floor(-instanceColor.r - .5)); } vec4 bF(int i) { return t
   if (depth) return;
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bP; uniform sampler2D bM; uniform float lampF; varying vec4 bV; varying vec3 bN; flat varying vec4 bA; flat varying vec4 bR; flat varying vec4 bL; flat varying vec4 bQ; vec3 bE; float bG;')
     .replace('#include <color_fragment>', `{ vec3 p = bV.xyz, n = normalize(bN); bE = vec3(0.); bG = 0.; float k = mod(bQ.x, 100.); bool dk = bQ.x > 99.;
-      if (bV.w > .5) diffuseColor.rgb = dk || bL.w < .5 && k < 9. ? vec3(.012) : bL.rgb;
+      if (bV.w > .5) diffuseColor.rgb = dk || bL.w < .5 && (k < 9. || k > 25.) ? vec3(.012) : bL.rgb;
       else { if (abs(p.x) > .3 && min(length(vec2(p.z - bA.y, p.y - bA.w)), length(vec2(p.z - bA.z, p.y - bA.w))) < bA.w * 1.13) discard;
         vec2 o = vec2(mod(k, 5.) * 484., floor(k / 5.) * 452.), S = o + vec2(2. + (bA.x - p.z) * 100., 223. - p.y * 100.), E = o + vec2(p.z > 0. ? 121. + p.x * 100. : 363. - p.x * 100., 449. - p.y * 100.); const vec2 W = vec2(2420., 2712.); S = vec2(S.x, W.y - S.y) / W; E = vec2(E.x, W.y - E.y) / W;
         vec3 t1 = texture2D(bP, S).rgb, t2 = texture2D(bP, E).rgb; float m1 = smoothstep(.35, .65, texture2D(bM, S).g), m2 = smoothstep(.35, .65, texture2D(bM, E).g), w = smoothstep(.5, .66, abs(n.x)); vec3 a1 = mix(t1, bL.rgb * t1.g * 2., m1), a2 = mix(t2, bL.rgb * t2.g * 2., m2), c = mix(a2, a1, w); float m = mix(m2, m1, w);
