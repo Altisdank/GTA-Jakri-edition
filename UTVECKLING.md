@@ -94,3 +94,8 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Dörren: `through` i `butik.js` går in/ut av sig själv när man går rakt mot dörren; lyktor (`lamp`) flyttas från dörrar.
 - Snö: material med `defines.TORR` får ingen snö (folk, spelaren, krukväxter). `UPP` = växtplan som lyses uppifrån på båda sidor.
 - Skuggor: `sun` är skarp nära, `sun2` grov över hela stan; `sky.js` tonar mellan dem så att ingen kant syns.
+
+## Version 2: figurer, fordon och varor efter bilderna
+- `src/figurer.js` + `src/img/folk.webp`: tolv figurer. Varje kroppsdel är ett rör vars form och bildutsnitt läses ur en tabell i shadern, så alla tolv delar samma sju meshar och samma rörelser som förut. Poliser, prinsessan och prinsen har kvar sina gamla kroppar. Samma figurer står i Matöppet.
+- `src/fordon.js`: åtta bilmodeller (`c.ty` 0–7), två delade material. Polisbilar och Passaten är som förut.
+- `src/img/varor.webp`: sexton varor, `WARE`/`STOCK` i `butik.js` styr vad som står var.
