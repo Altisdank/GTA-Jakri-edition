@@ -40,7 +40,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.84,.90)*(.70+.42*n),c*.95);rough
     } }`); THREE.ShaderLib.physical.fragmentShader = L.fragmentShader; }
 /* winter in the game: December and January by the player's own calendar. Tree, lights and hats are out and snow lies on the ground; the rest of the year it never snows. ?jul=1 or ?jul=0 decides by hand */
 export const season = (d = new Date(), q = new URLSearchParams(location.search).get('jul')) => q ? q === '1' : d.getMonth() === 11 || d.getMonth() === 0;
-export const pools = { m: null }, wx = { grip: 1, wind: 0, gx: 0, gz: 0, night: 0, wet: 0, white: 0 };
+export const pools = { m: null }, wx = { grip: 1, wind: 0, gx: 0, gz: 0, night: 0, wet: 0, white: 0, snow: 0 };
 const KIND = { sol: ['Sol', .12, 0, 0, .12, 0], moln: ['Molnigt', .8, 0, 0, .25, .1], regn: ['Regn', .97, 1, 0, .4, .35], blast: ['Blåst', .5, 0, 0, 1, 0], sno: ['Snö', .93, 0, 1, .22, .55] }, NAMES = Object.keys(KIND);
 const C = s => new THREE.Color(s), mix3 = (out, stops, e) => { let i = 0; while (i < stops.length - 2 && e > stops[i + 1][0]) i++; const [a, p] = stops[i], [b, q] = stops[i + 1]; return out.copy(p).lerp(q, clamp((e - a) / (b - a), 0, 1)); };
 const HEMI = [[-14, C('#6f88cc')], [-4, C('#7480bd')], [2, C('#a89fb8')], [12, C('#c6d0e6')], [40, C('#d8e6f6')]], GR = [[-14, C('#3a4468')], [-4, C('#3a3a50')], [2, C('#8a6a58')], [12, C('#a5825f')], [40, C('#a99a80')]], FOG = [[-14, C('#0d1426')], [-5, C('#222b4a')], [0, C('#a06a5c')], [7, C('#d9ad84')], [18, C('#cfd2cd')], [40, C('#c4d8e4')]], SUNC = [[0, C('#ff7a32')], [8, C('#ffa458')], [20, C('#ffd2a0')], [40, C('#fff0dc')]], GREY = C('#8d98a3'), WHITE = C('#c9d1da');
@@ -69,7 +69,7 @@ export function makeSky({ renderer, scene, sun, hemi, lux, SUN, basis, lamps, sn
     mix3(col, FOG, el).lerp(tmp.copy(S.snow > .3 ? WHITE : GREY).multiplyScalar(.05 + .95 * (1 - night)), sm(.4, 1, S.cloud) * .85); scene.fog.color.copy(col); if (S.mist > .02) { scene.fog.near *= 1 - .75 * S.mist; scene.fog.far *= 1 - .55 * S.mist; }
     scene.environmentIntensity = .1 + .5 * (1 - night) * (.6 + .4 * ov); scene.environmentIntensity += (.55 - scene.environmentIntensity) * S.in; lux.weather({ day, moon, night, cloud: S.cloud, fog: col, ov, el, flash: S.flash, wind: S.wind, t: now, wet: S.wet, snow: S.white, inn: S.in, sunc: sun.color });
     if ((envT -= dt * (cheat.fast ? 8 : 1)) < 0) { envT = 14; lux.env(); }
-    wx.white = S.white; wx.wet = max(0, S.wet - S.white); if (pools.m) { pools.m.opacity = sm(.3, .9, wx.wet) * .8; pools.m.visible = pools.m.opacity > .01; } W[0] = dry ? 0 : S.white; W[1] = dry ? 0 : S.wet; W[2] = dark; W[3] = now;
+    wx.white = S.white; wx.snow = S.snow; wx.wet = max(0, S.wet - S.white); if (pools.m) { pools.m.opacity = sm(.3, .9, wx.wet) * .8; pools.m.visible = pools.m.opacity > .01; } W[0] = dry ? 0 : S.white; W[1] = dry ? 0 : S.wet; W[2] = dark; W[3] = now;
     if ((lampT -= dt) < 0) { lampT = .3; const L = lamps().map(p => [hypot(p[0] - x, p[2] - z), p]).sort((a, b) => a[0] - b[0]); for (let i = 0; i < NL; i++) { const e = L[i]; if (e) LP.set([e[1][0], e[1][1], e[1][2], 2.6 * sm(60, 42, e[0])], i * 4); else LP[i * 4 + 3] = 0; } }
     if (car) { const s = sin(car.a), c = cos(car.a); HL.set([car.x + s * 2.2, .75 + (car.fy || 0), car.z + c * 2.2, 0, s * .985, -.13, c * .985, 22]); } else HL[7] = 0;
     /* gusts */

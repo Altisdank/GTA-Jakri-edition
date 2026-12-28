@@ -85,6 +85,7 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Webben: `gh-pages` har `index.html` (alla spelar den) och `test/index.html` (provversion).
 - `bash ko.sh ut.txt "err" "gta drive"` kör tester i rad. `hit_cops.js`, `hit_props.js` och `hit_gore.js` startar en webbläsare per del, så ange delar, annars blir datorn överlastad och de ger falska fel.
 - Handbroms: `K.Space` eller knappen `#hb` (`K.HB`). Bilen använder `I.hand` i `drive`. Cykeln låser bakhjulet när `I.hard` och styrning hålls: `me.dr` är vinkeln mellan nosen och färdriktningen. Test: `node handbroms.js "Pixel 7 landscape" dator`.
+- Snö på bilrutor: `snowOn` i `src/life.js` (`c.sn`, 1 till 0). Blåser av när bilen rullar, kommer bara tillbaka på parkerade bilar när det snöar. Test: `node rutsno.js bil passat`.
 
 ## Matöppet invändigt (utkast)
 - `src/butik.js` (kassan, gröna rummet, varor, dörren in och ut) och `src/butik_rum.js` (vindfång, entré, svartvita rummet, skyltar, glasdörrar och grindar). Rummen är en slinga och större än huset: inne ritas bara lager 1, staden står still och man kan inte skjuta.
