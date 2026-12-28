@@ -41,7 +41,7 @@ Kräver Playwright och Chromium. Kör högst två eller tre samtidigt, de flesta
 - `src/rag.js`: `hulls` är bilar i rörelse, så att kroppar glider upp på huv och tak.
 - Bilen tappar ungefär 1 % fart per person, cykeln ungefär 10 %. Slowmotion är borttagen.
 - `src/cops.js`: 1 bil vid 1 till 2 stjärnor, högst 2 vid 3. Skickas efter 8 s, letar där du senast sågs, ger upp efter 8 s utan att se dig.
-- Hack: shaders, texturer och modeller laddas före start, cykeln glider längs väggar, skuggor stängs av utan att shaders byggs om.
+- Hack: shaders, texturer och modeller laddas så här: det som syns före start, resten en bit i taget medan man spelar (`later` i `main.js`), cykeln glider längs väggar, skuggor stängs av utan att shaders byggs om.
 - Placeringen av cykelställ, staket, papperskorgar och kafébord är gissad och bör rättas efter foton.
 - Tester: `hit_props.js`, `hit_gore.js`, `hit_cops.js`, `jank.js`, `load.js <fil>`. Kör högst två webbläsare samtidigt.
 
@@ -91,3 +91,6 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - `src/butik.js` (kassan, gröna rummet, varor, dörren in och ut) och `src/butik_rum.js` (vindfång, entré, svartvita rummet, skyltar, glasdörrar och grindar). Rummen är en slinga och större än huset: inne ritas bara lager 1, staden står still och man kan inte skjuta.
 - `shelf` och `fridge` räknas från framkanten, ryggen hamnar bakom. Alla varor och människor är påhittade.
 - Test: `node butik.js [fil] [pics] [mobil]` går hela rundan, in och ut.
+- Dörren: `through` i `butik.js` går in/ut av sig själv när man går rakt mot dörren; lyktor (`lamp`) flyttas från dörrar.
+- Snö: material med `defines.TORR` får ingen snö (folk, spelaren, krukväxter). `UPP` = växtplan som lyses uppifrån på båda sidor.
+- Skuggor: `sun` är skarp nära, `sun2` grov över hela stan; `sky.js` tonar mellan dem så att ingen kant syns.

@@ -26,11 +26,13 @@ uniform vec2 wxQ;uniform vec4 wxW;uniform vec4 wxL[${NL}];uniform vec4 wxH[2];fl
     float up=smoothstep(.45,.85,wn.y);
     if(wp.y<.34&&up>.9){float m=wxN(wp.xz*.09)*.6+wxN(wp.xz*.41+7.)*.4;diffuseColor.rgb*=.80+.40*m;}
     if(wxW.y>.01){float k=wxW.y*(.35+.65*up);diffuseColor.rgb*=1.-.38*k;roughnessFactor=mix(roughnessFactor,min(roughnessFactor,.34),k*up*.75);}
+#ifndef TORR
     if(wxW.x>.01){up=smoothstep(.25,.6,wn.y);float n=wxN(wp.xz*.55)*.55+wxN(wp.xz*2.3)*.3+wxN(wp.xz*9.)*.15,c=up*smoothstep(1.-wxW.x*1.25,1.25-wxW.x*1.1,n+wxW.x*.12)*wxK;
 #ifdef USE_ALPHATEST
-c*=.4;
+c*=.1;
 #endif
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.84,.90)*(.70+.42*n),c*.95);roughnessFactor=mix(roughnessFactor,.85,c);}
+#endif
     if(wxW.z>.01){vec3 add_=vec3(0.);for(int i=0;i<${NL};i++){vec3 d=wxL[i].xyz-wp;float q=dot(d,d);if(q<420.&&wxL[i].w>0.){float l=sqrt(q);add_+=vec3(1.,.54,.20)*1.25*wxL[i].w*(.25+.75*max(dot(wn,d/l),0.))/(1.+q*.15)*(1.-q/420.);}}
       if(wxH[1].w>0.){vec3 d=wp-wxH[0].xyz;float l=length(d);if(l<60.){float k=smoothstep(.86,.985,dot(d/l,wxH[1].xyz));add_+=vec3(1.,.93,.78)*k*wxH[1].w*(.3+.7*max(dot(wn,-d/l),0.))/(1.+l*l*.012)*(1.-l/60.);}}
       totalEmissiveRadiance+=diffuseColor.rgb*add_*wxW.z;
@@ -38,6 +40,19 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.84,.90)*(.70+.42*n),c*.95);rough
         float on_=step(GLAS_RND,.42),lum_=dot(base,vec3(.3,.59,.11));totalEmissiveRadiance+=mix(vec3(1.,.55,.2),vec3(1.,.78,.5),fract(GLAS_RND*37.))*on_*(1.-smoothstep(.03,.26,lum_))*wxW.z*.8+base*vec3(1.,.66,.34)*on_*wxW.z*.22;
       #endif
     } }`); THREE.ShaderLib.physical.fragmentShader = L.fragmentShader; }
+/* potted plants are lit from above on both faces, otherwise half the bush is black and the other half pale */
+{ const C = THREE.ShaderChunk, q = 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;'; if (!C.normal_fragment_begin.includes(q)) throw Error('normal_fragment_begin'); C.normal_fragment_begin = C.normal_fragment_begin.replace(q, '#ifdef UPP\nfloat faceDirection = 1.0;\n#else\n' + q + '\n#endif'); }
+/* two shadow maps: a sharp one close by and a coarse one for the whole town, faded into each other so that no edge is seen where the sharp one ends */
+{ const C = THREE.ShaderChunk, a = C.lights_fragment_begin.indexOf('#pragma unroll_loop_start', C.lights_fragment_begin.indexOf('DirectionalLightShadow directionalLightShadow')), e = '#pragma unroll_loop_end', b = C.lights_fragment_begin.indexOf(e, a) + e.length;
+  C.lights_fragment_begin = C.lights_fragment_begin.slice(0, a) + `#if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS == 2
+  directionalLight=directionalLights[0];getDirectionalLightInfo(directionalLight,directLight);
+  if(receiveShadow){vec3 s0=vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w,s1=vDirectionalShadowCoord[1].xyz/vDirectionalShadowCoord[1].w;vec2 e0=abs(s0.xy-.5),e1=abs(s1.xy-.5);float k=s0.z>1.?1.:smoothstep(.36,.49,max(e0.x,e0.y)),n=1.,f=1.;
+    if(k<1.){directionalLightShadow=directionalLightShadows[0];n=getShadow(directionalShadowMap[0],directionalLightShadow.shadowMapSize,directionalLightShadow.shadowIntensity,directionalLightShadow.shadowBias,directionalLightShadow.shadowRadius,vDirectionalShadowCoord[0]);}
+    if(k>0.){directionalLightShadow=directionalLightShadows[1];f=mix(getShadow(directionalShadowMap[1],directionalLightShadow.shadowMapSize,directionalLightShadow.shadowIntensity,directionalLightShadow.shadowBias,directionalLightShadow.shadowRadius,vDirectionalShadowCoord[1]),1.,smoothstep(.38,.49,max(e1.x,e1.y)));}
+    directLight.color*=mix(n,f,k);}
+  RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
+#else
+` + C.lights_fragment_begin.slice(a, b) + '\n#endif' + C.lights_fragment_begin.slice(b); }
 /* winter in the game: December and January by the player's own calendar. Tree, lights and hats are out and snow lies on the ground; the rest of the year it never snows. ?jul=1 or ?jul=0 decides by hand */
 export const season = (d = new Date(), q = new URLSearchParams(location.search).get('jul')) => q ? q === '1' : d.getMonth() === 11 || d.getMonth() === 0;
 export const pools = { m: null }, wx = { grip: 1, wind: 0, gx: 0, gz: 0, night: 0, wet: 0, white: 0, snow: 0 };
