@@ -22,7 +22,7 @@ Koordinater: x öster, z söder, y upp, meter. Riktning `a`: framåt = (sin a, c
 Kräver Playwright och Chromium. Kör högst två eller tre samtidigt, de flesta tar under en minut.
 `check.js` (startar, inga fel), `phys.js` (cykel), `ride.js` (cykla genom byn), `traffic.js` (bilar), `gta.js` (gå, slåss, köra), `input.js` (styrning), `hall.js` och `inne.js` (inomhus), `perf.js` (fart).
 
-## JakriGTA v2
+## Spelets delar
 - `src/ice.js`: isprinsessans trick (isfläckar, isskott, hagel, istaggar, infrysning). `src/cops.js`: efterlyst-stjärnor, polisbilar som hittar vägen, poliser till fots, gripen. `src/nav.js`: rutnät för vägval (gående/bil).
 - `src/game.js`: ny bilmotor i `drive(c, I)` (växlar, viktförskjutning, däckkurva, sladdhjälp), samma motor driver polisbilarna. Barnen: `on.royal` kastar omkull spelaren, inget biter på dem.
 - `src/world.js`: trappor, perronger, höjd via `floorAt`, bänken `bench`, vete och vägskylt vid Hansavägen. `src/life.js`: fyra tåg, trafikslingor runt och in i Jakriborg.
@@ -69,3 +69,9 @@ Test: `node hall.js` går hela vägen in, upp och ut igen. `node draft.js ost tr
 
 ## Kvar
 Gården med de röda husen, resten av Hansavägen, Matöppet invändigt och rån, snyggare grafik, APK och EXE.
+
+## TAF, version 6
+- `src/land.js` och `src/land.bin`: Lomma, Hjärup och Lund från OpenStreetMap, laddas i rutor på 400 m runt spelaren. Filen görs av `karta/packa.py`. Tanken är att bygga vidare på Lund och Nova senare: där finns hus, vägar, träd, domkyrkan och Novas skylt, men inga människor eller bilar.
+- `src/cheat.js` är listan med fusk, `src/fun.js` är de knasiga: flygande bil, raketturbo, jätte, pytteliten, disko, pizzaregn och koregn. Barnen träffas aldrig. `roligt.js` testar dem.
+- Startbilden är fasta former i `src/index.html`. Typsnittet (Pricedown) får inte läggas i repot, bara den färdiga loggan.
+- Den gamla adressen `/GTA-Jakri-edition/` står på tryckta QR-koder. Den skickas vidare från repot `Altisdank.github.io`. Ta aldrig bort den, och skapa inget nytt repo med det gamla namnet.

@@ -1,13 +1,13 @@
-# GTA – Jakri edition
+# TAF – Tillgrepp av fortskaffningsmedel
 
-Ett litet öppet 3D-spel i webbläsaren som utspelar sig i Jakriborg i Hjärup. Byggt med three.js på kartdata.
+Ett litet öppet 3D-spel i webbläsaren som utspelar sig i Jakriborg i Hjärup, och går att flyga ända till Lomma och Lund. Byggt med three.js på kartdata.
 
-## [Spela här](https://altisdank.com/GTA-Jakri-edition/)
+## [Spela här](https://altisdank.com/TAF-Jakri-edition/)
 
 Det går också att ladda ner `jakriborg.html` och öppna den i en webbläsare. Den fungerar utan internet.
 
 ## Styrning
-Knapparna visas i spelet. E är av och på cykel, bil, hiss och dörrar. M öppnar fusklistan. På mobil finns knappar på skärmen.
+Knapparna visas i spelet. E är av och på cykel, bil, hiss och dörrar. På mobil finns knappar på skärmen.
 
 ## Pansarvagnen
 Den röda Passaten står vid stadsmuren. Hitta nyckeln, som hänger i en hiss, så blir den en pansarvagn.

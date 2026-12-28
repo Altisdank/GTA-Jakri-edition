@@ -1,0 +1,2 @@
+// node err.js : opens the game and prints the first errors with their place in the code
+const { chromium } = require('playwright'); (async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(); p.on('pageerror', e => { console.log(e.stack.slice(0, 700)); process.exit(1); }); await p.goto('file://' + __dirname + '/' + (process.argv[2] || 'jakriborg.html')); await p.waitForFunction(() => window.twin, null, { timeout: 40000 }); console.log('ok'); await b.close(); })();
