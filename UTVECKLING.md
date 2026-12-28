@@ -68,7 +68,7 @@ Test: `node hall.js` går hela vägen in, upp och ut igen. `node draft.js ost tr
 - `jank.js` behöver filnamn och tar för lång tid i ett svep: `node jank.js jakriborg.html load car`, sen `bike foot`, `wall bwall`, `cam prog`, `cpu cost`.
 
 ## Kvar
-Gården med de röda husen, resten av Hansavägen, Matöppet invändigt (påbörjat i grenen `matoppet`) och rån, APK och EXE.
+Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE.
 
 ## TAF, version 6
 - `src/land.js` och `src/land.bin`: Lomma, Hjärup och Lund från OpenStreetMap, laddas i rutor på 400 m runt spelaren. Filen görs av `karta/packa.py`. Tanken är att bygga vidare på Lund och Nova senare: där finns hus, vägar, träd, domkyrkan och Novas skylt, men inga människor eller bilar.
@@ -84,3 +84,8 @@ Gården med de röda husen, resten av Hansavägen, Matöppet invändigt (påbör
 - Mobil: vänster tumme gasar, bromsar och backar. Snabb är av och på och drar ork. Helskärm startas med `pointerup`, eftersom en dragande tumme aldrig ger `click`. Test: `node back.js`, `node snabb.js`.
 - Webben: `gh-pages` har `index.html` (alla spelar den) och `test/index.html` (provversion).
 - `bash ko.sh ut.txt "err" "gta drive"` kör tester i rad. `hit_cops.js`, `hit_props.js` och `hit_gore.js` startar en webbläsare per del, så ange delar, annars blir datorn överlastad och de ger falska fel.
+
+## Matöppet invändigt (utkast)
+- `src/butik.js` (kassan, gröna rummet, varor, dörren in och ut) och `src/butik_rum.js` (vindfång, entré, svartvita rummet, skyltar, glasdörrar och grindar). Rummen är en slinga och större än huset: inne ritas bara lager 1, staden står still och man kan inte skjuta.
+- `shelf` och `fridge` räknas från framkanten, ryggen hamnar bakom. Alla varor och människor är påhittade.
+- Test: `node butik.js [fil] [pics] [mobil]` går hela rundan, in och ut.
