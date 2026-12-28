@@ -102,6 +102,10 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 
 - Omgång två: nya texturer och växter (`src/img/`), tågen i `src/tag.js`, ny kombikaross för Passaten och polisbilarna i `src/car.js`, ny pansarvagn i `src/tank.js`. Inga riktiga bilmärken.
 - Vägarna utanför stan (även den från Matöppet ut i åkern) är plogade: `wxK` sänks på asfalten i `land.js` och `main.js`. `Land.lines` ritar dem på minikartan.
+- Bilkatalogen: `src/bilar.js` ritar 26 civila bilar i ett enda ritanrop. Formen ligger i `src/bilar.bin` (en rad per modell), bilderna i `src/img/bilar.webp` och lackmasken i `src/img/bilmask.webp`. `c.kat` är modellen, `c.pal` lacken. Märken är bortmålade.
+- Bara pansarvagnens skott gör hål i väggar och förstör bilar (`src/blast.js`). Ett vrak går inte att ta. Pistolen skadar inte bilar.
+- Introt medan spelet laddar: `intro.mp4` (dator) och `intro-mobil.mp4` (mobil) ligger bara på `gh-pages`, bredvid `index.html` och i `test/`. Saknas filen visas titeln som förut. `introSlut()` tar bort filmen när spelet är klart.
+- Bildkvalitet: steg 0 i `LV` är bara för datorer (skarpare bild och skuggor), mobiler börjar på steg 1. Går det för långsamt sänks den av sig själv.
 
 ## Idéer till senare (inte påbörjade)
 - Välj karaktär när spelet börjar: hur spelaren ser ut.
