@@ -84,6 +84,7 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Mobil: vänster tumme gasar, bromsar och backar. Snabb är av och på och drar ork. Helskärm startas med `pointerup`, eftersom en dragande tumme aldrig ger `click`. Test: `node back.js`, `node snabb.js`.
 - Webben: `gh-pages` har `index.html` (alla spelar den) och `test/index.html` (provversion).
 - `bash ko.sh ut.txt "err" "gta drive"` kör tester i rad. `hit_cops.js`, `hit_props.js` och `hit_gore.js` startar en webbläsare per del, så ange delar, annars blir datorn överlastad och de ger falska fel.
+- Handbroms: `K.Space` eller knappen `#hb` (`K.HB`). Bilen använder `I.hand` i `drive`. Cykeln låser bakhjulet när `I.hard` och styrning hålls: `me.dr` är vinkeln mellan nosen och färdriktningen. Test: `node handbroms.js "Pixel 7 landscape" dator`.
 
 ## Matöppet invändigt (utkast)
 - `src/butik.js` (kassan, gröna rummet, varor, dörren in och ut) och `src/butik_rum.js` (vindfång, entré, svartvita rummet, skyltar, glasdörrar och grindar). Rummen är en slinga och större än huset: inne ritas bara lager 1, staden står still och man kan inte skjuta.
