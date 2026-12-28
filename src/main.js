@@ -7,7 +7,7 @@ import * as Land from './land.js';
 import { build, cobble } from './houses.js';
 import * as World from './world.js';
 import * as Hansa from './hansa.js';
-import * as Inn from './inside.js';
+import * as Inn from './inside.js'; import * as Shop from './butik.js';
 import { create } from './life.js';
 import { makeBike, H } from './bike.js';
 import { makeGame } from './game.js';
@@ -65,7 +65,7 @@ build(CITY, scene); const before = new Set(scene.children), W = World.build(CITY
   gone.forEach(o => scene.remove(o)); const to = new Map(); for (const [k, [m, g]] of by) { const o = new THREE.Mesh(mergeGeometries(g), m.material); o.castShadow = m.castShadow; o.receiveShadow = true; o.userData.still = 1; scene.add(o); to.set(k, o); } for (const [p, k, at, n] of own) (p.parts ??= []).push([to.get(k), at, n]);
 }
 const JUL = makeJul(scene, CITY, World.lamps, World.posts); Land.lay(scene, tar, slab); Land.init(scene, Front.has() ? Front.finish(scene) : null);
-Inn.mir.px = matchMedia('(pointer:coarse)').matches ? 512 : 1024; Inn.build(scene);
+Inn.mir.px = matchMedia('(pointer:coarse)').matches ? 512 : 1024; Inn.build(scene); Shop.build(scene, W.doors.mat, matchMedia('(pointer:coarse)').matches);
 // ---- collision grid over walls
 const CELL = 20, grid = new Map(), key = (x, z) => (x / CELL | 0) * 73856093 ^ (z / CELL | 0) * 19349663;
 const box = p => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, z] of p) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } return [a, b, c, d]; };
@@ -74,7 +74,7 @@ const inside = (p, x, z) => { let r = false; for (let i = 0, j = p.length - 1; i
 const G8 = new Map(), k8 = (x, z) => (Math.floor(x / 8) + 500) * 4096 + Math.floor(z / 8) + 500; for (const { p } of [...CITY.buildings, ...World.solids]) { const [x0, z0, x1, z1] = box(p), o = { p, x0, z0, x1, z1 }; for (let i = Math.floor(x0 / 8); i <= Math.floor(x1 / 8); i++) for (let j = Math.floor(z0 / 8); j <= Math.floor(z1 / 8); j++) { const k = k8(i * 8, j * 8); (G8.get(k) || G8.set(k, []).get(k)).push(o); } }
 export const blocked = (x, z) => { if (Land.far(x, z) && Land.blocked(x, z)) return true; const l = G8.get(k8(x, z)); if (l) for (let i = 0; i < l.length; i++) { const b = l[i]; if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && inside(b.p, x, z)) return true; } return false; };
 let inH = null; const wall = blocked, pit = (x, z) => inside(CITY.trench, x, z) && !inside(CITY.bridge, x, z) && Land.road(x, z)[0] > 0, stop = (x, z) => blocked(x, z) || pit(x, z);
-const hole = (x, z, y) => inH ? !Inn.cell(x, z, y) && (inH.in && Hansa.loc(x, z)[1] < -2.4 || blocked(x, z)) : blocked(x, z) && !(y > 1.2 && top(x, z) < y + 1.1) || (y < -1 ? !pit(x, z) : false);
+const hole = (x, z, y) => inH ? !Inn.cell(x, z, y) && (inH.shop || inH.in && Hansa.loc(x, z)[1] < -2.4 || blocked(x, z)) : blocked(x, z) && !(y > 1.2 && top(x, z) < y + 1.1) || (y < -1 ? !pit(x, z) : false);
 const near = (x, z, f = () => true) => { let best = { d: 1e9 }; for (const r of CITY.roads) if (f(r)) for (let i = 1; i < r.p.length; i++) { const [ax, az] = r.p[i - 1], [bx, bz] = r.p[i], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz); if (d < best.d) best = { d, r, x: px, z: pz, a: Math.atan2(dx, dz) }; } return best; };
 
 const LEAF = pic('leaf'), blob = (n = 3) => { let g = new THREE.IcosahedronGeometry(1, n); g.deleteAttribute('uv'); g.deleteAttribute('normal'); g = mergeVertices(g, .001); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .16 * Math.sin(x * 5 + y * 3) * Math.cos(z * 6 - y * 2) + .07 * Math.sin(x * 13 + z * 11); p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; };
