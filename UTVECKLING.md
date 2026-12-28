@@ -108,6 +108,11 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Bildkvalitet: steg 0 i `LV` är bara för datorer (skarpare bild och skuggor), mobiler börjar på steg 1. Går det för långsamt sänks den av sig själv.
 - Långsamma fordon: två epor (`c.kat` 26 blå, 27 röd, 30 km/h, back 10) i `bilar.js`, och åkgräsklipparen i `src/klipp.js` (8 km/h, back 3, föraren syns när man kör). `c.max`/`c.back` begränsar farten i `drive`.
 
+- Matöppet: glasdörren öppnas av sig själv och `through` i `butik.js` släpper in och ut utan knapp. `pass` i `game.js` vänder kameran rakt fram och `G.hold` låter den hållna knappen fortsätta leda framåt, annars studsar man i dörren. `shop.lock` spärrar dörren en stund.
+- `src/kunder.js`: kunderna kommer in då och då, går rundan `N`, betalar och går ut. De kan knuffas, skjutas och skrämmas. Rånet: `start`, cirka 5,5 sekunder vid kassan, sedan väntar polisen utanför. `warm` i `butik.js` laddar butiken i bakgrunden. Test: `node ran.js`.
+- Folk på gatan flyttar sig bara för ringklocka och tuta, i gångtakt. Kommer man sakta stannar de, annars blir de påkörda.
+- Väder: knappar i pausmenyn, utan kod (`S.pick` i `sky.js`). Byter på ett par sekunder. Regn tinar snön tills det snöar igen.
+
 ## Idéer till senare (inte påbörjade)
 - Välj karaktär när spelet börjar: hur spelaren ser ut.
 - En påhittad klädaffär som man kan gå in i och byta kläder och utseende på sin karaktär.
