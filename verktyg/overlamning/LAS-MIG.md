@@ -3,7 +3,7 @@
 ## Senaste (läs detta först)
 - Alla åtta grenarna v4-* är inlagda i `matoppet` och bygget startar. Filen `pagaende.bundle` är borttagen, allt finns i historiken. Rättning och tester pågår, avsnitten nedan om grenarna gäller som lista över fel.
 - Det som ligger ute på datorn är commit 0a3ec42, inte senaste `matoppet`.
-- `mobil.html` är exakt bygget av commit 4a46bf6. `verktyg/mobil_start.patch` ovanpå den ger starten på torget (`git worktree add mob 4a46bf6`, `git apply`, bygg). Läggs ut först efter ett ja.
+- `mobil.html` (ute sedan 2026-12-29, gh-pages d38c57a) är bygget av commit 4a46bf6 plus `verktyg/mobil_start.patch` (starten på torget): `git worktree add mob 4a46bf6`, `git apply`, bygg. Mobilen sköts i en egen chatt, "TAF - Bygget mobil", datorn i "TAF - Bygget dator".
 
 ## Läget
 - Ute på hemsidan (gh-pages): 37 bilmodeller i 3D, nya spelaren, start på torget, fusk och väder bakom koden. Datorer får den nya `index.html`. Mobiler skickas av ett litet skript överst i `index.html` till `mobil.html`, som är den gamla versionen utan ändring (användarens önskan: mobilen ska inte bli tyngre). `test/index.html` är den nya för alla, även mobil. `?ny` på vanliga adressen ger den nya på mobil.
