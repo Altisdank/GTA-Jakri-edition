@@ -1,0 +1,8 @@
+// zoom on pixel box of the bug view, with variants run by js
+const { chromium } = require('playwright'), fs = require('fs'); const [,, html, out, ...V] = process.argv;
+(async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+ p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('CON', m.text().slice(0, 900)); });
+ await p.goto('file://' + require('path').resolve(html)); await p.waitForFunction(() => window.twin, null, { timeout: 55000 });
+ await p.evaluate(() => { const T = twin; T.renderer.setAnimationLoop(null); T.SKY.h = 16.67; T.SKY.pick('sol'); T.SKY.left = 999; T.me.x = 11.5; T.me.z = 0; T.sim(.3, true); });
+ for (const [i, v] of V.entries()) { const r = await p.evaluate(v => { const T = twin; const [box, code] = v.split('::'); T.view(.02); T.cam.position.set(10, 1.7, 1); T.cam.lookAt(10 - .8415 * 9, 2.9, 1 + .5403 * 9); T.cam.updateMatrixWorld(); const [x, y, w] = box.split(',').map(Number); w && T.cam.setViewOffset(1280, 720, x, y, w, w * 9 / 16); T.cam.updateProjectionMatrix(); T.renderer.shadowMap.needsUpdate = true; const o = code ? eval(code) : ''; T.draw(); const u = T.renderer.domElement.toDataURL('image/png'); T.cam.clearViewOffset(); return { u, o }; }, v); fs.writeFileSync(`${out}_${i}.png`, Buffer.from(r.u.split(',')[1], 'base64')); if (r.o) console.log(i, typeof r.o === 'string' ? r.o : JSON.stringify(r.o)); }
+ await b.close(); })();
