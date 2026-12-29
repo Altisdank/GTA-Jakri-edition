@@ -18,3 +18,8 @@ Settings are one file per figure; rutig.py is the simplest example, astrid.py ha
 - kassa: the shirt ends in a small square corner over the apron band under the arm.
 - The light mesh bends zips and straps a little; it is for distance only.
 - folk1/folk_form.py hangs, do not use it.
+
+## State and next steps
+All six figures are finished; none is half done. Looked at in the studio page (standing, heads, walking, arm poses, lying). The old settings kofta, kappa, dunjacka and huva also run with this tool.
+Not tested: the figures walking about in the game itself, frame rate, phones. The build starts, with one console error (a file not found) whose cause was not looked into.
+Next: 1. take in the engine from folkM (folkkropp.js, folkben.js) and point it at these six names; 2. look at them in the game by day and night; 3. make the other six (sheets 011 and up) with this tool: set bands=[hem row] where the jacket's colour bleeds onto the trousers; 4. the faults above, collar edge first.
