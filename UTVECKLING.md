@@ -147,6 +147,7 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Tvärstopp kastar av en. På cykel krävs ingen hög fart: kör man rakt in i en lyktstolpe eller liknande flyger man av. I bil krävs tillräckligt hög fart, då flyger man ut genom framrutan. `fall(vx, vz, vy)` i `src/game.js` gör redan spelaren till trasdocka och kan lämna en bil: bygg på den.
 - Dörren till Matöppet ska se snyggare ut, både när man går in och när man går ut (öppna dörren, kliva igenom). Går det inte att göra snyggt i spelet: en kort filmsekvens. Det som finns i dag: `through` i `src/butik.js`, `pass` i `src/game.js`.
 - Dubbelkolla alla bilar, en i taget, och deras backspeglar: man ska kunna se bakåt i dem från förarplatsen.
+- Multiplayer (önskat 2026-12-29): bjuda in en vän med en länk. Datorn först, mobilen om den orkar. Första steget: se varandra gå, cykla, köra och flyga, med namn ovanför huvudet, och kunna åka i samma bil. Därefter krockar, och uppdrag tillsammans (bygg därför det första uppdraget så att två kan göra det). Bara den som har länken kommer in, ingen chatt. Samma trafik, polis och trasiga väggar hos båda är ett senare, mycket större steg.
 
 ## Mobilbygget (samma kod som datorn sedan 2026-12-29)
 - `bash build.sh src mobil.html mobil` gör telefonsidan: stora bilder krymps vid bygget (`SMALL` i `build.sh`), 15 MB i stället för 21. Utan `mobil` blir det datorsidan.
@@ -163,4 +164,5 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Kupébilden viks bakåt längs dörrarna. Därefter målas en dörr, en stolpe, en bakdörr med ruta, bakrutan, taket och golvet i bildens egna färger (`door_` i `forarplats.js`). Passagerarsätet är riktigt 3D. Gör inte om detta till en utdragen bildkant.
 - Speglarna är på även på svaga telefoner, men ritas mer sällan (`slow`).
 - Gripen och utslagen: `body[data-slut]` gör bilden svartvit och visar ordet i `#slut` i `index.html`. Bokstäverna är former tagna ur startloggan, så typsnittsfilen behövs inte. Ä och C är byggda av A och O.
+- Kupén ritas sist, efter regnet (1200), på tömt djup och sex gånger större runt ögat (`BIG`). Ändras ordningen regnar det in: kör `regnin.js`. Flygvyn: `flyvy.js`.
 - Prov: `runt.js` (titta runt i bilen) och `slut.js` (gripen och däckad).
