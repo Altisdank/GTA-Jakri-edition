@@ -128,7 +128,7 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Ögonkameran i katalogbilarna: karossen är ett skal som är svart inifrån, så `c.eye` gömmer bilen och `src/forarplats.js` visar bräda, ratt med händer och huv i stället. Gräsklipparen: kameran sitter vid förarens ögon (`mow`) och huvudet göms (`userData.eye`).
 - Flyger man till fots med ögonkameran syns armarna (`makeArms` i `forarplats.js`): framåt i fart, sänkta när man svävar.
 - Slår man med ögonkameran syns nävarna, varannan hand (`makeArms`, `F.pu`). På dator även krokar och uppercuts (`rich`).
-- Insidor från bild på datorn: `verktyg/insidor_dator.patch` (även pansarvagnens siktspringa, `makeHatch`). Bilden (gröna rutor) görs om med `verktyg/bilinsida.py` till `src/img/in_<bokstav>.webp`; `INSIDE` i `forarplats.js` säger vilken bil som får vilken. Saknas bilden visas den enkla.
+- Insidor från bild på datorn: redan i `matoppet` (även pansarvagnens siktspringa, `makeHatch`). Rattar: `verktyg/rattar_dator.patch`, bilden görs om med `verktyg/bilratt.py` till `src/img/ratt_<bokstav>.webp`. Bilden (gröna rutor) görs om med `verktyg/bilinsida.py` till `src/img/in_<bokstav>.webp`; `INSIDE` i `forarplats.js` säger vilken bil som får vilken. Saknas bilden visas den enkla.
 - Plan, senare: kunna gå in i tågen. Först tågen mot Lund, på Jakriborgssidan av stationen.
 - Lapp till datorn: `verktyg/spar_dator.patch` (spåret, tågen och förarplatsen), ovanpå `flyg_pil_dator.patch`: `git apply` i den ordningen.
 - Plan, bara datorn: en egen insida per bilsort och en för pansarvagnen, från en bild var (utan ratt, genomskinliga rutor, inga märken). Även polisbil och epa får egna. Ratt och händer finns redan i `forarplats.js`. Mobilen behåller den enkla förarplatsen.
