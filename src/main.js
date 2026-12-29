@@ -14,7 +14,7 @@ import * as Inn from './inside.js'; import * as Shop from './butik.js';
 import { create } from './life.js';
 import { makeBike, H } from './bike.js';
 import { makeGame } from './game.js';
-import { makeSeat, makeRear, makeArms, makeHatch, insideOf } from './forarplats.js';
+import { makeSeat, makeRear, makeArms, makeHatch, insideOf } from './forarplats.js'; import { makeBack } from './speglar.js';
 import { makeNav } from './nav.js';
 import { makeIce } from './ice.js';
 import { makeJul } from './jul.js'; import { makeSky, wx, FINE } from './sky.js';
@@ -193,7 +193,7 @@ let shown = ''; function panel() { const m = G.mode, d = document.body.dataset; 
 let pr = Math.min(devicePixelRatio, matchMedia('(pointer:coarse)').matches ? 1.5 : 2), slow = 0, fast = 0, frame = 0, thin = 1; const top_ = pr;
 const fit = () => { renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }; addEventListener('resize', fit); fit(); renderer.shadowMap.autoUpdate = false;
 // the picture gets simpler one step at a time until it runs evenly: sharpness first, then the shadows
-const cull = () => { life.cull(cam, far); renderer.info.render.frame++; };   // the frame number moves on so three sends the new lists every picture, also when the shadows rest
+const listed = (c, k) => { life.cull(c, k); renderer.info.render.frame++; }, back = makeBack(renderer, scene, listed), cull = () => { if (seat?.g.visible) back(seat.g); listed(cam, far); };   // the frame number moves on so three sends the new lists every picture, also when the shadows rest
 const LV = [[top_, 1, coarse ? 2048 : 4096, 1, 1], [Math.min(top_, 1.5), 1, 2048, 1, 1], [Math.min(top_, 1.2), 2, 2048, 1, 1], [Math.min(top_, 1), 2, 2048, 1, 1], [Math.min(top_, 1), 4, 1024, 1, 1], [.8, 4, 1024, 1, 1], [.8, 1e9, 1024, 0, 1], [.65, 1e9, 1024, 0, .6]]; let lv = coarse ? 1 : 0, far = 1; if (weak) { lv = [0, 4, 6][weak]; }   // step 0 is for computers only
 
 if (!coarse) sun.shadow.mapSize.set(4096, 4096); lux.level(lv, coarse); FINE[0] = coarse ? 0 : 1; let FT = 1 / 60; const setLv = n => { lv = n; lux.level(n, coarse); FINE[0] = n < 4 && !coarse ? 1 : 0; const [p, th, sz, sh, f] = LV[n]; thin = th; far = f; sun.shadow.intensity = sun2.shadow.intensity = sh; if (sun.shadow.mapSize.x !== sz) { sun.shadow.mapSize.set(sz, sz); sun.shadow.map?.dispose(); sun.shadow.map = null; } if (p !== pr) { pr = p; fit(); } };
