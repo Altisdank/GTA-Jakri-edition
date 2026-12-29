@@ -37,7 +37,9 @@ const line = (a, b, c, d) => { const l = hypot(c - a, d - b); for (let s = .2; s
 /* both ends of the way round are the door, so they run to the closer one */
 const flee = p => { p.m = 'flee'; p.k = nearest(p); p.dir = p.k < 12 ? -1 : 1; p.act = 0; };
 const step = (p, tx, tz, sp, dt, free) => { const dx = tx - p.u, dz = tz - p.w, d = hypot(dx, dz); if (d < .05) { p.sp = 0; return true; } p.a += wrap(atan2(dx, dz) - p.a) * min(1, dt * 8); const s = min(d, sp * dt), x = p.u + dx / d * s, z = p.w + dz / d * s; p.sp = sp; if (free || fit(x, z)) { p.u = x; p.w = z; } else if (fit(x, p.w)) p.u = x; else if (fit(p.u, z)) p.w = z; else p.sp = 0; return d - s < .12; };
-export const stands = (x, z, r) => people.some(p => !p.off && p.m !== 'rag' && p.m !== 'up' && !(p.ghost > 0) && !p.staff && hypot(p.u - x, p.w - z) < r);
+const inWay = (x, z, r) => people.find(p => !p.off && p.m !== 'rag' && p.m !== 'up' && !(p.ghost > 0) && !p.staff && hypot(p.u - x, p.w - z) < r); export const stands = (x, z, r) => !!inWay(x, z, r);
+/* somebody leans on a customer who stands still: after a moment the customer makes way */
+export const nudge = (x, z, r) => { const p = inWay(x, z, r); if (!p) return; if (t0 - (p.n1 ?? -9) > .4) p.n0 = t0; p.n1 = t0; if (t0 - p.n0 > .8) { p.ghost = 1.5; p.n1 = -9; if (p.sh < 0) say(p, 'Ursäkta!'); } };
 export const till = (x, z) => rob.wait <= 0 && !rob.on && x > 2 && x < 4 && abs(z + 4) < 1.7;
 export function start() { const c = people.find(p => p.till); if (!c || rob.on) return; rob.on = 1; rob.t = 5.5; if (!c.m) { c.m = 'up_'; c.t = 30; say(c, 'Skjut inte! Ta pengarna!'); } L.note('Rån! Stanna vid kassan', 3); for (const p of people) if (!p.off && !p.staff && !p.m) flee(p); L.alarm(0); }
 let t0 = 0, beep = 0; export function tick(dt, x, z, me) { if (!B) return; t0 += dt; if (!born) { born = 1; for (const k of [4, 8, 14]) enter(k); wake = 5; } const angry = people.filter(p => p.m === 'mad').length;
@@ -56,3 +58,6 @@ let t0 = 0, beep = 0; export function tick(dt, x, z, me) { if (!B) return; t0 +=
       pose(p, dt, t0); } const [X, Z] = toW(p.u, p.w); p.x = X; p.z = Z; } { const old = people.some(p => !p.off && !p.q); for (const k in B) { B[k].visible = old; if (old) B[k].instanceMatrix.needsUpdate = true; } } soft.begin(); for (const p of people) if (!p.off && p.q) soft.add(p.kind, p.q, hypot(p.u - x, p.w - z)); soft.end(); }
 /* for the glass doors: is anybody at them? */
 export const by = (x, z, d) => people.some(p => !p.off && hypot(p.u - x, p.w - z) < d);
+
+/* where the fingers of the hand on the person's right are (shop frame), read from the bones of the soft body; null before the first picture */
+const GRIP = {}, HAND = 13; export function grip(p) { const w = p.q && p.q.was, e = w && soft.sets.get(p.kind); if (!e) return null; let c = GRIP[p.kind]; if (!c) { const { position: P_, fkB: B_ } = e.near.geometry.attributes; c = [0, 0, 0, 0]; for (let i = 0; i < P_.count; i++) if (B_.getX(i) === HAND) { c[0] += P_.getX(i); c[1] += P_.getY(i); c[2] += P_.getZ(i); c[3]++; } c = GRIP[p.kind] = c.map(v => v / (c[3] || 1)); } if (!c[3]) return null; const o = HAND * 12; return [0, 4, 8].map(r => w[o + r] * c[0] + w[o + r + 1] * c[1] + w[o + r + 2] * c[2] + w[o + r + 3]); }
