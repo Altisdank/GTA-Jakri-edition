@@ -6,7 +6,7 @@
 - `src/life.js`: a car with a fine kind loses `kat`/`ty` and gets `c.hd`; `fleet.put` in `setCar`, `fleet.cull` in `cull`. `c.kit` on police cars now only holds the blue lamps.
 - `verktyg/bil_form.py`: same file format. New optional settings: `smear` (boxes [x0,y0,x1,y1] over the drawn mirrors, `side`/`side2`), `deck` [z, width] (pick-ups: full width behind z), `bed` [z0, z1, floor, side thickness] (open flatbed), `q` (webp quality).
 - Settings and files for 019, 020, 021, 023, 024, 026, 034, 036: about 6000 to 7000 triangles, 117 to 162 kB each. Over the 150 kB budget: 023 (158), 024 (154), 026 (151), 036 (162). Lower `ppm` or `q`.
-- Checked: the build runs, `err.js` said ok and the police car looked right, both BEFORE the eight new cars, the new mirror place and the new police roof rails went in.
+- Checked: the build runs (6.8 MB with the eight cars), `err.js` said ok and the police car looked right, both BEFORE the eight new cars, the new mirror place and the new police roof rails went in.
 
 ## Not checked
 - The eight new cars have never been looked at in the game. The settings were read off a grid by eye.
@@ -31,6 +31,6 @@
 - Grid for reading off pixels: `python3 verktyg/bil_rutnat.py 026 <folder with NNN.bin> out.png`
 - Make a car: `python3 <repo>/verktyg/bil_form.py <repo>/verktyg/fordon/s026.json`, from a folder where the `sheet` path in the json is right (`../delad/v3/NNN.bin`); then copy `s026.bin` to `src/hd_s026.bin` and `s026.webp` to `src/img/hd_s026.webp`.
 - Build: `bash build.sh src ut/ny.html` (src/node_modules is a symlink here, not in git).
-- Many cars in one picture, four views each: `NODE_PATH=$(npm root -g) node verktyg/bilar_bild.js ut/ny.html ut/a.jpg s019,s020:1,polis [night|brake|far]` (`:1` = second car of that kind). Written just before the stop, no result seen yet.
+- Many cars in one picture, four views each: `NODE_PATH=$(npm root -g) node verktyg/bilar_bild.js ut/ny.html ut/a.jpg s019,s020:1,polis [night|brake|far]` (`:1` = second car of that kind). DOES NOT WORK YET: its only run stopped in `T.sim` inside the loop over the cars, with a non-finite value sent to the sound (`setTargetAtTime`). Cause not found; it may be the script (how it moves the cars) or the new code, so check that first.
 - One car, six views: `node verktyg/bilbild.js ut/ny.html ut/p "L.cars.find(c=>c.hd==='s026')"`, then `python3 verktyg/bilbild_mosaik.py ut/p`.
 - The tests read jakriborg.html in the repo root: copy the build there, do not commit it. That file IS tracked, so restore it with `git checkout jakriborg.html`.
