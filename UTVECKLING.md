@@ -158,3 +158,11 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - `bash build.sh src mobil.html mobil` gör telefonsidan: stora bilder krymps vid bygget (`SMALL` i `build.sh`), 15 MB i stället för 21. Utan `mobil` blir det datorsidan.
 - Kraschskydd: `weak` i `src/latt.js`. Dog sidan medan den syntes startar nästa besök enklare (steg 4, sedan 6, och mindre bilder i `canv.js`). Glöms efter två veckor.
 - Mät: `node matt.js <absolut fil>` (grafikminne, minne, ritanrop på låtsastelefon).
+
+## Tågen till Lund (version 3)
+- `src/resa.js`: tågen (flyttade från `life.js`), banan till Lund, perrongen där och resenären. Lila tåg mot Lund tar passagerare i Jakriborg (spåret `o` 7.5, närmast Jakriborg), lila tåg mot Jakriborg tar passagerare i Lund. Ingen knapp: man går in och ut genom de öppna dörrarna. Tåget väntar vid slutstationen tills man klivit av.
+- Fart, broms, väntetid och mått står överst (`RIDE`, `STAND`, `SEATED`). Resan tar ungefär två minuter. Banan byggs av spåren i `land.bin` (`LINES` är vilka bitar som hör ihop). `rise` i `world.js` lyfter spåret ur diket.
+- Vagnen är ett rum som rör sig: `cell` och `step` anropas från `inside.js`, `rail` flyttar med spelaren. Ögonkameran används alltid ombord. `lux.still` stänger av rörelseoskärpan och låter snön ligga kvar utanför fönstren. Inga nya bilder till inredningen.
+- Dörrarna på utsidan är hål i skuggaren (`dO`, `dZ` i `tag.js`). Tåg stannar bara i Lund när spelaren är inom 900 m.
+- Gissat: perrongen i Lund (läge, tak, bänkar, plankövergångarna) och inredningen. Norr om stationen går banan genom ett hus från kartan, där åker bara tomma tåg.
+- Test: `node tagresa.js <fil> [phone]` (dit, av, ut på gatan, hem, påkörd). Tappar testwebbläsaren grafiken blir bilderna svarta: det händer även med version 2 i mjukvarurendering.
