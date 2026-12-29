@@ -172,3 +172,12 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Kartan är vit när det ligger snö (`MAP` och `paintMap` i `main.js`).
 - Tummen rakt åt sidan på cykel trampar lite, så att man cyklar runt i stället för att snurra på stället. Tangenterna A och D vänder fortfarande på stället.
 - Affärsdörren tar emot lite bredare (`through` i `butik.js`), även den som går snett mot karmen.
+
+## Dörrar, säten, golv och tak i bilarna (gäller mobil och dator)
+- Tre ark gjorda av användarens bilder med `verktyg/bilkupe.py`: `kupe.webp` (moderna bilar), `kupe_gammal.webp` (äldre bilar) och `kupe_epa.webp` (epan, bara framdel). `own` i `src/forarplats.js` väljer ark, `KUPE` är delarnas platser, `EGEN` de äldres mått och bakdörrens fönster. Saknas arket målas en enkel insida (`gammal`).
+- Tidningen på baksätet är borttagen ur `kupe_gammal.webp`. Den ska bara ligga i den röda herrgårdsvagnen (s026, se nedan). Epan har inget baksäte. Råbilderna ligger inte i repot.
+- Prov: `node kupe.js <html> <ut> s020,s034` visar insidan runt om.
+
+## Paus och överlämning 2026-12-29
+Användaren vill vänta med mer bygge tills användningsgränsen har återställts. Datorchatten heter nu "TAF - Bygget dator version 3". Den gör baksätet med tidning i s026 (`bilkupe.py <bild> <ut> 740`) och sidospegeln, som ser lös ut från förarplatsen (`ute` i `src/forarplats.js`). Därefter: läs "Önskemål till version 3" och fråga användaren vem som gör vad. Kvar från kritiken: det första uppdraget och ljusa prickar runt rattens kant (inte utredda). Inte provat på riktig telefon.
+- `check.js` kan få tidsgräns på skärmbilden i molnet, även med äldre byggen. Kör det ensamt, eller använd `err.js`.
