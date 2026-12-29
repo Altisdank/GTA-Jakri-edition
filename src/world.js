@@ -24,7 +24,7 @@ export const railC = (C, x, z) => { let b = [1e9], d = 0; const p = C.rail; for 
 const ST_O = 14.6, ST_W = 1.7, ST_L = 12, DROP = 3.4;
 export const stairs = [];   // one per platform: d of the bridge edge
 /* ground height: street 0, stairs, platform -3.4, tracks -4.4 */
-export const floorAt = (C, x, z) => { const h = room(x, z); if (h) return h.f; if (!inside(C.trench, x, z) || inside(C.bridge, x, z)) return 0; const [d, o] = railC(C, x, z), q = o < 0 ? 0 : 1, t = stairs[q] - d; if (Math.abs(Math.abs(o) - ST_O) < ST_W + .05 && t > -2 && t < ST_L + 1) return -DROP * Math.max(0, Math.min(1, (t - 1) / ST_L)); return Math.abs(o) > 9.9 && d > stairs.lo && d < stairs.hi ? -DROP : DEEP; };
+export const floorAt = (C, x, z, below) => { const h = room(x, z); if (h) return h.f; if (!inside(C.trench, x, z) || !below && inside(C.bridge, x, z)) return 0; const [d, o] = railC(C, x, z), q = o < 0 ? 0 : 1, t = stairs[q] - d; if (Math.abs(Math.abs(o) - ST_O) < ST_W + .05 && t > -2 && t < ST_L + 1) return -DROP * Math.max(0, Math.min(1, (t - 1) / ST_L)); return Math.abs(o) > 9.9 && d > stairs.lo && d < stairs.hi ? -DROP : DEEP; };
 export const solidBox = (x, z, a, w, d) => { const c = Math.cos(a), q = Math.sin(a); solids.push({ p: [[-w, -d], [w, -d], [w, d], [-w, d]].map(([u, v]) => [x + u / 2 * c + v / 2 * q, z - u / 2 * q + v / 2 * c]) }); };
 
 export function build(C, scene) {
