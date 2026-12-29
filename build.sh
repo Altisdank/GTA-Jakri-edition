@@ -8,7 +8,7 @@ src=$(cd "$1" && pwd); out=$(realpath -m "$2"); cd "$src"
 npx esbuild main.js --bundle --minify --format=esm --loader:.json=json --loader:.glb=dataurl --loader:.bin=binary --outfile=.bundle.js --log-level=warning
 python3 - "$out" "${3:-}" <<'P'
 import sys,json,base64,glob,os,io
-mini=sys.argv[2]=='mobil'; SMALL={'hd_s':.5,'hd_p':.5,'fo_':.5,'hjalte':.5,'tag':.5,'in_':2/3,'ratt_':.625,'bilar':.25,'bilmask':.25}
+mini=sys.argv[2]=='mobil'; SMALL={'hd_s':.5,'hd_p':.5,'fo_':.5,'hjalte':.5,'tag':.5,'in_':2/3,'kupe':.6,'ratt_':.625,'bilar':.25,'bilmask':.25}
 def data(f):
     n=os.path.basename(f); k=next((v for p,v in SMALL.items() if mini and n.startswith(p)),0)
     if not k: return open(f,'rb').read()
