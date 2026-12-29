@@ -16,7 +16,7 @@ export function makeBike(scene, start, env) {
   function contact(cx, cz, r, side) {                       // push one wheel circle out of everything it touches
     let hit = 0; const fix = (nx, nz, pen, mvx = 0, mvz = 0) => { const fx = sin(me.a), fz = cos(me.a), lat = nx * fz - nz * fx; hit = lat >= 0 ? 1 : -1; const cn = fx * nx + fz * nz; me.x += nx * pen * .75; me.z += nz * pen * .75; 
       const into = (me.v * cn - mvx * nx - mvz * nz), graze = into < 0 && abs(cn) < .75 && !mvx && !mvz; if (!graze) me.a += side * lat * pen / HALF * .9;
-      if (into < 0) { me.hit = max(me.hit || 0, -into); if (into < -1.2) { me.jolt = max(me.jolt, min(1, -into / 5)); me.pv += side * into * .25; }
+      if (into < 0) { me.hit = max(me.hit || 0, -into); /* front wheel straight into it, by the rider's own speed */ if (side > 0 && cn < -.75) me.bang = max(me.bang || 0, min(me.v, -into)); if (into < -1.2) { me.jolt = max(me.jolt, min(1, -into / 5)); me.pv += side * into * .25; }
         /* a glancing touch turns the bicycle along the wall and only takes the speed that went into it */
         if (graze) { const t = Math.asin(abs(cn)), d = min(t, (t * 10 + .25) * H); me.a -= sign(cn) * sign(lat) * d; me.v *= cos(t) / cos(t - d) * (1 - .35 * H); } else { me.v -= into * cn * (abs(cn) > .75 ? 1.12 : 1); me.v *= 1 - .9 * H; } } cx += nx * pen; cz += nz * pen; };
     for (const s of env.segs(cx, cz)) { if (s.p && s.p.down) continue; const dx = s[2] - s[0], dz = s[3] - s[1], t = clamp(((cx - s[0]) * dx + (cz - s[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), px = cx - s[0] - dx * t, pz = cz - s[1] - dz * t, d = hypot(px, pz); if (d < r && d > 1e-6 && !(s.p && env.smash(s.p))) fix(px / d, pz / d, r - d); }
