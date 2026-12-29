@@ -193,3 +193,11 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 ## Paus och överlämning 2026-12-29
 Användaren vill vänta med mer bygge tills användningsgränsen har återställts. Datorchatten heter nu "TAF - Bygget dator version 3". Baksätet med tidning i s026 är klart. Sidospegeln är fäst. Därefter: läs "Önskemål till version 3" och fråga användaren vem som gör vad. Kvar från kritiken: det första uppdraget och ljusa prickar runt rattens kant (inte utredda). Inte provat på riktig telefon.
 - `check.js` kan få tidsgräns på skärmbilden i molnet, även med äldre byggen. Kör det ensamt, eller använd `err.js`.
+
+## Lund (grenen `lund`)
+- `src/lundc.js`: Lund C. `outside` stationshuset (ersätter hus 4010 i `land.bin`, ny kontur i `LC` i `land.js`), `insideRooms` hallen, kaféet och kiosken på lager 1 som Matöppet, `ride` tågresan. Eget läge: x åt höger sett från gatan, z ut mot gatan. `butik.js` frågar `lundc.js` först i `cell`, `step`, `near`, `through` och `tick`.
+- Bilderna `src/img/lc_*.webp` klipps av `verktyg/lundc.py` ur målade vyer. Riktiga namn och märken är borttagna ("Kafé", "Kiosk").
+- Tåget: `start(true)` till Lund, `start(false)` hem. Tre sträckor med en blinkning mellan, `legs`. Vägen längs den riktiga rälsen hittas av `way`. Domkyrkan syns inte från tåget, precis som i verkligheten.
+- `src/stad.js`: livet i Lund. Folk och bilar från Jakriborg lånas ut till gatorna runt spelaren när man är inom 1,7 km från centrum och lämnas tillbaka efter 2,3 km. Nio av dem cyklar (`act` 9 i `folkben.js`).
+- Test: `node lundtest.js <html> <bildmapp> [ute] [rum] [tag] [stad]`, `node lundbil.js <html>`, `node lundnara.js <html> <bildmapp> [klockslag]`.
+- Kvar: Saluhallen, bokhandel, klädaffär, personal och gäster inne på stationen.
