@@ -11,7 +11,7 @@
 - verktyg/bilvy/visa.js + visa_kor.js: hd.js without the game, close-ups, `:driver :brake :burnt :wreck :col#rrggbb`. vv.sh shows how it is started (paths to be adjusted).
 - New kind: two files, name in KAT/TYP, a line in FRONT, `cap`/`fin` in OWN, bil_mask.py.
 ## Round 5 (after the merge)
-- Every kind except s024, s026, s034-s038, s053, s054, s056 closely, seen in the game by day; s021, polis, full, s027, s029, s043, s055, s058 at night; polis, full, s036 braking; full burnt and wreck. Entering, driving, every camera, leaving: seen.
+- Seen in the game by day with the new hd.js: s023, s028-s034, s036, s039, s041-s053, full; s021, polis, full, s027, s029, s043, s055, s058 at night; polis, full, s036 braking; full burnt and wreck. Entering, driving, every camera, leaving: seen.
 - Glass outlines: s023, s047, s051 by hand, s029, s043 with `off` (glas.json). The plates of the red car tilted the wrong way and sank into the bumper; `plates` now clears the highest point behind them.
 - Bonnet view: the camera stood inside most cars (only wheels and arches to be seen). `c.eye` [z, y] is now set per kind from the foot of the windscreen; the mower has the rider's eyes. Check: `node verktyg/huv.js out.jpg`.
 ## Known faults
