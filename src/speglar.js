@@ -5,7 +5,7 @@ const SIZE = light ? [512, 146] : [1024, 292], FAR = light ? 90 : 160, EVERY = l
 const img = { value: null }, on = weak < 2;   // a phone that has crashed twice keeps the painted glass
 /* dots in in_<kind>.webp. MID: around the glass of the painted middle mirror: left, top, right, bottom. GONE: painted side mirrors, cut off by the edge of the picture; they are taken away and a whole one is hung up: how far in from the edge, top, bottom */
 const MID = { a: [630, 233, 907, 300], b: [630, 197, 902, 267], c: [626, 126, 901, 197], d: [628, 173, 902, 237], e: [621, 164, 908, 239], f: [636, 212, 899, 273], g: [633, 176, 896, 244], h: [624, 195, 905, 267], i: [642, 177, 893, 250], j: [630, 152, 898, 220], polis: [627, 238, 903, 304], epa: [639, 131, 896, 215], gammal: [646, 228, 894, 301] };
-const GONE = { a: [47, 425, 552], d: [104, 410, 541], f: [107, 393, 529], h: [82, 415, 558], j: [118, 385, 516], gammal: [118, 490, 601] };
+export const GONE = { a: [47, 425, 552], d: [104, 410, 541], f: [107, 393, 529], h: [82, 415, 558], j: [118, 385, 516], gammal: [118, 490, 601] };
 /* the live picture where the painted glass is. Glass is bluish, its frame is not (kind c has plain bright glass) */
 export function glaze(m, k) { if (!on) return; const v = a => a.map(q => q.toFixed(1)).join(), g = GONE[k];
   m.onBeforeCompile = s => { s.uniforms.back = img; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D back;').replace('#include <map_fragment>', `#include <map_fragment>
