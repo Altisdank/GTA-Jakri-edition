@@ -1,10 +1,11 @@
 // Everything that grows: trees with a trunk, branches and layers of leaves, the spruce, what stands in the tubs. One picture (lov.webp, 3 x 3 squares: verktyg/gront_bild.py) and one material.
 // Close by the trees are real shapes. Further away each one is a single card that turns to the camera, photographed from the real tree when the game starts, so the two look the same.
+import { light } from './latt.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { pic, paint, photo } from './canv.js';
 import { SW, season } from './sky.js';
-const { sin, cos, abs, min, max, hypot, sqrt, round, PI } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), coarse = matchMedia('(pointer:coarse)').matches;
+const { sin, cos, abs, min, max, hypot, sqrt, round, PI } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), coarse = light;
 const WIN = season();
 export const ON = () => !!(pic('lov') && pic('bark'));
 let s = 31; const r = () => (s = s * 16807 % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * r();

@@ -1,5 +1,6 @@
 // The tank and the ride-on mower as solid models, measured on their picture sheets (verktyg/vagn_bild.py cuts the paint, the tread, the rims and the lamps out of the same sheets).
 // Only shapes here: every function gives back { material name: geometry }. tank.js and klipp.js put them together and make them move. +z is forward, y = 0 the ground, metres.
+import { light } from './latt.js';
 import * as THREE from 'three';
 import { paint, pic } from './canv.js';
 const { PI, sin, cos, abs, min, max, hypot, atan2, sign } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), W1 = [1, 1, 1];
@@ -165,7 +166,7 @@ export function mowerWheel(r, w, fine = 2) { const X = bag(fine), s = fine ? 48 
   const rr = r * .62, [cx, cy, cw, ch] = CUT.rim, uv = (R, a) => [(cx + cw * (.5 - sin(a) * R / rr * .485)) / PIC[0], 1 - (cy + ch * (.5 - cos(a) * R / rr * .485)) / PIC[1]]; X.turn('pic', fine ? [[w * .4, rr], [w * .47, rr * .985], [w * .46, rr * .93], [w * .3, rr * .82], [w * .2, rr * .7], [w * .19, rr * .36], [w * .22, rr * .3], [w * .4, rr * .24], [w * .44, rr * .17], [w * .44, 0]] : [[w * .4, rr], [w * .2, rr * .6], [w * .4, 0]], fine ? 28 : 12, { uv }); return X.done(); }
 
 /* ================= paint ================= */
-export const ON = () => !!pic('hd_vagn'), coarse = matchMedia('(pointer:coarse)').matches, NEAR = coarse ? 16 : 34;
+export const ON = () => !!pic('hd_vagn'), coarse = light, NEAR = coarse ? 16 : 34;
 const tex = {}, cut = k => tex[k] ||= (() => { const [x, y, w, h] = TILE[k] || [0, 0, ...PIC], z = coarse && w > 256 ? .5 : 1, t = paint(w * z, h * z, g => g.drawImage(pic('hd_vagn'), x, y, w, h, 0, 0, w * z, h * z)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (TILE[k]) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
 /* sn = { value } how much of the snow is still on */
 export function mats(sn) { const one = (o, k) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...o }); m.defines.RELIEF = '.007'; m.onBeforeCompile = s => { s.uniforms.snK = sn; s.fragmentShader = 'uniform float snK;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nwxK = snK * smoothstep(.5, .85, (transpose(mat3(viewMatrix)) * normalize(vNormal)).y)' + k + ';'); }; m.customProgramCacheKey = () => 'vagn' + k; return m; }, grey = (k, o) => one({ map: cut(k), color: new THREE.Color(4.6, 4.6, 4.6), ...o }, ' * .25'), glow = () => one({ map: cut('pic'), emissiveMap: cut('pic'), emissive: '#fff', roughness: .2 }, ' * 0.');

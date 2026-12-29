@@ -1,10 +1,11 @@
 // The houses on computers: walls with real openings, windows with rooms behind them, plinths, cornices, beams, tiles, gutters. Phones keep the flat pictures in houses.js and front.js.
+import { light } from './latt.js';
 import * as THREE from 'three';
 import { pic, sheet } from './canv.js';
 import { breakable } from './blast.js';
 import { FINE, season } from './sky.js';
 const { sin, cos, min, max, abs, hypot, floor, round, PI, sqrt } = Math;
-export const desk = () => desk.v ??= !matchMedia('(pointer:coarse)').matches && ['fasad', 'brick', 'roof', 'dorrar'].every(pic);
+export const desk = () => desk.v ??= !light && ['fasad', 'brick', 'roof', 'dorrar'].every(pic);
 let s = 9001; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, pick = a => a[r() * a.length | 0];
 const CELL = 34, DEEP = .11, FL = 2.9, col = c => new THREE.Color(c), dim = (c, k) => col(c).multiplyScalar(k), mix = (a, b, t) => col(a).lerp(col(b), t);
 /* kinds of surface in the shared material */
@@ -186,5 +187,5 @@ export function finish(scene) { const t0 = performance.now(), { solid, pane } = 
   const boss = new THREE.LOD(); let px = 0, py = 1e9, pz = 0, vx = 0, vz = 0, last = 0, job = null; boss.update = cam => { const t = performance.now(), dt = (t - last) / 1000; if (dt < .004) return; last = t; const e = cam.matrixWorld.elements, x = e[12], y = e[13], z = e[14], jump = hypot(x - px, y - py, z - pz) > 25; if (jump) vx = vz = 0; else { const k = min(1, dt * 4); vx += ((x - px) / dt - vx) * k; vz += ((z - pz) / dt - vz) * k; } px = x; py = y; pz = z;
     let best = null, bd = 130, close_ = 1e9; for (const c of all) { const d = c.dist(x, y, z); if (c.ready) { if (d > 260) c.drop(); continue; } if (d > 260) continue; if (jump && d < 45) { if (job) { for (const _ of job); job = null; if (c.ready) continue; } for (const _ of c.build()); continue; } close_ = min(close_, d); const q = min(d, c.dist(x + vx * 2, y, z + vz * 2) + 8); if (q < bd) { bd = q; best = c; } }
     if (!job && best) job = best.build(); if (!job) return; const B = close_ < 70 ? 4 : 2; while (performance.now() - t < B) { const q = job.next(); if (q.done) { job = null; break; } if (q.value) break; } const w = performance.now() - t; fa.work += w; };
-  scene.add(boss); for (const c of cells.values()) scene.add(c.L); scene.updateMatrixWorld();
+  scene.add(boss); for (const c of cells.values()) scene.add(c.L); scene.updateMatrixWorld(); for (const c of cells.values()) c.L.updateMatrixWorld = () => {};   // houses stand still: build() places its own meshes
   fa.fill = () => { for (const c of all) if (!c.ready && !job) for (const _ of c.build()); }; Object.assign(fa, { ms: round(performance.now() - t0), cells: cells.size, walls: walls.length, windows: walls.reduce((a, w) => a + w.open.length, 0) }); houses.length = walls.length = 0; }

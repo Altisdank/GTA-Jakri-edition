@@ -1,5 +1,6 @@
 // Fine cars: a body with real corners, wheel arches and windows, made from pictures of the car from the side, the front, the back and above (verktyg/bil_form.py). Every point is painted from the picture it faces.
 // One kind = src/hd_<name>.bin (shape) + src/img/hd_<name>.webp (picture). Both are found by name when the page is built. All cars of a kind are drawn in one go, wheels, mirrors and all: a fine mesh close by and a simpler one further off.
+import { light } from './latt.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { sheet, pic, paint as canvas } from './canv.js';
@@ -14,7 +15,7 @@ const FRONT = { polis: [.49, .80, .70, .86, .62, .78], s019: [.39, .62, .76, .88
 const OTHER = ['#dfe3e5', '#9aa1a5', '#41474c', '#1b1d22', '#1f3658', '#2161a0', '#285346', '#891c30', '#a9a08c', '#76a0b8'];
 const RAW = {}; for (const k of new Set(['polis', ...KAT, ...Object.values(TYP)])) try { RAW[k] = (await import(`./hd_${k}.bin`)).default; } catch { } if (RAW[FULL]) RAW.full = RAW[FULL];
 const file = k => 'hd_' + (k === 'full' ? FULL : k); export const ON = k => !!(RAW[k] && pic(file(k)));
-const V = (x, y, z) => new THREE.Vector3(x, y, z), coarse = matchMedia('(pointer:coarse)').matches, NEAR = coarse ? 15 : 34, SHARE = { lamp: { value: 0 } }; export const lampU = SHARE.lamp;
+const V = (x, y, z) => new THREE.Vector3(x, y, z), coarse = light, NEAR = coarse ? 15 : 34, SHARE = { lamp: { value: 0 } }; export const lampU = SHARE.lamp;
 /* parts, told apart by `well`: 0 to 1 body (1 = inside a wheel arch), 2 trim in its own colour (kept in hub), 3 mirror in the colour of the paint, 4 tyre, 5 rim, 6 orange lamp, 7 mirror glass. hub: middle of the wheel, and 1 front, 2 rear */
 const BODY = 0, TRIM = 2, CAP = 3, TYRE = 4, RIM = 5, LAMP = 6, MIRROR = 7;
 function load(k) { const raw = RAW[k], dv = new DataView(raw.buffer, raw.byteOffset), n = dv.getUint32(0, true), t = dv.getUint32(4, true), q = Array.from({ length: 12 }, (_, i) => dv.getFloat32(8 + i * 4, true)); let o = 56; const cut = (T, m) => { const a = new T(raw.slice(o, o + m * T.BYTES_PER_ELEMENT).buffer); o += m * T.BYTES_PER_ELEMENT; return a; };

@@ -1,4 +1,5 @@
 // Bicycle engine: fixed 120 Hz single-track model (power, drag, rolling resistance, brakes, lean, reverse on foot), wheel-circle contacts, rider with IK, sound.
+import { light } from './latt.js';
 import { wx } from './sky.js';
 import { mark } from './mark.js';
 import * as THREE from 'three';
@@ -76,7 +77,7 @@ export function makeBike(scene, start, env) {
   for (const [g, m, l] of parts.values()) { const o = new THREE.Mesh(mergeGeometries(l), m); o.castShadow = true; g.add(o); }
   const limb = (r0, r1, L, m) => { const o = new THREE.Mesh(mergeGeometries([new THREE.CylinderGeometry(r1, r0, L, 12), new THREE.SphereGeometry(r0, 12, 8).translate(0, -L / 2, 0), new THREE.SphereGeometry(r1, 12, 8).translate(0, L / 2, 0)]), m); o.castShadow = true; rider.add(o); return o; };
   const LEG = HERO() ? .42 : .435, legs = [1, -1].map(s => ({ s, a: limb(.082, .058, LEG, jean), b: limb(.058, .04, LEG, jean), f: (() => { const o = new THREE.Mesh(mergeGeometries([new THREE.CapsuleGeometry(.042, .17, 4, 10).rotateX(PI / 2).scale(1, .8, 1).translate(0, -.045, .05), new THREE.CylinderGeometry(.04, .044, .07, 10).translate(0, -.015, 0)]), shoe); o.castShadow = true; rider.add(o); return o; })() })), arms = [1, -1].map(s => ({ s, a: limb(.056, .044, .29, coat), b: limb(.044, .032, .27, coat), h: (() => { const o = new THREE.Mesh(new THREE.SphereGeometry(.045, 12, 10).scale(.8, .8, 1.15), skin); o.castShadow = true; rider.add(o); return o; })() }));
-  const hero = HERO() ? makeHero(rider, { torso, skull, legs, arms, LEG }, matchMedia('(pointer:coarse)').matches) : null, SH = hero ? SHO : [.19, .45, 0], grip = hero ? hero.grip : () => {};
+  const hero = HERO() ? makeHero(rider, { torso, skull, legs, arms, LEG }, light) : null, SH = hero ? SHO : [.19, .45, 0], grip = hero ? hero.grip : () => {};
   const seg = (m, a, b) => { m.position.copy(a).lerp(b, .5); m.quaternion.setFromUnitVectors(UP, b.clone().sub(a).normalize()); }, ik = (A, B, l1, l2, pole) => { const d = B.clone().sub(A), L = min(d.length(), l1 + l2 - .002), u = d.normalize(), x = (L * L + l1 * l1 - l2 * l2) / (2 * L), h = Math.sqrt(max(0, l1 * l1 - x * x)), p = pole.clone().addScaledVector(u, -pole.dot(u)).normalize(); return [A.clone().addScaledVector(u, x).addScaledVector(p, h), A.clone().addScaledVector(u, L)]; };
   let gaze = 0, up = 0, fell = 0; const inv = new THREE.Matrix4();
   function draw(S, dt) {

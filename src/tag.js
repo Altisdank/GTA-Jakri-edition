@@ -1,10 +1,11 @@
 // The trains, after painted views from the front and the side (verktyg/tag_bild.py makes src/img/tag.webp). The body is built in level slices: half width from the front view, nose line from the side view, a quarter
 // ellipse between them. Behind the windows there is a lit carriage with seats and people, worked out per pixel (computers only). The Öresund train is the same picture in grey.
+import { light } from './latt.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { tex } from './world.js';
 import { pic } from './canv.js';
-const L = 18.2, HL = L / 2, PI = Math.PI, { sin, cos, min, max, abs, hypot } = Math, AW = 2048, AH = 1536, coarse = matchMedia('(pointer:coarse)').matches;
+const L = 18.2, HL = L / 2, PI = Math.PI, { sin, cos, min, max, abs, hypot } = Math, AW = 2048, AH = 1536, coarse = light;
 /* from the roof down: height, half width, the nose's z in the middle, how far the round corner goes back, place down the unrolled nose. The first ROOF + 1 rows have the roof picture */
 const SEC = [[1.85,.0,6.133,.8,.0],[1.847,.38,6.212,.8,.0849],[1.84,.6,6.397,.82,.1341],[1.826,.72,6.661,.84,.1611],[1.802,.82,7.0,.88,.1841],[1.763,.89,7.263,.94,.2019],[1.715,.95,7.407,1.02,.2191],[1.667,1,7.482,1.12,.2346],[1.619,1.045,7.556,1.21,.2493],[1.523,1.125,7.691,1.39,.2773],[1.427,1.19,7.812,1.53,.3032],[1.331,1.255,7.92,1.67,.3291],[1.234,1.305,8.016,1.77,.3534],[1.138,1.342,8.104,1.86,.3764],[1.042,1.374,8.179,1.96,.399],[.946,1.4,8.245,2.04,.4213],[.801,1.428,8.344,2.15,.4541],[.657,1.448,8.439,2.26,.4867],[.465,1.465,8.555,2.3,.5298],[.272,1.473,8.67,2.3,.5729],[.08,1.475,8.771,2.3,.6158],[-.209,1.475,8.909,2.3,.6803],[-.497,1.467,9.02,2.3,.7448],[-.786,1.452,9.089,2.3,.8094],[-1.026,1.425,9.071,2.3,.8635],[-1.219,1.385,9.045,2.3,.9074],[-1.363,1.35,9.007,2.3,.9405],[-1.483,1.29,8.962,2.3,.9706],[-1.58,1.2,8.909,2.3,1.0]], ROOF = 6;
 const UV = (x, y) => [x / AW, 1 - y / AH], arc = SEC.map((s, i) => i ? hypot(s[1] - SEC[i - 1][1], s[0] - SEC[i - 1][0]) : 0).map((s => v => s += v)(0));

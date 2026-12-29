@@ -1,5 +1,6 @@
 // The town's people as soft bodies: one skinned mesh per figure (fo_<name>.bin + img/fo_<name>.webp, made by verktyg/folk), drawn many at a time. The bones of everyone in sight lie in one small picture of numbers, one row per person;
 // folkben.js works them out. Close by the full mesh is drawn, further off (and in the shadows) a light one with the same points. A figure whose files are missing keeps the old drawing in figurer.js.
+import { light } from './latt.js';
 import * as THREE from 'three';
 import { sheet, pic } from './canv.js';
 import { BONES, read, bones, gait, settle, state, rate } from './folkben.js';
@@ -10,7 +11,7 @@ export const NAMES = ['rutig', 'kappa', 'astrid', 'kofta', 'dunjacka', 'kassa', 
 const EYES = { kassa: [0.0277, -0.0366, 1.7001], rutig: [0.0307, -0.0351, 1.6463], varsel: [0.0340, -0.0386, 1.7250], astrid: [0.0395, -0.0334, 1.4667], bud: [0.0333, -0.0279, 1.6248], dunjacka: [0.0354, -0.0268, 1.5754], huva: [0.0344, -0.0322, 1.6968], kappa: [0.0357, -0.0273, 1.6120], kofta: [0.0354, -0.0279, 1.6387], lila: [0.0300, -0.0266, 1.6813], lopare: [0.0340, -0.0297, 1.5946], skinn: [0.0311, -0.0311, 1.5715] };
 const RAW = {}; for (const k of NAMES) try { RAW[k] = (await import(`./fo_${k}.bin`)).default; } catch { }
 export const feed = (k, raw) => { if (!NAMES.includes(k)) NAMES.push(k); RAW[k] = raw; }, ON = i => !!(RAW[NAMES[i]] && pic('fo_' + NAMES[i]));
-const coarse = matchMedia('(pointer:coarse)').matches, NEAR = coarse ? 6.5 : 22, FAR = 220, WIDE = BONES * 3 + 2;
+const coarse = light, NEAR = coarse ? 6.5 : 22, FAR = 220, WIDE = BONES * 3 + 2;
 const VS = `uniform highp sampler2D fkT; attribute float fkR; attribute vec3 fkB; attribute vec2 fkW; vec4 fkX, fkY, fkZ, fkO, fkQ;
 void fkGo() { ivec3 b = ivec3(fkB + .5) * 3; int y = int(fkR + .5); vec3 w = vec3(fkW, 1. - fkW.x - fkW.y); if (w.z < .01) { w.z = 0.; w.y = 1. - w.x; } mat3x4 m = mat3x4(0.); for (int i = 0; i < 3; i++) if (w[i] > 0.) m += w[i] * mat3x4(texelFetch(fkT, ivec2(b[i], y), 0), texelFetch(fkT, ivec2(b[i] + 1, y), 0), texelFetch(fkT, ivec2(b[i] + 2, y), 0)); fkX = m[0]; fkY = m[1]; fkZ = m[2]; fkO = texelFetch(fkT, ivec2(${BONES * 3}, y), 0); fkQ = texelFetch(fkT, ivec2(${BONES * 3 + 1}, y), 0); }
 vec3 fkAt(vec3 p, vec3 n) { p += n * fkO.x * .0055 * step(fkB.x, .5) * smoothstep(.34, .0, abs(p.y - 1.27)); vec4 q = vec4(p, 1.); return vec3(dot(fkX, q), dot(fkY, q), dot(fkZ, q)); }`;

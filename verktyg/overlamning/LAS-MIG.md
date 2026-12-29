@@ -39,3 +39,6 @@
 
 ## Regler
 Se `REGLER.md` (fyll i S) och uppdraget i chatten. `bilar_bild.js` visar bilar, `gata.js` gatan, `verktyg/ark/oversikt.py` alla ark i en bild.
+
+- Grafikval i pausmenyn (bara dator): Auto, Hög, Mellan, Låg. `src/latt.js`: `light` = mobil eller Låg, styr modeller och bilder vid start; `STEP` = steg i `LV` i main.js. Test: `node graf.js <html> <ut>`. Låg: ca 1,6 GB mot 2,3 GB på testmaskinen.
+- w5-butik, w5-folk, insida_dator.patch inlagda. Tid per bild mäts med vyer.js. Husens `updateMatrixWorld` är tom efter bygget, eftersom de står still.

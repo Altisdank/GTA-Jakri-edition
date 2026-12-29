@@ -1,3 +1,4 @@
+import { light, graf, STEP, chooser } from './latt.js';
 import { survey } from './mark.js';
 import { cheat, top, panel as cheats } from './cheat.js';
 import * as THREE from 'three';
@@ -27,7 +28,7 @@ const scene = new THREE.Scene(); scene.fog = new THREE.Fog('#d9b48c', 140, 620);
 const cam = new THREE.PerspectiveCamera(62, 1, .1, 5200), sun = new THREE.DirectionalLight('#ffe9c9', 3.2);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, far: 340 }); sun.shadow.normalBias = .12;
 renderer.domElement.addEventListener('webglcontextrestored', () => { repaint(); scene.traverse(o => { for (const m of [o.material].flat()) if (m) for (const k of ['map', 'normalMap', 'bumpMap', 'roughnessMap']) if (m[k]) m[k].needsUpdate = true; }); renderer.shadowMap.needsUpdate = true; });
-const SH = 55, SUN = new THREE.Vector3(...(window.SOL || [80, 50, 78])).normalize(); hemi = new THREE.HemisphereLight('#c6d0e6', '#a5825f', 1.9); scene.add(sun, sun.target, hemi); sun.color.set('#ffb469'); sun.intensity = 6.6; const sun2 = new THREE.DirectionalLight('#000', 1), S2 = 320; sun2.castShadow = true; sun2.shadow.mapSize.setScalar(matchMedia('(pointer:coarse)').matches ? 1024 : 2048); Object.assign(sun2.shadow.camera, { left: -S2, right: S2, top: S2, bottom: -S2, far: 1200 }); sun2.shadow.normalBias = .5; sun2.shadow.autoUpdate = false; scene.add(sun2, sun2.target); const far2 = { x: 1e9, z: 0, d: new THREE.Vector3() }; const lux = makeLook({ renderer, scene, cam, sunDir: SUN });
+const SH = 55, SUN = new THREE.Vector3(...(window.SOL || [80, 50, 78])).normalize(); hemi = new THREE.HemisphereLight('#c6d0e6', '#a5825f', 1.9); scene.add(sun, sun.target, hemi); sun.color.set('#ffb469'); sun.intensity = 6.6; const sun2 = new THREE.DirectionalLight('#000', 1), S2 = 320; sun2.castShadow = true; sun2.shadow.mapSize.setScalar(light ? 1024 : 2048); Object.assign(sun2.shadow.camera, { left: -S2, right: S2, top: S2, bottom: -S2, far: 1200 }); sun2.shadow.normalBias = .5; sun2.shadow.autoUpdate = false; scene.add(sun2, sun2.target); const far2 = { x: 1e9, z: 0, d: new THREE.Vector3() }; const lux = makeLook({ renderer, scene, cam, sunDir: SUN });
 
 let s = 1234; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
 /* the same ground further out, in pieces: one huge triangle loses its exact height close by */
@@ -75,7 +76,7 @@ build(CITY, scene); const before = new Set(scene.children), W = World.build(CITY
   gone.forEach(o => scene.remove(o)); const to = new Map(); for (const [k, [m, g]] of by) { const o = new THREE.Mesh(mergeGeometries(g), m.material); o.castShadow = m.castShadow; o.receiveShadow = true; o.userData.still = 1; scene.add(o); to.set(k, o); } for (const [p, k, at, n] of own) (p.parts ??= []).push([to.get(k), at, n]);
 }
 const JUL = makeJul(scene, CITY, World.lamps, World.posts); Land.lay(scene, tar, slab); Land.init(scene, Front.has() ? Front.finish(scene) : null);
-Inn.mir.px = matchMedia('(pointer:coarse)').matches ? 512 : 1024; Inn.build(scene); Shop.build(scene, W.doors.mat, matchMedia('(pointer:coarse)').matches);
+Inn.mir.px = light ? 512 : 1024; Inn.build(scene); Shop.build(scene, W.doors.mat, light);
 // ---- collision grid over walls
 const CELL = 20, grid = new Map(), key = (x, z) => (x / CELL | 0) * 73856093 ^ (z / CELL | 0) * 19349663;
 const box = p => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const [x, z] of p) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } return [a, b, c, d]; };
@@ -191,9 +192,10 @@ const LV = [[top_, 1, coarse ? 2048 : 4096, 1, 1], [Math.min(top_, 1.5), 1, 2048
 if (!coarse) sun.shadow.mapSize.set(4096, 4096); lux.level(0, coarse); FINE[0] = coarse ? 0 : 1; let FT = 1 / 60; const setLv = n => { lv = n; lux.level(n, coarse); FINE[0] = n < 4 && !coarse ? 1 : 0; const [p, th, sz, sh, f] = LV[n]; thin = th; far = f; sun.shadow.intensity = sun2.shadow.intensity = sh; if (sun.shadow.mapSize.x !== sz) { sun.shadow.mapSize.set(sz, sz); sun.shadow.map?.dispose(); sun.shadow.map = null; } if (p !== pr) { pr = p; fit(); } };
 /* one window at a time: too slow -> one step simpler. An even 30 a second that three steps did not change is a limit in the phone (battery saver), so the good picture comes back. Calm for a while -> try one step nicer, at most twice */
 let wt = 0, wn = 0, w2 = 0, rest = 2500, calm = 0, ups = 0, cap = null, hold = 0;
-function adapt(ms) { if (ms > 1500 || document.hidden) return; if ((rest -= ms) > 0) return; wt += ms; wn++; w2 += ms * ms; if (wt < 1400) return; const m = wt / wn, dev = Math.sqrt(Math.max(0, w2 / wn - m * m)); wt = wn = w2 = 0; if ((hold -= 1.4) > 0) return;
+function adapt(ms) { if (graf.v !== 'auto' || ms > 1500 || document.hidden) return; if ((rest -= ms) > 0) return; wt += ms; wn++; w2 += ms * ms; if (wt < 1400) return; const m = wt / wn, dev = Math.sqrt(Math.max(0, w2 / wn - m * m)); wt = wn = w2 = 0; if ((hold -= 1.4) > 0) return;
   if (m > 20.5) { calm = 0; const even = Math.abs(m - 33.3) < 1.6 && dev < 4; if (!even) cap = null; else if (cap === null) cap = lv; else if (lv - cap >= 3 || lv === LV.length - 1) { setLv(cap); cap = null; hold = 60; return; } if (lv < LV.length - 1) { setLv(lv + 1); rest = 700; } }
   else { cap = null; if (lv && m < 17.6 && ups < 2 && (calm += 1.4) > 25) { calm = 0; ups++; setLv(lv - 1); rest = 700; } } }
+if (!coarse) { const pick = v => { cap = null; ups = calm = wt = wn = w2 = 0; rest = 2500; setLv(STEP[v] ?? 0); }; chooser($('graf'), $('grafom'), pick); if (graf.v !== 'auto') pick(graf.v); }
 $('snd').onclick = () => { $('snd').style.opacity = B.snd.mute() ? 1 : .45; $('snd').setAttribute('aria-pressed', String(!B.snd.on)); };
 life = create(CITY, scene, W, stopF, me); let now = 0;
 G = makeGame({ scene, B, life, K, I, ice, nav, floor, pit, deep, segs: segAt, posts, stop: stopF, wall: stop, blocked, surface, bounds: Land.BOUNDS, start: { ...start }, noGun: (x, z) => Math.hypot(x - CITY.gate[0], z - CITY.gate[1]) < 28 || inside(CITY.yard, x, z) }); life.on.say = say; SKY = makeSky({ renderer, scene, sun, hemi, lux, SUN, basis, lamps: () => World.lamps, snd: () => { try { return B.snd.ctx(); } catch { return []; } }, thunder: d => G.thunder(d), start: +(new URLSearchParams(location.search).get('tid') ?? 16.6) }); G.sky = SKY; SKY.warm(true); cheats((k, on) => G.cheat(k, on));
