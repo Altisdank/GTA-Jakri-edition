@@ -28,4 +28,7 @@ export function makeSmash({ scene, props, floor, wall, S, puff, G }) {
   W.restore = p => { p.t2 = 0; p.down = false; const i = live.indexOf(p); if (i >= 0) live.splice(i, 1); scene.remove(p.o); bake(p, true); for (const o of p.cols) for (const l of o.in) l.push(o); };
   /* gravity switched: everything lying about wakes up, and lifts off when there is none */
   W.wake = () => { for (const p of live) { p.s = 0; p.t = 0; p.still = 0; if (air.g < .5) { p.v.set((R() - .5) * .8, .5 + R() * .9, (R() - .5) * .8); p.w.set(R() - .5, R() - .5, R() - .5); } } };
+  /* quietly out of the town, or up from the ground: somebody takes it away */
+  W.take = p => { if (!p.down) { p.down = true; for (const o of p.cols) for (const l of o.in) { const i = l.indexOf(o); if (i >= 0) l.splice(i, 1); } bake(p, false); } const i = live.indexOf(p); if (i >= 0) live.splice(i, 1); if (p.o) scene.remove(p.o); p.t2 = 0; };
+  W.near = (x, z, m) => props.some(p => { if (p.down || p.r || abs(p.x - x) > 6 || abs(p.z - z) > 6) return false; const c = cos(p.a), s = sin(p.a), X = x - p.x, Z = z - p.z; return abs(X * c - Z * s) < p.w / 2 + m && abs(X * s + Z * c) < p.d / 2 + m; });
   W.smash = smash; return W; }

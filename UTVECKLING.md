@@ -148,9 +148,13 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Dörren till Matöppet ska se snyggare ut, både när man går in och när man går ut (öppna dörren, kliva igenom). Går det inte att göra snyggt i spelet: en kort filmsekvens. Det som finns i dag: `through` i `src/butik.js`, `pass` i `src/game.js`.
 - Dubbelkolla alla bilar, en i taget, och deras backspeglar: man ska kunna se bakåt i dem från förarplatsen.
 - Föraren i bilen (användaren har bett om det mer än en gång, senast 2026-12-29): när föraren har hoppat eller kastats ut ska ingen längre synas inne i bilen. Den som kommer ut ska vara samma person som satt vid ratten: samma ansikte, hår och kläder. Prova i alla bilar, även polisbilen, med kameran både utanför och inne, och när man själv kliver ur igen.
-- Sno cyklar (önskat 2026-12-29): man ska kunna ta cyklarna som står i cykelställen, och folk ska komma cyklande så att man kan ta deras cykel också. Barn på cykel ska inte finnas (inga fler barn, barn kan aldrig skadas).
+- Folk som cyklar, så att man kan ta deras cykel också (användaren vill vänta med det, 2026-12-29). Bara vuxna, inga fler barn. Ett oprovat utkast mot `src/cyklar.js` ligger i `verktyg/cyklister.patch`.
 - Senare, efter cyklarna: mopeder och motorcyklar.
 - Multiplayer (önskat 2026-12-29): bjuda in en vän med en länk. Datorn först, mobilen om den orkar. Första steget: se varandra gå, cykla, köra och flyga, med namn ovanför huvudet, och kunna åka i samma bil. Därefter krockar, och uppdrag tillsammans (bygg därför det första uppdraget så att två kan göra det). Bara den som har länken kommer in, ingen chatt. Samma trafik, polis och trasiga väggar hos båda är ett senare, mycket större steg.
+
+## Sno parkerade cyklar (gäller mobil och dator)
+- `src/cyklar.js`: cyklarna i ställen (`look` på `props`: färg och korg), omkullvälta cyklar och de man själv har lämnat går att ta. Det finns bara en cykel att köra (`bike.js`), den byter färg och korg; den gamla ritas kvar där den stod (högst åtta). Stället fylls på igen när man är långt borta. Formen delas i `src/cykelform.js`.
+- Prov: `node cykelstold.js <fil> <bild.jpg | alla> [tel]`. `alla` tar varje cykel i stan; någon enstaka kan bli "fast" om en person råkar gå i vägen.
 
 ## Mobilbygget (samma kod som datorn sedan 2026-12-29)
 - `bash build.sh src mobil.html mobil` gör telefonsidan: stora bilder krymps vid bygget (`SMALL` i `build.sh`), 15 MB i stället för 21. Utan `mobil` blir det datorsidan.
