@@ -15,3 +15,4 @@ Claude-Session: https://claude.ai/code/<this session>
 - The whole page is one file: keep to your size budget.
 - Do not spawn helpers. Do not ask questions; decide and note it. Leave a short current note in verktyg/overlamning/<your name>.md (what is done, how to rebuild, known faults), replacing outdated text.
 - Final report, short: what is done, what is not good enough, files changed, size added, tests run with result, what the integrator must do, paths of 1-3 best screenshots. State plainly what you did not verify.
+- Graphify (the owner wants it in every project): `pip install graphifyy`, `graphify update .` after merges, `graphify affected NAME` before changing something shared. graphify-out/ is never committed.
