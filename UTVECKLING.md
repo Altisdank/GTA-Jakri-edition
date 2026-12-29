@@ -166,3 +166,9 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Gripen och utslagen: `body[data-slut]` gör bilden svartvit och visar ordet i `#slut` i `index.html`. Bokstäverna är former tagna ur startloggan, så typsnittsfilen behövs inte. Ä och C är byggda av A och O.
 - Kupén ritas sist, efter regnet (1200), på tömt djup och sex gånger större runt ögat (`BIG`). Ändras ordningen regnar det in: kör `regnin.js`. Flygvyn: `flyvy.js`.
 - Prov: `runt.js` (titta runt i bilen) och `slut.js` (gripen och däckad).
+
+## Småfel rättade 2026-12-29 (gäller mobil och dator)
+- Titta bakåt: i bil vrids huvudet över höger axel inne i kupén (`vt` i `main.js`) innan bakrutan visas. På cykel och gräsklippare glider kameran mellan ögonen och vyn ovanifrån (`bl`, `from`, `seen`), och bara när man verkligen backar.
+- Kartan är vit när det ligger snö (`MAP` och `paintMap` i `main.js`).
+- Tummen rakt åt sidan på cykel trampar lite, så att man cyklar runt i stället för att snurra på stället. Tangenterna A och D vänder fortfarande på stället.
+- Affärsdörren tar emot lite bredare (`through` i `butik.js`), även den som går snett mot karmen.
