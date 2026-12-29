@@ -16,25 +16,35 @@ TRUNK,HEAD,ARM,HAND,THUMB,LEG,SHOE,HAT,TAIL,PACK,DRAPE,HAIR=range(1,13)
 def put(i,G,lab): m=G>F[i]; F[i][m]=G[m]; L[i][m]=lab
 def ell(x0,x1,z0,z1,n=2.2,m=None):
     a=max(2.,(x1-x0)/2); b=max(2.,(z1-z0)/2); q=(np.abs((XX-(x0+x1)/2)/a)**n+np.abs((ZZ-(z0+z1)/2)/b)**(m or n))**(1/n); return np.clip((1-q)*min(a,b),-30,60)
+sy=lambda y:float(np.interp(y,*zip(*S['srow']))) if 'srow' in S else y   # srow: (row in front, row in the side pictures) where the two heads differ
 arm0=S['armpit']; hd=S['face']; yl0=S.get('legtop',S['crotch']-60); lb=S.get('legfrom',0)
 def legruns(y):
-    fr=runs(M['front'],max(y,lb)); a=[r for r in fr if r[1]<=CX+12 and r[1]-r[0]>45]; b=[r for r in fr if r[0]>=CX-12 and r[1]-r[0]>45]
+    fr=[r for r in runs(M['front'],max(y,lb)) if -S['handlim']-25<(r[0]+r[1])/2-CX<S['handlim']+25]; a=[r for r in fr if r[1]<=CX+12 and r[1]-r[0]>45]; b=[r for r in fr if r[0]>=CX-12 and r[1]-r[0]>45]
     if a and b: return a[-1],b[0]
     c=[r for r in fr if r[0]<CX<r[1]]; return ((c[0][0],CX),(CX,c[0][1])) if c else None
 for i,y in enumerate(ys):
-    fr=runs(M['front'],y); sd=runs(M['left'],y); mid=[r for r in fr if r[0]<=CX<=r[1]]; ss=sd[0] if sd else None
+    fr=runs(M['front'],y); sd=runs(M['left'],sy(y)); mid=[r for r in fr if r[0]<=CX<=r[1]]; ss=sd[0] if sd else None
     if S['trunk'][0]<=y<=S['trunk'][1] and ss:
         h=ip(S['trhw'],y) if y<S['trhw'][-1][0] else None
         if mid: x0,x1=mid[0]
-        else: x0,x1=fr[0][0],fr[-1][1]
+        else: lr=legruns(y); x0,x1=(lr[0][0],lr[1][1]) if lr else (CX-60,CX+60)
+        if arm0-60<y<arm0+70:
+            hx=S['arminner'][-1][1]+3
+            if x0<CX-hx-14: x0=CX-hx
+            if x1>CX+hx+14: x1=CX+hx
         if h: x0,x1=max(x0,CX-h),min(x1,CX+h)
-        z0=ip(S['trz0'],y) if 'trz0' in S and y<S['trz0'][-1][0] else ss[0]; z1=ip(S['trz1'],y) if 'trz1' in S and y<S['trz1'][-1][0] else ss[1]
+        z0=ip(S['trz0'],y) if 'trz0' in S and y<S['trz0'][-1][0] else ss[0]; z1=ip(S['trz1'],y) if 'trz1' in S and y<S['trz1'][-1][0] else sd[-1][1]
         put(i,ell(x0,x1,z0,z1,S.get('trn',2.5)),TRUNK)
     az=S['arm']; hz=S['hand']; tz=S['thumb']
     if az[0][0]<=y<az[-1][0]:
         z0,z1=ip(az,y),ip2(az,y)
         if y<arm0: o=(fr[0][0],fr[-1][1]); h=ip(S['arminner'],y); e=[(o[0],CX-h),(CX+h,o[1])]
-        else: q=[r for r in fr if not r[0]<=CX<=r[1]]; e=[([r for r in q if r[1]<CX] or [None])[0],([r for r in q if r[0]>CX] or [None])[-1]]
+        else:
+            q=[r for r in fr if not r[0]<=CX<=r[1]]; m0=mid[0] if mid else (CX,CX); hx=S['arminner'][-1][1]
+            if y<arm0+70:
+                if m0[0]<CX-hx-14: q=[(m0[0],CX-hx)]+q
+                if m0[1]>CX+hx+14: q=q+[(CX+hx,m0[1])]
+            e=[([r for r in q if r[1]<CX] or [None])[0],([r for r in q if r[0]>CX] or [None])[-1]]
         for r in e:
             if r and r[1]-r[0]>6: put(i,ell(*r,z0,z1,2.2),ARM)
     if hz[0][0]<=y<=1000:
@@ -57,11 +67,12 @@ for i,y in enumerate(ys):
     for c,yy,z,(a,b,d) in S.get('ears',[]):
         if abs(y-yy)<b*1.6:
             for g in(-1,1): put(i,(1-np.sqrt(((XX-FX-g*c)/a)**2+((ZZ-z-(yy-y)*-.25)/d)**2+((y-yy)/b)**2))*a,HEAD)
-    for q in S.get('parts',[]):   # rows: y, x0, x1, z0, z1 (x from FX or absolute); 'under': the lower edge as seen from the side
+    for q in S.get('parts',[]):   # None = the picture's own outline in that row; rows: y, x0, x1, z0, z1 (x from FX or absolute); 'under': the lower edge as seen from the side
         t=q['t']
         if t[0][0]<=y<=t[-1][0]:
-            v=[float(np.interp(y,[r[0] for r in t],[r[k] for r in t])) for k in range(1,5)]; o=q.get('o',FX); G=ell(o+v[0],o+v[1],v[2],v[3],q.get('n',2.2),q.get('m'))
+            o=q.get('o',FX); au=(mid[0][0]-o,mid[0][1]-o,ss[0],ss[1]) if mid and ss else (0,0,0,0); v=[float(np.interp(y,[r[0] for r in t],[au[k-1] if r[k] is None else r[k] for r in t])) for k in range(1,5)]; G=ell(o+v[0],o+v[1],v[2],v[3],q.get('n',2.2),q.get('m'))
             if 'under' in q: G=np.minimum(G,np.interp(ZZ,*zip(*q['under']))-y)
+            if 'over' in q: G=np.minimum(G,y-np.interp(ZZ,*zip(*q['over'])))   # only below this line (hair under a hat)
             put(i,G,q['lab'])
     for c,yy,z,(a,b,d),lab in S.get('balls',[]): put(i,np.clip((1-np.sqrt(((XX-c)/a)**2+((ZZ-z)/d)**2+((y-yy)/b)**2))*a,-30,60),lab)
     if 'visor' in S:
@@ -76,7 +87,7 @@ for i,y in enumerate(ys):
 np.savez('lab.npz',L=L,xs=xs,ys=ys,zs=zs)
 F=N.gaussian_filter(F,(.95,.95,.95)); F=np.pad(F,2,constant_values=-30); v,f,_,_=measure.marching_cubes(F,0); f=f[:,::-1]
 P=np.c_[(v[:,1]-2)*V+xs[0]-CX,1660-((v[:,0]-2)*V+ys[0]),Z0-((v[:,2]-2)*V+zs[0])]   # still in pixels, y up from the soles
-g=sp.coo_matrix((np.ones(len(f)),(f[:,0],f[:,1])),shape=(len(P),)*2); c,l=cg.connected_components(g,False); bc=np.bincount(l); print('pieces',np.sort(bc)[::-1][:6]); f=f[l[f[:,0]]==bc.argmax()]
+g=sp.coo_matrix((np.ones(len(f)),(f[:,0],f[:,1])),shape=(len(P),)*2); c,l=cg.connected_components(g,False); bc=np.bincount(l); print('pieces',np.sort(bc)[::-1][:6],'rows',[(int(1660-P[l==i,1].max()),int(1660-P[l==i,1].min())) for i in np.argsort(-bc)[:4]]); f=f[l[f[:,0]]==bc.argmax()]
 def lap(P,f,n,lam,plain=0):
     e=np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]); A=sp.coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(len(P),)*2).tocsr(); d=np.maximum(np.asarray(A.sum(1)).ravel(),1)
     for _ in range(n):
@@ -107,11 +118,11 @@ for G_ in(60000,20000,T):
 from scipy.spatial import cKDTree
 tr=cKDTree(Pw); dd,j=tr.query(Pd,k=6); ww=1/np.maximum(dd,.3)**2; ww/=ww.sum(1,keepdims=True); off=((base[j]-Pw[j])*ww[...,None]).sum(1); 
 kk=(warp(base)[j]*ww).sum(1); P=np.where((kk<1e-6)[:,None],Pd,C+(Pd-C)/(1+.9*kk)[:,None]).astype(float); f=f2; print('low',len(P),len(f))
-n=nrm(P,f); ns=nrm(lap(P,f,8,.5,1),f); yy=1660-P[:,1]; h=np.clip((hd['hw'][-1][0]+10-yy)/20,0,1)*.7; h=np.where(lab(P,n)==HEAD,h,h*.4)[:,None]; n=n*(1-h)+ns*h; n/=np.linalg.norm(n,axis=1,keepdims=True)
-# picture space: the head gets three times the area
-gk=1+S.get('uvhead',.75)*warp(P); Pu=C+(P-C)*gk[:,None]; at=xatlas.Atlas(); at.add_mesh(Pu.astype(np.float32),f.astype(np.uint32),n.astype(np.float32)); co=xatlas.ChartOptions(); co.max_cost=5.; co.normal_deviation_weight=1.2; po=xatlas.PackOptions(); po.resolution=1024; po.padding=3; po.bilinear=True; at.generate(co,po); vm,ix,uv=at[0]
-print('atlas',at.width,at.height,'charts',at.chart_count,'util',round(float(at.utilization),3)); P,n=P[vm],n[vm]; f=ix.astype(int)
-if at.width!=1024 or at.height!=1024: uv=uv*np.array([at.width,at.height])/max(at.width,at.height)
+n=nrm(P,f); ns=nrm(lap(P,f,8,.5,1),f); yy=1660-P[:,1]; chin_=hd['hw'][-1][0]; h=np.clip((hd['hw'][-1][0]+10-yy)/20,0,1)*.7; h=np.where(lab(P,n)==HEAD,h,h*.4)[:,None]; n=n*(1-h)+ns*h; n/=np.linalg.norm(n,axis=1,keepdims=True)
+# picture space: see uvkarta.py
+from uvkarta import karta
+ysh=S['shy']; ywr=S['hand'][0][0]; q=runs(M['front'],ywr)[-1]
+vm,f,uv=karta(P,f,n,lab(P,n),dict(chin=chin_,neck=S.get('uvneck',S['trunk'][0]),eye=hd['ey'],hs=S.get('uvhead',.75)+1,fs=S.get('uvface',.5)+1,fx=FX-CX,zc=Z0-hd['zear']-10,sh=(ip(S['arminner'],ysh)+30,ysh),wr=((q[0]+q[1])/2-CX,ywr),cost=S.get('uvcost',10.),rest=S.get('uvrest',.95))); P,n=P[vm],n[vm]
 np.savez('mesh.npz',P=P,n=n,f=f,uv=uv,lab=lab(P,n),vm=vm)
 # ---- joints
 def rc(y,side):
@@ -130,12 +141,17 @@ for yy in range(arm0,min(960,1000),10):
     fr=runs(M['front'],yy); mid=[r_ for r_ in fr if r_[0]<=CX<=r_[1]] or [legruns(yy)[1]]; o=[r_ for r_ in fr if r_[0]>mid[0][1]]; gap.append((yy,((mid[0][1]+o[0][0])/2-CX) if o else S['handlim']))
 lim=np.interp(y,[a for a,_ in S['arminner'] if a<arm0]+[a for a,_ in gap],[b for a,b in S['arminner'] if a<arm0]+[b for _,b in gap]); wd=np.interp(y,[arm0-230,arm0-60,arm0+5],[34,28,3]); arm=st(-wd,wd*1.15,ax-lim)*(y<1000)*(y>arm0-260); arm=np.where(np.isin(lv,(LEG,SHOE,PACK,DRAPE,TAIL,HAT,HEAD,HAIR)),0,arm)
 if 'collar' in S: arm=arm*st(S['collar'][0],S['collar'][1],ax)
+# the arm's share is evened out over the mesh around the armpit, so that a lifted arm draws the cloth along instead of folding out a flap
+_,wi=np.unique(np.round(P,2),axis=0,return_inverse=True); wi=wi.ravel(); nw=wi.max()+1; e=wi[np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]])]; Aw=sp.coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(nw,)*2).tocsr(); Aw.data[:]=1; dw=np.maximum(np.asarray(Aw.sum(1)).ravel(),1); a0=np.zeros(nw); a0[wi]=arm; zo=np.zeros(nw); zo[wi]=st(arm0-190,arm0-90,y)*(1-st(arm0+20,arm0+110,y)); aw=a0.copy()
+for _ in range(S.get('pit',9)): aw=aw+zo*.7*((Aw@aw)/dw-aw)
+arm=aw[wi]*(~np.isin(lv,(PACK,DRAPE,HEAD,HAIR,HAT)))
 jp=lambda k:np.array([J[k][0]/s,J[k][1]/s]); sh,el,wr,kn=jp(3),jp(4),jp(5),jp(6); Q=np.c_[ax,P[:,1]]
 def along(a,b,p): u=(b-a)/np.linalg.norm(b-a); return (Q-p)@u
 fo=st(-36,36,along(sh,wr,el)); fi=st(-12,14,along(wr,kn,kn)); fi=np.where(lv==THUMB,fi*.35,fi)*(y>ywr)
 head=1-st(S['neck']-22,S['neck']+26,y+(z-hd['zear'])*-.12); head=np.where(np.isin(lv,(TRUNK,PACK,ARM)),head*(y<S['trunk'][0]+15)*.6,head); head=np.where(np.isin(lv,(HAT,TAIL)),1,head); head=np.where(lv==HAIR,1-st(S['neck']+10,S['neck']+75,y)*.55,head); head=np.where(lv==DRAPE,head*st(0,1,(S['neck']+30-y)/60),head)
+head=np.where(np.isin(lv,(HEAD,HAIR))&(y<chin_+8),np.maximum(head,st(-(hd['zear']-52),-(hd['zear']-74),-z)),head)   # chin and beard never stay behind
 k=y-ax*.3; leg=st(yh-105,yh+25,k); skirt=S.get('skirt'); side=st(-22,22,x)
-if skirt: cs=(lv!=LEG)&(lv!=SHOE); leg=np.where(cs,st(yh-90,yh+260,y)*.88,np.where(y>yh-60,1,0)); side=np.where(cs,st(-75,75,x),side)
+if skirt: cs=(lv!=LEG)&(lv!=SHOE); leg=np.where(cs,st(yh-90,yh+S.get('skirtl',190),y)*S.get('skirtw',.94),np.where(y>yh-60,1,0)); side=np.where(cs,st(-75,75,x),side)
 side=np.where(y>S['crotch']+4 if not skirt else (~cs),lt.astype(float),side); leg=np.where(np.isin(lv,(PACK,DRAPE,TAIL)),0,leg); leg=leg*(1-arm); shin=st(yk-42,yk+42,y); 
 if skirt: shin=np.where(cs,0,shin)
 foot=st(ya-24,ya+14,y+0*z)
