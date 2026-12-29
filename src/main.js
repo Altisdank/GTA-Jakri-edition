@@ -14,7 +14,7 @@ import * as Inn from './inside.js'; import * as Shop from './butik.js';
 import { create } from './life.js';
 import { makeBike, H } from './bike.js';
 import { makeGame } from './game.js';
-import { makeSeat, makeRear, makeArms, makeHatch, insideOf } from './forarplats.js'; import { makeBack } from './speglar.js';
+import { makeSeat, makeRear, makeArms, makeHatch, insideOf } from './forarplats.js'; import { makeBack } from './speglar.js'; import { bake as crewBake } from './forare.js';
 import { makeNav } from './nav.js';
 import { makeIce } from './ice.js';
 import { makeJul } from './jul.js'; import { makeSky, wx, FINE } from './sky.js';
@@ -216,7 +216,7 @@ const later = []; { nav.build(1e4); view(1 / 60); cull(); scene.updateMatrixWorl
   const make = (o, lay = 0) => { const t = renderer.getRenderTarget(); cam.layers.set(lay); renderer.setRenderTarget(lux.on ? lux.target : null); renderer.compile(o, cam, scene); renderer.setRenderTarget(t); cam.layers.set(Shop.shop.on ? 1 : 0); };
   const first = o => { if (!o.visible) return; if (o.material && o.layers.test(cam.layers) && (!o.frustumCulled || fr.intersectsObject(o))) for (const m of mats(o)) { const k = kind(o, m); if (!seen.has(k)) { seen.add(k); make(o); } } for (const c of o.children) first(c); }; first(scene);
   scene.traverse(o => { if (!o.material) return; const lay = o.layers.mask === 2 ? 1 : 0; for (const m of mats(o)) { const k = kind(o, m); if (seen.has(k)) continue; seen.add(k); rest.push(() => make(o, lay)); for (const t of Object.values(m)) if (t && t.isTexture && t.image && !t.isRenderTargetTexture) rest.push(() => renderer.initTexture(t)); } });
-  later.push(() => survey(scene), ...rest, () => make(B.rider, 1), ...Shop.warm(renderer, scene, cam, lux.target), () => { Inn.mir.on = true; renderer.shadowMap.needsUpdate = true; lux.render(); Inn.mir.on = false; }, () => release(renderer));
+  later.push(() => survey(scene), ...rest, () => crewBake(renderer), () => make(B.rider, 1), ...Shop.warm(renderer, scene, cam, lux.target), () => { Inn.mir.on = true; renderer.shadowMap.needsUpdate = true; lux.render(); Inn.mir.on = false; }, () => release(renderer));
   const end = performance.now() + 60000, nap = () => new Promise(f => setTimeout(f, 15)); await nap(); while (performance.now() < end && !renderer.info.programs.every(p => p.isReady())) await nap(); fit(); renderer.shadowMap.needsUpdate = true; lux.render(); }
 /* phones hand out timestamps that jump a few ms; step by the mean of the last pictures as long as they are alike, and pay the difference back slowly */
 /* pause: Escape, the button, a lost mouse lock or another tab. The game stands still until it is let go */
