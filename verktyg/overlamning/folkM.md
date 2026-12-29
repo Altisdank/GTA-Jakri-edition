@@ -16,7 +16,7 @@ WIP: works in the studio, seen in the game once; the task's test scripts have NO
 ## Not done / not tested
 - err.js, ran.js, hit_gore.js, hit_cops.js bike and gun, folk.js, boom.js kids, butik.js, snabb.js "iPhone 13 landscape": none run. Shop people and staff (kunder.js) never seen. A build without any figure files builds but has not been opened.
 - Phones: never run. Frame time as above.
-- Eyelids: colour was toned down after the last look; check (VY=huvud, fifth head has closed eyes).
+- Eyelids: colour looked at in the studio on four figures and fine; not seen in the game.
 - Lying bodies: check that they touch the ground in the game, and getting up.
 - Coat of kappa opens a little at the front when running; armpits of the folkB figures tear when arms go up (folkA's newer tool fixes that, see folkdel/verktyg_folkA/ANDRAT.md).
 
