@@ -58,7 +58,10 @@ def flatten(a, s=90): l = a.mean(2); return a - (nd.gaussian_filter(l, s, mode='
 rgb = lambda i, w=10: flatten(seamless(np.asarray(src(i).convert('RGB')), w=w))
 def put(im, name, s, q): im.resize((s, s), Image.LANCZOS).save(f'{OUT}/{name}.webp', quality=q, method=6)
 put(tone(rgb(59), (104, 126, 58), .85, .62), 'grass', 768, 62)
-put(tone(rgb(61, 2), (146, 143, 139), .95, .95), 'cobble', 1024, 58)
+def joint(im):  # the join between two tiles ran straight through a joint: give it back its width, and even out the light from row to row
+    q = np.asarray(im.convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype(float); m = q.mean((1, 2)); w = nd.gaussian_filter1d(m, 45, mode='wrap'); q *= (w.mean() / w)[:, None, None]
+    m = nd.gaussian_filter1d(nd.gaussian_filter1d(q.mean(2), 3, axis=1).std(1), 1.2); y = 300 + int(np.argmin(m[300:360])); st = q[y - 9:y + 9]; k = (np.arange(4)[:, None, None] + 1) / 5; q = q[5:-5]; st[:4] = q[-4:] * (1 - k) + st[:4] * k; st[-4:] = st[-4:] * (1 - k) + q[:4] * k; return Image.fromarray(np.concatenate([q[4:-4], st]).clip(0, 255).astype('uint8'))
+put(joint(tone(rgb(61, 2), (146, 143, 139), .95, .95)), 'cobble', 1024, 58)
 put(tone(rgb(63), (88, 89, 92), .5, .35), 'asphalt', 640, 58)
 put(tone(rgb(64), (72, 58, 48), .95, .9), 'jord', 512, 66)
 put(tone(rgb(65), (84, 112, 40), .9, .85), 'hack', 512, 70)

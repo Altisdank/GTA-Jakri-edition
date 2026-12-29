@@ -10,13 +10,15 @@ const NL = 6, W = new Float32Array(4), LP = new Float32Array(NL * 4), HL = new F
   const head = `#ifndef RELIEF
 #define RELIEF .05
 #endif
-float wxK=1.;
+float wxK=1.,wxHt=.5;
 #ifdef GLASV
 varying float vL;
 #endif
-uniform vec2 wxQ;uniform vec4 wxW;uniform vec4 wxL[${NL}];uniform vec4 wxH[2];float wxR(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float wxN(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(wxR(i),wxR(i+vec2(1,0)),f.x),mix(wxR(i+vec2(0,1)),wxR(i+vec2(1,1)),f.x),f.y);}\n#include <common>`;
+uniform vec2 wxQ;uniform vec4 wxW;uniform vec4 wxL[${NL}];uniform vec4 wxH[2];float wxR(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float wxN(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(wxR(i),wxR(i+vec2(1,0)),f.x),mix(wxR(i+vec2(0,1)),wxR(i+vec2(1,1)),f.x),f.y);}
+float wxS_(vec2 q,float k){return wxN(q*.9)*.075+wxN(q*3.7+3.)*.022+wxN(q*13.)*.0045*k;}
+#include <common>`;
   L.fragmentShader = L.fragmentShader.replace('#include <common>', head).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-  #if defined(USE_MAP) && !defined(USE_ALPHATEST)
+  #if defined(USE_MAP) && !defined(USE_ALPHATEST) && !defined(GROUND)
   { /* brick, plaster, tiles and stones stand out: the picture's own light and dark is read as height, close to the camera */
     vec2 ux=dFdx(vMapUv),uy=dFdy(vMapUv);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float vd=length(vViewPosition),near_=1.-smoothstep(18.,42.,vd);
     if(wxQ.x>0.){/* no branch on the distance: some cards drew black dashes along its edge */const vec3 L_=vec3(.3,.59,.11);float h0=dot(textureGrad(map,vMapUv,ux,uy).rgb,L_),hx=dot(textureGrad(map,vMapUv+ux,ux,uy).rgb,L_)-h0,hy=dot(textureGrad(map,vMapUv+uy,ux,uy).rgb,L_)-h0;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);vec3 g=sign(det)*(hx*r1+hy*r2)*RELIEF*near_;vec3 n_=abs(det)*normal-g;float q_=dot(n_,n_);if(q_>1e-20&&q_<1e20)normal=n_*inversesqrt(q_);}
@@ -31,7 +33,12 @@ uniform vec2 wxQ;uniform vec4 wxW;uniform vec4 wxL[${NL}];uniform vec4 wxH[2];fl
 #ifdef USE_ALPHATEST
 c*=.1;
 #endif
-diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.84,.90)*(.70+.42*n),c*.95);roughnessFactor=mix(roughnessFactor,.85,c);}
+vec3 sn_=vec3(.80,.84,.90)*(.70+.42*n);
+#ifndef USE_ALPHATEST
+      if(wxQ.x>0.){/* drifts and small bumps, bluish in the hollows, and now and then a crystal that catches the light */float vd=length(vViewPosition),k=1.-smoothstep(16.,48.,vd),k2=1.-smoothstep(5.,15.,vd);vec2 q=wp.xz;float h=wxS_(q,k2);vec2 g=vec2(wxS_(q+vec2(.03,0.),k2)-h,wxS_(q+vec2(0.,.03),k2)-h)/.03;vec3 nn=normal-mat3(viewMatrix)*vec3(g.x,0.,g.y)*k*min(c,1.)*1.5;normal=nn*inversesqrt(max(dot(nn,nn),1e-6));
+        sn_=mix(sn_,vec3(.86,.89,.94)*mix(vec3(.62,.75,.95),vec3(1.08,1.06,1.03),smoothstep(.025,.085,h)),k*.85);vec2 e=wp.xz*70.,ei=floor(e),ef=fract(e)-.5;float r=wxR(ei),s_=fract(r*91.7+dot(vViewPosition,vec3(1.9,2.7,1.3))*.35);totalEmissiveRadiance+=vec3(1.,.98,.94)*step(.982,r)*smoothstep(.93,1.,s_)*smoothstep(.45,.1,length(ef))*c*(1.-smoothstep(5.,13.,vd))*(1.-wxW.z)*1.6;}
+#endif
+diffuseColor.rgb=mix(diffuseColor.rgb,sn_,min(c,1.)*.95);roughnessFactor=mix(roughnessFactor,.85,min(c,1.));}
 #endif
     if(wxW.z>.01){vec3 add_=vec3(0.);for(int i=0;i<${NL};i++){vec3 d=wxL[i].xyz-wp;float q=dot(d,d);if(q<420.&&wxL[i].w>0.){float l=sqrt(q);add_+=vec3(1.,.54,.20)*1.25*wxL[i].w*(.25+.75*max(dot(wn,d/l),0.))/(1.+q*.15)*(1.-q/420.);}}
       if(wxH[1].w>0.){vec3 d=wp-wxH[0].xyz;float l=length(d);if(l<60.){float k=smoothstep(.86,.985,dot(d/l,wxH[1].xyz));add_+=vec3(1.,.93,.78)*k*wxH[1].w*(.3+.7*max(dot(wn,-d/l),0.))/(1.+l*l*.012)*(1.-l/60.);}}
