@@ -1,7 +1,7 @@
 # A car from the nine views on one sheet: side, front, back and top. Shape: outline from the side, width from the front, corners from above.
 # The tool finds by itself: roof line (without aerials), roof rows, wheels, tyre size, mirrors in the front view, height and width in metres from the length. What it cannot know is in the json:
 #  L length in metres; lampF/lampB = rows [front top, front bottom, side top, side bottom, px of the outer edge in the front/back view, px of the inner end in the side view]
-#  glassF/glassB = [row top, row base in the front/back view, column top, column base seen from above(, side row of the base)]; pairF/pairB = more [front row, side row]; mirror = outline in the side view + slope of the waist line; rails = roof line under roof rails; emblem = [[view, x, y, r]]
+#  glassF/glassB = [row top, row base in the front/back view, column top, column base seen from above(, side row of the base)]; pairF/pairB = more [front row, side row]; mirror = outline in the side view + slope of the waist line; rails = roof line under roof rails; emblem = [[view, x, y, r]]; deck = [z, width] full width behind z (pick-ups); bed = [z0, z1, floor, thickness] open flatbed
 #  lampT = outline of the upper headlamp in the top view (the other is mirrored): taken away there; wipe = {view: [polygons]} filled from their edges
 #  rail = real roof rails: {x: row in the top view, a, b: first and last column in the side view, h: height of the bar over the roof in m, rgb, feet: columns of feet between the ends, r: [half width, half height], solid: 1 = no gap under it, e: length of the sloping ends in m}; give `rails` too, the roof line under them
 #  grille = the front made neutral: {skin: [[polygon, [[row, x, y], ...]]] = painted over with the colours found at x, y; bars: [[x0, x1, y0, y1, inset below, slats]] = plain dark openings; plate: [x0, y0, x1, y1] = kept as it is}
@@ -68,8 +68,11 @@ eb=np.array([gz[np.argmax(r)]+L/2 if r.any() else .25 for r in io]); eb=nd.gauss
 X=np.arange(-WD/2-.08,WD/2+.081,RES); Y=np.arange(.08,H+.12,RES); ZZ=np.arange(-L/2-.08,L/2+.081,RES)
 CB=min(.36,max(.14,L/2+zb-R*1.09-C.get('tail',.04))); print('tail corner',round(CB,3))
 def field(x,y,z,arch=True):
-    W=np.interp(y,gy,hw)*np.interp(z,gz,G)*WD/2; u=np.clip(abs(x)/W,0,1); cf=np.minimum(np.interp(u,uf,rf),.42)*np.clip((z-.0)/(L/2-.1),0,1)**1.5; cb=np.minimum(np.interp(u,ub,rb),CB)*np.clip((-z-.6)/(L/2-.7),0,1)**1.2; eb_=np.interp(y,gy,eb); cb=np.hypot(eb_,cb)-eb_; ze=z+cf-cb; ye=y+.035*u**2.5*np.clip((y-.55)*3,0,1)
+    h_=np.interp(y,gy,hw)
+    if 'deck' in C: h_=np.maximum(h_,C['deck'][1]*np.clip((C['deck'][0]-z)/.06,0,1)) # behind this z the body is full width all the way up: pick-ups
+    W=h_*np.interp(z,gz,G)*WD/2; u=np.clip(abs(x)/W,0,1); cf=np.minimum(np.interp(u,uf,rf),.42)*np.clip((z-.0)/(L/2-.1),0,1)**1.5; cb=np.minimum(np.interp(u,ub,rb),CB)*np.clip((-z-.6)/(L/2-.7),0,1)**1.2; eb_=np.interp(y,gy,eb); cb=np.hypot(eb_,cb)-eb_; ze=z+cf-cb; ye=y+.035*u**2.5*np.clip((y-.55)*3,0,1)
     a=nd.map_coordinates(sd,[(ye-gy[0])/q,(ze-gz[0])/q],order=1,mode='nearest'); b=(W-abs(x))*.93; k=.07; h=np.clip(k-abs(a-b),0,None)/k; d=np.minimum(a,b)-h*h*k*.25
+    if 'bed' in C: z0,z1,fl,wl=C['bed']; d=np.minimum(d,np.maximum(np.maximum(z-z0,z1-z),np.maximum(abs(x)-(W-wl),fl-y))) # an open flatbed: from z0 back to z1, floor height, thickness of the sides
     if arch:
         for c in(zf,zb): r=R*C.get('arch',1.09); e=np.sqrt((y-R*.985)**2+(z-c)**2)-r; e=np.maximum(e,(WD/2-.36)-abs(x)); d=np.minimum(d,e)
     return d

@@ -6,6 +6,7 @@ import { lift } from './inside.js';
 import { carShape } from './car.js';
 import { makeBlast } from './blast.js';
 import { out, PLAN } from './hansa.js';
+import { ON } from './hd.js';
 const { LX } = PLAN;
 const { sin, cos, abs, min, max, hypot, atan2, PI, exp, random: R } = Math, wrap = a => atan2(sin(a), cos(a));
 export const PLATE = 'EEX 832', RED = '#c4141f', WINE = '#7c1024', HOME = [48.6, 49.8, .806];
@@ -19,8 +20,8 @@ export function dress(c, scene, kit) { const prof = (pts, w, b) => { const g = n
   const red = M(RED, { roughness: .42, metalness: .12 }), wine = M(WINE, { roughness: .22, metalness: .35, envMapIntensity: 1.6 }), chrome = M('#d5d9dc', { metalness: .85, roughness: .22 }), dark = M('#15171a', { roughness: .6 }), glass = M('#141b20', { roughness: .06, metalness: .55 }), pl = plateM(), lamp = M('#cdd6da', { roughness: .12, metalness: .5, emissive: '#fff0cc', emissiveIntensity: .35 }), rear = M('#a5121a', { roughness: .2, emissive: '#7a0508', emissiveIntensity: .7 });
   /* ---- estate car: the same skin as the police cars, in wine red with bright trim ---- */
   const g = group(), K = carShape(); c.snU = { value: 1 }; glass.onBeforeCompile = s => { s.uniforms.snK = c.snU; s.fragmentShader = 'uniform float snK;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nwxK = snK;'); };
-  put(g, [K.body], wine); put(g, [K.glass], glass); put(g, [K.trim, bx(1.3, .035, .02, 0, .82, -2.205)], dark); put(g, [K.lines, K.rails, K.grid, bx(.34, .03, .02, 0, .72, -2.21), ...[-1, 1].map(k => bx(.3, .012, .03, k * .62, .36, 2.13, 0, k * .35))], chrome); put(g, [K.head], lamp); put(g, [K.tail], rear);
-  const plates = (g, f, b, y, y2) => { for (const [z, h, r] of [[f, y, 0], [b, y2, PI]]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(.56, .125), pl); o.position.set(0, h, z); o.rotation.y = r; g.add(o); } }; plates(g, 2.235, -2.222, .385, .62);
+  if (!ON('full')) { put(g, [K.body], wine); put(g, [K.glass], glass); put(g, [K.trim, bx(1.3, .035, .02, 0, .82, -2.205)], dark); put(g, [K.lines, K.rails, K.grid, bx(.34, .03, .02, 0, .72, -2.21), ...[-1, 1].map(k => bx(.3, .012, .03, k * .62, .36, 2.13, 0, k * .35))], chrome); put(g, [K.head], lamp); put(g, [K.tail], rear); }
+  const plates = (g, f, b, y, y2) => { for (const [z, h, r] of [[f, y, 0], [b, y2, PI]]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(.56, .125), pl); o.position.set(0, h, z); o.rotation.y = r; g.add(o); } }; plates(g, 2.235, -2.222, .385, .62); /* with the fine body (hd.js) only the plates are drawn here; it knows where they go */ g.userData.plates = g.children.slice(-2);
   /* ---- the same car as a tank: tracks, skirts, six wheels a side, a faceted turret ---- */
   /* a solid between two outlines seen from above, [x, z] for the right half from front to back */
   const slab = (a, y0, b, y1) => { const full = q => [...q, ...[...q].reverse().map(([x, z]) => [-x, z])], A = full(a), B = full(b), P = [], n = A.length, tri = (...v) => v.forEach(q => P.push(...q)); for (let i = 0; i < n; i++) { const k = (i + 1) % n, p = [A[i][0], y0, A[i][1]], q = [A[k][0], y0, A[k][1]], r = [B[k][0], y1, B[k][1]], s = [B[i][0], y1, B[i][1]]; tri(p, q, r, p, r, s); } for (let i = 1; i < n - 1; i++) { tri([B[0][0], y1, B[0][1]], [B[i][0], y1, B[i][1]], [B[i + 1][0], y1, B[i + 1][1]]); tri([A[0][0], y0, A[0][1]], [A[i + 1][0], y0, A[i + 1][1]], [A[i][0], y0, A[i][1]]); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.computeVertexNormals(); return o; };
