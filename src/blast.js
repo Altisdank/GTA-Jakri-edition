@@ -3,10 +3,12 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { wallsOf } from './land.js';
 const { sin, cos, abs, min, max, hypot, PI, random: R, ceil } = Math, rr = (a, b) => a + R() * (b - a);
-const HOLES = 10, U = { uHole: { value: [...Array(HOLES)].map(() => new THREE.Vector4()) }, uN: { value: 0 } };
+/* uDoor: where the shop's glass door is (x, z, the way along the wall), there the wall is always open */
+const HOLES = 10; export const U = { uDoor: { value: new THREE.Vector4(1e6, 0, 1, 0) }, uHole: { value: [...Array(HOLES)].map(() => new THREE.Vector4()) }, uN: { value: 0 } };
 /* lets every baked wall and roof have holes: pixels inside a ragged ball are left out, and there is soot around it */
 export function breakable(m, own) { if (m.userData.holes) return; m.userData.holes = 1; const old = own && m.onBeforeCompile, HERE = own ? '#include <roughnessmap_fragment>' : '#include <map_fragment>'; if (own) m.customProgramCacheKey = () => own; m.onBeforeCompile = s => { old && old(s); Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBw = (modelMatrix * vec4(position, 1.)).xyz;');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vBw; uniform vec4 uHole[${HOLES}]; uniform int uN;`).replace(HERE, `${HERE}
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vBw; uniform vec4 uDoor, uHole[${HOLES}]; uniform int uN;`).replace(HERE, `${HERE}
+  { vec2 q = vBw.xz - uDoor.xy; if (vBw.y < 2.3 && dot(q, q) < 2. && abs(dot(q, uDoor.zw)) < .84) discard; }
   for (int i = 0; i < ${HOLES}; i++) { if (i >= uN) break; vec4 h = uHole[i]; vec3 d = vBw - h.xyz; float l = length(d); if (l > h.w * 2.4) continue; vec3 b = floor(vBw / vec3(.2, .13, .2)); float n = fract(sin(dot(b, vec3(12.99, 78.23, 37.72))) * 43758.5); if (vBw.y > .12 && l < h.w * (.76 + .3 * n)) discard; diffuseColor.rgb *= mix(.12, 1., smoothstep(h.w * .9, h.w * (1.7 + .6 * n), l)); }`); }; m.needsUpdate = true; }
 
 export function makeBlast({ G, scene, life, props, note, S, tone, hiss, puff, blocked, noGun, mine }) {

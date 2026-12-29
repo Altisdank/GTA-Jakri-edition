@@ -7,7 +7,7 @@ import { Rag, STAND, place } from './rag.js';
 import { cheat } from './cheat.js';
 const { sin, cos, abs, min, max, hypot, atan2, PI, random: R } = Math, wrap = a => atan2(sin(a), cos(a)), pick = a => a[R() * a.length | 0];
 /* the way round: x, z, and where they look if they stop */
-const N = [[-4.2, 4.5], [-.4, 4.5], [.2, 4.7], [.2, 6.8], [.2, 10.4, 1.6, 12.5], [0, 14.2, -3, 14.2], [0, 17.5, 3, 17.5], [0, 21.9, 0, 25], [3.6, 21.9, 3.6, 25], [9.3, 21.9, 9.3, 25], [9.6, 18, 13, 16], [8, 16.3, 5, 16.3], [8, 11.4, 5, 11.4], [7.4, 8.6], [6.6, 7.4, 3, 7.4], [6, 5.2, 9, 3], [6, 1.6], [6.2, -1.9, 6.2, -5], [3.2, -2], [2.75, -3.5, 0, -4.45], [2.7, -1.3], [1, -1.2], [.75, 1.6], [-.2, 4.3], [-4.4, 4.5]], WAIT = 18, TILL = 19, LAST = N.length - 1;
+const N = [[-5.6, 4.5], [-.4, 4.5], [.2, 4.7], [.2, 6.8], [.2, 10.4, 1.6, 12.5], [0, 14.2, -3, 14.2], [0, 17.5, 3, 17.5], [0, 21.9, 0, 25], [3.6, 21.9, 3.6, 25], [9.3, 21.9, 9.3, 25], [9.6, 18, 13, 16], [8, 16.3, 5, 16.3], [8, 11.4, 5, 11.4], [7.4, 8.6], [6.6, 7.4, 3, 7.4], [6, 5.2, 9, 3], [6, 1.6], [6.2, -1.9, 6.2, -5], [3.2, -2], [2.75, -3.5, 0, -4.45], [2.7, -1.3], [1, -1.2], [.75, 1.6], [-.2, 4.3], [-5.6, 4.5]], WAIT = 18, TILL = 19, LAST = N.length - 1;
 const KIND = [0, 1, 2, 3, 4, 6, 8, 9, 10, 11], MAX = 9, SAY = { hit: ['Aj!', 'Oj!', 'Aaah!'], mad: ['Vad gör du?!', 'Är du inte klok?!', 'Nu ska du få!'], run: ['Hjälp!', 'Spring!', 'Ring polisen!'], pay: ['Kvitto, tack.', 'Kort, tack.', 'Har ni bonus?', 'Tack, hej!'] };
 export const people = []; export const rob = { t: 0, on: 0, wait: 0 }; let L = null, B = null, D = null, soft = null, fit = null, open = null, toW = null, wake = 9, born = 0; const M = new THREE.Matrix4(), Mb = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), One = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
 export const link = o => { L = o; };
@@ -40,6 +40,8 @@ const step = (p, tx, tz, sp, dt, free) => { const dx = tx - p.u, dz = tz - p.w, 
 const inWay = (x, z, r) => people.find(p => !p.off && p.m !== 'rag' && p.m !== 'up' && !(p.ghost > 0) && !p.staff && hypot(p.u - x, p.w - z) < r); export const stands = (x, z, r) => !!inWay(x, z, r);
 /* somebody leans on a customer who stands still: after a moment the customer makes way */
 export const nudge = (x, z, r) => { const p = inWay(x, z, r); if (!p) return; if (t0 - (p.n1 ?? -9) > .4) p.n0 = t0; p.n1 = t0; if (t0 - p.n0 > .8) { p.ghost = 1.5; p.n1 = -9; if (p.sh < 0) say(p, 'Ursäkta!'); } };
+/* the player steps through the door: whoever stands in the way there is moved gently aside */
+export const part = (x, z, dt) => { for (const p of people) if (!p.off && p.m !== 'rag' && p.m !== 'up' && hypot(p.u - x, p.w - z) < .75) p.w += (p.w < z ? -1 : 1) * 1.8 * dt; };
 export const till = (x, z) => rob.wait <= 0 && !rob.on && x > 2 && x < 4 && abs(z + 4) < 1.7;
 export function start() { const c = people.find(p => p.till); if (!c || rob.on) return; rob.on = 1; rob.t = 5.5; if (!c.m) { c.m = 'up_'; c.t = 30; say(c, 'Skjut inte! Ta pengarna!'); } L.note('Rån! Stanna vid kassan', 3); for (const p of people) if (!p.off && !p.staff && !p.m) flee(p); L.alarm(0); }
 let t0 = 0, beep = 0; export function tick(dt, x, z, me) { if (!B) return; t0 += dt; if (!born) { born = 1; for (const k of [4, 8, 14]) enter(k); wake = 5; } const angry = people.filter(p => p.m === 'mad').length;

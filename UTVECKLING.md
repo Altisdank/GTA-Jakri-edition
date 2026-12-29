@@ -91,7 +91,8 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - `src/butik.js` (kassan, gröna rummet, varor, dörren in och ut) och `src/butik_rum.js` (vindfång, entré, svartvita rummet, skyltar, glasdörrar och grindar). Rummen är en slinga och större än huset: inne ritas bara lager 1, staden står still och man kan inte skjuta.
 - `shelf` och `fridge` räknas från framkanten, ryggen hamnar bakom. Alla varor och människor är påhittade.
 - Test: `node butik.js [fil] [pics] [mobil]` går hela rundan, in och ut.
-- Dörren: `through` i `butik.js` går in/ut av sig själv när man går rakt mot dörren; lyktor (`lamp`) flyttas från dörrar.
+- Dörren är en kort film i spelet, `src/dorr.js`: två promenader med ett mörkt klipp emellan, alla mått överst i filen. `through` i `butik.js` säger när den börjar, `film` i `game.js` kör den, `G.film` är satt under tiden (då går man inte att skada, gripa eller styra). Bakom glaset ligger ett riktigt vindfång, sett genom ett hål i husväggen (`uDoor` i `blast.js`). Test: `node dorr.js [fil] [mobil] [tall] [night]`.
+- Dörren öppnas av sig själv när man går rakt mot den; lyktor (`lamp`) flyttas från dörrar.
 - Snö: material med `defines.TORR` får ingen snö (folk, spelaren, krukväxter). `UPP` = växtplan som lyses uppifrån på båda sidor.
 - Skuggor: `sun` är skarp nära, `sun2` grov över hela stan; `sky.js` tonar mellan dem så att ingen kant syns.
 
@@ -108,7 +109,7 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Bildkvalitet: steg 0 i `LV` är bara för datorer (skarpare bild och skuggor), mobiler börjar på steg 1. Går det för långsamt sänks den av sig själv.
 - Långsamma fordon: två epor (`c.kat` 26 blå, 27 röd, 30 km/h, back 10) i `bilar.js`, och åkgräsklipparen i `src/klipp.js` (8 km/h, back 3, föraren syns när man kör). `c.max`/`c.back` begränsar farten i `drive`.
 
-- Matöppet: glasdörren öppnas av sig själv och `through` i `butik.js` släpper in och ut utan knapp. `pass` i `game.js` vänder kameran rakt fram och `G.hold` låter den hållna knappen fortsätta leda framåt, annars studsar man i dörren. `shop.lock` spärrar dörren en stund.
+- Matöppet: glasdörren öppnas av sig själv och `through` i `butik.js` släpper in och ut utan knapp. Filmen (`dorr.js`) slutar med kameran rakt bakom spelaren och `G.hold` låter den hållna knappen fortsätta leda framåt, annars studsar man i dörren. `shop.lock` spärrar dörren en stund.
 - `src/kunder.js`: kunderna kommer in då och då, går rundan `N`, betalar och går ut. De kan knuffas, skjutas och skrämmas. Rånet: `start`, cirka 5,5 sekunder vid kassan, sedan väntar polisen utanför. `warm` i `butik.js` laddar butiken i bakgrunden. Test: `node ran.js`.
 - Folk på gatan flyttar sig bara för ringklocka och tuta, i gångtakt. Kommer man sakta stannar de, annars blir de påkörda.
 - Väder: knappar i pausmenyn, utan kod (`S.pick` i `sky.js`). Byter på ett par sekunder. Regn tinar snön tills det snöar igen.
