@@ -178,6 +178,10 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Tidningen på baksätet är borttagen ur `kupe_gammal.webp`. Den ligger bara i 740:n, den röda herrgårdsvagnen (s026): `tidning.webp` (`bilkupe.py <bild> <ut> 740`), ett eget lager på sätet (`tidn` och `TIDN` i `src/forarplats.js`). Epan har inget baksäte. Råbilderna ligger inte i repot.
 - Prov: `node kupe.js <html> <ut> s020,s034` visar insidan runt om.
 
+## Pistolen i förstapersonsvyn (gäller mobil och dator)
+- `makeArms` i `src/forarplats.js` håller den med båda händerna (`pist` i `set`): den följer siktet, rekylerar och sänks när man laddar. Svaret är pipans mynning (`G.nos`), därifrån ritas flamma och skottlinje. Bakifrån används figurens egen pistol som förut.
+- Prov: `node pist.js <html> <bild.jpg> [tel]`.
+
 ## Paus och överlämning 2026-12-29
 Användaren vill vänta med mer bygge tills användningsgränsen har återställts. Datorchatten heter nu "TAF - Bygget dator version 3". Baksätet med tidning i s026 är klart. Mobilchatten tar sidospegeln, som ser lös ut från förarplatsen (`ute` i `src/forarplats.js`). Därefter: läs "Önskemål till version 3" och fråga användaren vem som gör vad. Kvar från kritiken: det första uppdraget och ljusa prickar runt rattens kant (inte utredda). Inte provat på riktig telefon.
 - `check.js` kan få tidsgräns på skärmbilden i molnet, även med äldre byggen. Kör det ensamt, eller använd `err.js`.
