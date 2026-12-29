@@ -121,6 +121,8 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 
 - Start: torget vid Södra Tvärvägen, med granen till vänster och pizzerian rakt fram (`start` i `main.js`). Cykeln svänger tvärare, vänder på stället när den nästan står still (`pv_` i `bike.js`), och fusket Flygande bil gäller även cykeln (`wing` i `fun.js`). Test: `node cykel.js`.
 
+- Fusken och väderknapparna syns bara efter rätt kod (enheten minns koden tills man trycker Lås fusken). Vädret byts direkt, även i pausen (`settle` i `sky.js`). Flygande bil och cykel: X upp, C ner, mellanslag är alltid handbroms. Test: `KOD=... node fuskkoll.js`.
+
 ## Idéer till senare (inte påbörjade)
 - Välj karaktär när spelet börjar: hur spelaren ser ut.
 - En påhittad klädaffär som man kan gå in i och byta kläder och utseende på sin karaktär.
