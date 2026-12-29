@@ -113,6 +113,10 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Folk på gatan flyttar sig bara för ringklocka och tuta, i gångtakt. Kommer man sakta stannar de, annars blir de påkörda.
 - Väder: knappar i pausmenyn, utan kod (`S.pick` i `sky.js`). Byter på ett par sekunder. Regn tinar snön tills det snöar igen.
 
+## Version 3: snyggare för dator (pågår, inte utlagd)
+- Spelaren är en enda mjuk kropp, `src/hjalte.js` + `src/hjalte.bin` + `src/img/hjalte.webp`. De gamla delarna i `bike.js` är bara skelettet. Utan bilden används den gamla figuren. Mobilen får halva bildstorleken.
+- Görs av tre bilder (front.png, side.png, back.png, 1024 x 1536, genomskinlig bakgrund): `verktyg/figur_form.py` räknar fram formen, `verktyg/figur_bild.py` målar den och skriver filerna. Ansiktet går genom punkter som syns i både fram- och sidbilden (`DS`, `ZS`), annars blir det dubbla remmar och ögon.
+
 ## Idéer till senare (inte påbörjade)
 - Välj karaktär när spelet börjar: hur spelaren ser ut.
 - En påhittad klädaffär som man kan gå in i och byta kläder och utseende på sin karaktär.
