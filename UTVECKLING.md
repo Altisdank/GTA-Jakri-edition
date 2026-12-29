@@ -148,6 +148,8 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Dörren till Matöppet ska se snyggare ut, både när man går in och när man går ut (öppna dörren, kliva igenom). Går det inte att göra snyggt i spelet: en kort filmsekvens. Det som finns i dag: `through` i `src/butik.js`, `pass` i `src/game.js`.
 - Dubbelkolla alla bilar, en i taget, och deras backspeglar: man ska kunna se bakåt i dem från förarplatsen.
 - Föraren i bilen (användaren har bett om det mer än en gång, senast 2026-12-29): när föraren har hoppat eller kastats ut ska ingen längre synas inne i bilen. Den som kommer ut ska vara samma person som satt vid ratten: samma ansikte, hår och kläder. Prova i alla bilar, även polisbilen, med kameran både utanför och inne, och när man själv kliver ur igen.
+- Sno cyklar (önskat 2026-12-29): man ska kunna ta cyklarna som står i cykelställen, och folk ska komma cyklande så att man kan ta deras cykel också. Barn på cykel ska inte finnas (inga fler barn, barn kan aldrig skadas).
+- Senare, efter cyklarna: mopeder och motorcyklar.
 - Multiplayer (önskat 2026-12-29): bjuda in en vän med en länk. Datorn först, mobilen om den orkar. Första steget: se varandra gå, cykla, köra och flyga, med namn ovanför huvudet, och kunna åka i samma bil. Därefter krockar, och uppdrag tillsammans (bygg därför det första uppdraget så att två kan göra det). Bara den som har länken kommer in, ingen chatt. Samma trafik, polis och trasiga väggar hos båda är ett senare, mycket större steg.
 
 ## Mobilbygget (samma kod som datorn sedan 2026-12-29)
