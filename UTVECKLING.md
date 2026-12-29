@@ -152,3 +152,8 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - `bash build.sh src mobil.html mobil` gör telefonsidan: stora bilder krymps vid bygget (`SMALL` i `build.sh`), 15 MB i stället för 21. Utan `mobil` blir det datorsidan.
 - Kraschskydd: `weak` i `src/latt.js`. Dog sidan medan den syntes startar nästa besök enklare (steg 4, sedan 6, och mindre bilder i `canv.js`). Glöms efter två veckor.
 - Mät: `node matt.js <absolut fil>` (grafikminne, minne, ritanrop på låtsastelefon).
+
+## Rättat efter spelkritikerna (gäller mobil och dator)
+- Speglarna fungerar redan: `mirror` i `forarplats.js` ritar en liten bild bakåt var tredje ruta (320 x 80) till innerspegeln och en sidospegel. `GLAS` = var glaset sitter i varje kupébild, `SIDO` = speglar i bildkanten som skärs bort. Prov: `spegel.js`.
+- Regn och snö stannar utanför rutorna (`regnin.js`), kupén tar inte slut åt sidorna, insidan försvinner inte högt uppe.
+- Pansarvagnen har sikte (`K.mark` i `tank.js`, prov `tanktest.js`). Affärsdörren släpper in den som går mot den (`dorr.js`). Ett fel i en bildruta stoppar inte spelet. Bred sladd tvärstannar inte bilen. Kamera nära/långt gäller även fordon.
