@@ -1,5 +1,5 @@
 # Handover: plants, ground, snow (branch v4-natur)
-Train and shop goods (old steps 7 and 8) belong to another helper. Not run: any of the tests below, and the phone picture. All looked at only with vyer.js on desktop, 800x480, software renderer.
+Train and shop goods (old steps 7 and 8) belong to another helper. Looked at in the software renderer only.
 
 ## State per step
 1. Pictures and trees in the town: DONE. `src/gront.js` is wired in main.js (`Green.init`, `green.tick(cam)` in view(), `twin.green`). Places, trunks and the number of rnd() calls are unchanged. December and January (`season()`): bare trees with snowy twigs (`bare()`, twigs painted by `twig()` into the leaf sheet). Rest of the year: leaves. Near (48 m, phone 24 m) real shapes, further away one card photographed at start.
@@ -24,6 +24,9 @@ New materials that patch the shader and are baked into the town need `userData.h
   5. motion blur divided by zero for points beside the previous camera
   6. folded road pieces could be lit from below: ground materials have `UPP`
   7. camera near grows above 22 m, so flying leaves depth for the sheets
+- Crossings: `meet` in main.js takes away snow bank and dust where another street joins. The wheat at Hansavägen is stubble in winter. Blood gets no snow (`TORR`).
+- Tests on the last build: err, vader, snabb (iPhone 13 landscape), hit_cops smash, hit_props smash. On the build before the crossings, stubble and blood: jul, dygn, halka, rutsno (bil, passat), cykel, land, gata, the other parts of hit_props. A hedge being smashed was not looked at on its own. dygn.js now ignores the missing intro.mp4, which lies beside the page and not in the repo.
+- Phone still shows hollyhocks in winter: front.js swaps them only on computers.
 - Checked and fine: textures under conditions use textureGrad or uniform conditions only; the shadow maps have no mipmaps; the seam between `sun` and `sun2` (40 to 54 m from the shadow centre, which lies 22 m ahead) blends, and the ground casts no shadow; sheets are 1 cm or more apart, near .1 gives 1 mm at 40 m.
 - If the dashes come back: ask for a photo and whether they move with the camera; try setLv 3 (relief stays) and 4 (relief off), then `L.blur = 0`.
 
