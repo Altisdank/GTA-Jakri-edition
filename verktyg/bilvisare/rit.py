@@ -1,7 +1,9 @@
-# rit.py out views kind... : quick picture of finished cars, same projection as src/hd.js
-import sys,os,struct,ctypes,numpy as np,cv2; from PIL import Image
-D=os.path.dirname(os.path.abspath(__file__)); SO=os.environ.get('RSO','/tmp/taf_r.so'); os.path.exists(SO) or os.system(f'gcc -O2 -shared -fPIC {D}/r.c -o {SO} -lm'); lib=ctypes.CDLL(SO); W=os.environ.get('SRC',D+'/../../src')+'/'
-VW=dict(fl=(.65,1.6,4.6),s=(1.57,1.1,4.9),bl=(2.5,1.7,4.6),nf=(.35,1.3,3.6),t=(-.7,3.6,5),f=(0,1.1,4.4),b=(3.14,1.2,4.4),r=(-1.57,1.1,4.9),fr=(-.8,1.5,5.4),nb=(2.8,1.4,3.9),up=(1.57,7,.3),nl=(1.0,1.2,2.6),nr=(2.2,1.3,2.9))
+# rit.py out views kind... : quick picture of finished cars, same projection as src/hd.js. r.c is compiled by itself (gcc) to ut/r.so
+import sys,os,struct,ctypes,subprocess,numpy as np,cv2; from PIL import Image
+D=os.path.dirname(os.path.abspath(__file__)); W=os.path.join(D,'..','..','src',''); so=os.path.join(D,'..','..','ut','r.so'); os.makedirs(os.path.dirname(so),exist_ok=True)
+if not os.path.exists(so): subprocess.check_call(['gcc','-O2','-shared','-fPIC',os.path.join(D,'r.c'),'-o',so,'-lm'])
+lib=ctypes.CDLL(so)
+VW=dict(fl=(.65,1.6,4.6),s=(1.57,1.1,4.9),bl=(2.5,1.7,4.6),nf=(.35,1.3,3.6),t=(-.7,3.6,5),f=(0,1.1,4.4),b=(3.14,1.2,4.4),r=(-1.57,1.1,4.9),fr=(-.8,1.5,5.4),nb=(2.8,1.4,3.9),up=(1.57,7,.3),nl=(1.0,1.2,2.6),nr=(2.2,1.3,2.9),fc=(.75,1.15,3.4),rc=(2.35,1.7,3.6),ru=(2.0,2.6,3.6),rh=(3.9,1.8,4.2))
 def lathe(pts,n=30):
     a=np.linspace(0,2*np.pi,n+1); p=np.array(pts); V=np.array([[x,r*np.cos(t),r*np.sin(t)] for t in a for r,x in p],np.float32); m=len(p); T=[]
     for i in range(n):
@@ -27,7 +29,7 @@ def draw(c,view,w=560,h=380,S=2):
         mz,my=(q[10] or .72),(q[11] or H*.69); a=np.linspace(0,np.pi,11);b=np.linspace(0,2*np.pi,15); V=np.array([[np.sin(i)*np.cos(j),np.cos(i),np.sin(i)*np.sin(j)] for i in a for j in b]); fz=np.sign(V)*abs(V)**.7; V=np.c_[fz[:,0]*.115,fz[:,1]*.072,np.maximum(-.3,fz[:,2])*.1].astype(np.float32)+np.array([s*(WD/2+.1),my,mz],np.float32); T=np.array([[i*15+j,i*15+j+1,i*15+j+15] for i in range(10) for j in range(14)]+[[i*15+j+1,i*15+j+16,i*15+j+15] for i in range(10) for j in range(14)]); add(V,T,3)
     gr=np.arange(-9,9.1,.5); m_=len(gr); add(np.array([[x,0,z] for x in gr for z in gr],np.float32),np.array([[i*m_+j,i*m_+j+1,i*m_+j+m_] for i in range(m_-1) for j in range(m_-1)]+[[i*m_+j+1,i*m_+j+m_+1,i*m_+j+m_] for i in range(m_-1) for j in range(m_-1)]),4)
     V=np.concatenate(Vs).astype(np.float32);N=np.concatenate(Ns);T=np.concatenate(Ts).astype(np.int32);M=np.concatenate(M);ex=np.concatenate(ex)
-    a,y,D_=VW[view]; cam=np.array([np.sin(a)*D_,y,np.cos(a)*D_]); tgt=np.array([0,.72,{'nf':.8,'nb':-.8,'nl':1.5,'nr':-1.5}.get(view,0)]); f=tgt-cam; f/=np.linalg.norm(f); R=np.cross(f,[0,1,0]); R/=np.linalg.norm(R); U=np.cross(R,f)
+    a,y,D_=VW[view]; cam=np.array([np.sin(a)*D_,y,np.cos(a)*D_]); tgt=np.array([0,.72,{'nf':.8,'nb':-.8,'nl':1.5,'nr':-1.5,'fc':1.3,'rc':-1.3,'ru':-.8}.get(view,0)]); f=tgt-cam; f/=np.linalg.norm(f); R=np.cross(f,[0,1,0]); R/=np.linalg.norm(R); U=np.cross(R,f)
     vv=((V-cam)@np.stack([R,U,f],1)).astype(np.float32).copy(order='C'); w*=S;h*=S; Z=np.full(w*h,1e9,np.float32); id=np.full(w*h,-1,np.int32); b=np.zeros(w*h*2,np.float32); p=lambda x,t=ctypes.c_float:x.ctypes.data_as(ctypes.POINTER(t)); lib.ras(p(vv),p(T,ctypes.c_int),len(T),w,h,ctypes.c_float(h/2/np.tan(np.radians(24))),p(Z),p(id,ctypes.c_int),p(b))
     k=np.where(id>=0)[0]; t=T[id[k]]; B=b.reshape(-1,2)[k]; B=np.c_[1-B.sum(1),B][...,None]; pos=(V[t]*B).sum(1); n=(N[t]*B).sum(1); n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-6); e=(ex[t]*B[...,0]).sum(1); m=M[id[k]]; vd=cam-pos; vd/=np.linalg.norm(vd,axis=1,keepdims=True); face=np.einsum('ij,ij->i',n,vd); col=np.zeros((len(k),3)); rough=np.full(len(k),.8)
     def smp(u,v): return np.zeros((0,3)) if not len(u) else cv2.remap(tex,(u/TW*tex.shape[1]-.5).astype(np.float32).reshape(-1,1),(v/TH*tex.shape[0]-.5).astype(np.float32).reshape(-1,1),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE).reshape(-1,3) if len(u)<32000 else np.concatenate([smp(u[i:i+30000],v[i:i+30000]) for i in range(0,len(u),30000)])
