@@ -1,5 +1,5 @@
-import sys,numpy as np,cv2; from PIL import Image; from scipy import ndimage as nd
-S='/tmp/claude-0/s/470882287284/scratchpad/delad/v3/'
+import sys,os,numpy as np,cv2; from PIL import Image; from scipy import ndimage as nd
+S=os.environ.get('ARK','../delad/v3')+'/'
 def views(n):
     im=np.asarray(Image.open(S+'%03d.bin'%n).convert('RGBA')).astype(np.float32); al=im[...,3]>110; l,_=nd.label(nd.binary_dilation(al,iterations=3)); bx=[s for s in nd.find_objects(l) if (s[0].stop-s[0].start)*(s[1].stop-s[1].start)>5000]; bx=sorted(bx,key=lambda s:(round((s[0].start+s[0].stop)/2/(im.shape[0]/3)-.5),s[1].start)); o=[]
     for s in bx:
@@ -18,5 +18,5 @@ def big(q,k):
 if __name__=='__main__':
   for n in map(int,sys.argv[1:]):
     v=views(n); print(n,len(v)); a,b,c,d=big(v[2],3),big(v[0],3),big(v[4],3),big(v[8],3)
-    r1=[b,c]; W=max(b.shape[1]+c.shape[1],a.shape[1]); H=max(b.shape[0],c.shape[0]); O=np.zeros((H+a.shape[0]+(d.shape[0]),W,3),np.uint8); O[:b.shape[0],:b.shape[1]]=b; O[:c.shape[0],W-c.shape[1]:]=c; O[H:H+a.shape[0],:a.shape[1]]=a; O[H+a.shape[0]:,:d.shape[1]][:,:W]=d[:,:W]; Image.fromarray(O).save('r%03d.png'%n)
+    r1=[b,c]; W=max(b.shape[1]+c.shape[1],a.shape[1]); H=max(b.shape[0],c.shape[0]); O=np.zeros((H+a.shape[0]+(d.shape[0]),W,3),np.uint8); O[:b.shape[0],:b.shape[1]]=b; O[:c.shape[0],W-c.shape[1]:]=c; O[H:H+a.shape[0],:a.shape[1]]=a; O[H+a.shape[0]:,:d.shape[1]][:,:W]=d[:,:W]; Image.fromarray(O).save(os.environ.get('UT','.')+'/r%03d.png'%n)
     print(O.shape)

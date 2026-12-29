@@ -1,6 +1,6 @@
 # rit.py out views kind... : quick picture of finished cars, same projection as src/hd.js
-import sys,struct,ctypes,numpy as np,cv2; from PIL import Image
-D='/tmp/claude-0/s/470882287284/scratchpad/'; lib=ctypes.CDLL(D+'b3/r.so'); W=D+'w/bil3/src/'
+import sys,os,struct,ctypes,numpy as np,cv2; from PIL import Image
+D=os.path.dirname(os.path.abspath(__file__)); SO=os.environ.get('RSO','/tmp/taf_r.so'); os.path.exists(SO) or os.system(f'gcc -O2 -shared -fPIC {D}/r.c -o {SO} -lm'); lib=ctypes.CDLL(SO); W=os.environ.get('SRC',D+'/../../src')+'/'
 VW=dict(fl=(.65,1.6,4.6),s=(1.57,1.1,4.9),bl=(2.5,1.7,4.6),nf=(.35,1.3,3.6),t=(-.7,3.6,5),f=(0,1.1,4.4),b=(3.14,1.2,4.4),r=(-1.57,1.1,4.9),fr=(-.8,1.5,5.4),nb=(2.8,1.4,3.9),up=(1.57,7,.3),nl=(1.0,1.2,2.6),nr=(2.2,1.3,2.9))
 def lathe(pts,n=30):
     a=np.linspace(0,2*np.pi,n+1); p=np.array(pts); V=np.array([[x,r*np.cos(t),r*np.sin(t)] for t in a for r,x in p],np.float32); m=len(p); T=[]
