@@ -16,7 +16,7 @@ for (let i = 0; i < NR; i++) cell(ck(B.x[i], B.z[i])).b.push(i); const PB = PO.m
 for (let i = 0; i < TX.length; i++) cell(ck(TX[i], TZ[i])).t.push(i);
 /* road pieces: [ax, az, bx, bz, half width, class, name]; each lies in every square it comes near */
 RO.forEach((p, r) => { for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], s = [a[0], a[1], b[0], b[1], rw[r] / 4, rc[r], rn[r]], x0 = floor((min(a[0], b[0]) - 9) / CH), x1 = floor((max(a[0], b[0]) + 9) / CH), z0 = floor((min(a[1], b[1]) - 9) / CH), z1 = floor((max(a[1], b[1]) + 9) / CH); for (let u = x0; u <= x1; u++) for (let v = z0; v <= z1; v++) cell(key(u, v)).r.push(s); } });
-const sd = (x, z, s) => { const dx = s[2] - s[0], dz = s[3] - s[1], t = max(0, min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1))); return hypot(x - s[0] - dx * t, z - s[1] - dz * t); };
+export const sd = (x, z, s) => { const dx = s[2] - s[0], dz = s[3] - s[1], t = max(0, min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz || 1))); return hypot(x - s[0] - dx * t, z - s[1] - dz * t); };
 /* nearest road: distance to its edge (negative on it) and the piece */
 export const road = (x, z, named) => { const c = C.get(ck(x, z)); let d = 1e9, r = null; if (c) for (const s of c.r) { if (named && !s[6]) continue; const e = sd(x, z, s) - s[4]; if (e < d) { d = e; r = s; } } return [d, r]; };
 export const street = (x, z) => { const [d, r] = road(x, z, 1); return d < 11 ? H.names[r[6]] : ''; };
