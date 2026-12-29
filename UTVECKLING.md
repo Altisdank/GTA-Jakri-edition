@@ -146,7 +146,12 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 ## Önskemål till version 3 (får börja nu, sagt av användaren 2026-12-29; inte byggt, gäller både mobil och dator)
 - Tvärstopp kastar av en. På cykel krävs ingen hög fart: kör man rakt in i en lyktstolpe eller liknande flyger man av. I bil krävs tillräckligt hög fart, då flyger man ut genom framrutan. `fall(vx, vz, vy)` i `src/game.js` gör redan spelaren till trasdocka och kan lämna en bil: bygg på den.
 - Dörren till Matöppet ska se snyggare ut, både när man går in och när man går ut (öppna dörren, kliva igenom). Går det inte att göra snyggt i spelet: en kort filmsekvens. Det som finns i dag: `through` i `src/butik.js`, `pass` i `src/game.js`.
-- Dubbelkolla alla bilar, en i taget, och deras backspeglar: man ska kunna se bakåt i dem från förarplatsen.
+- Dubbelkolla alla bilar, en i taget, och deras backspeglar: man ska kunna se bakåt i dem från förarplatsen. Byggt, se nedan.
+
+## Speglar, folk i bilarna och hela insidan (version 3)
+- `src/speglar.js`: en enda liten bild av det som syns bakåt (1024 x 292, telefon 512 x 146), ritad varannan bild (telefon var tredje) och bara från förarplatsen. Mittspegeln är det målade glaset (`MID`), sidospeglarna hängs upp (`hang`), avklippta målade tas bort (`GONE`). En telefon som kraschat två gånger får målat glas. Ny bild i `in_<x>.webp` kräver rader i `MID` och kanske `GONE`. Test: `node speglar.js <fil> <ut> all [right] [phone]`, `GPU=d3d11` framför går mycket fortare på Windows.
+- `src/kupe.js`: dörrar, fönster, tak, golv, säten och spelarens ben runt den målade bilden. Färgerna tas ur bildens kanter, så varje sort får sina egna. Test: `node inuti.js <fil> <ut> all [phone|desk]`.
+- `src/forare.js`: stans figurer och spelaren fotograferas en gång från sju håll till en liten bild, som bilrutorna i `hd.js` visar. Inga extra ritanrop. `c.fig` är förarens figur (samma nummer som `f.fig`), `c.pas` den som sitter bredvid. `life.spawn(x, z, a, fig)` gör att just den föraren kommer ut. Tom bil visar ingen. Test: `node folkbil.js <fil> <bild.jpg> [phone]`.
 
 ## Mobilbygget (samma kod som datorn sedan 2026-12-29)
 - `bash build.sh src mobil.html mobil` gör telefonsidan: stora bilder krymps vid bygget (`SMALL` i `build.sh`), 15 MB i stället för 21. Utan `mobil` blir det datorsidan.
