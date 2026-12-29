@@ -143,9 +143,10 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Lapp till datorn: `verktyg/spar_dator.patch` (spåret, tågen och förarplatsen), ovanpå `flyg_pil_dator.patch`: `git apply` i den ordningen.
 - Plan, bara datorn: en egen insida per bilsort och en för pansarvagnen, från en bild var (utan ratt, genomskinliga rutor, inga märken). Även polisbil och epa får egna. Ratt och händer finns redan i `forarplats.js`. Mobilen behåller den enkla förarplatsen.
 
-## Önskemål till version 3 (inte byggt, gäller både mobil och dator)
+## Önskemål till version 3 (får börja nu, sagt av användaren 2026-12-29; inte byggt, gäller både mobil och dator)
 - Tvärstopp kastar av en. På cykel krävs ingen hög fart: kör man rakt in i en lyktstolpe eller liknande flyger man av. I bil krävs tillräckligt hög fart, då flyger man ut genom framrutan. `fall(vx, vz, vy)` i `src/game.js` gör redan spelaren till trasdocka och kan lämna en bil: bygg på den.
 - Dörren till Matöppet ska se snyggare ut, både när man går in och när man går ut (öppna dörren, kliva igenom). Går det inte att göra snyggt i spelet: en kort filmsekvens. Det som finns i dag: `through` i `src/butik.js`, `pass` i `src/game.js`.
+- Dubbelkolla alla bilar, en i taget, och deras backspeglar: man ska kunna se bakåt i dem från förarplatsen.
 
 ## Mobilbygget (samma kod som datorn sedan 2026-12-29)
 - `bash build.sh src mobil.html mobil` gör telefonsidan: stora bilder krymps vid bygget (`SMALL` i `build.sh`), 15 MB i stället för 21. Utan `mobil` blir det datorsidan.
