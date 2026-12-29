@@ -13,7 +13,7 @@ import { onLine, onPath, len, inside, tex, solids, posts, floorAt } from './worl
 import { cheat, dance } from './cheat.js';
 import { Rag } from './rag.js';
 import { pic, sheet } from './canv.js';
-import { wagons } from './tag.js';
+import * as Resa from './resa.js';
 import { figure, KINDS, ON } from './figurer.js';
 import * as KR from './folkkropp.js';
 import { mark } from './mark.js';
@@ -165,11 +165,7 @@ export function create(C, scene, W, blocked, me) {
     c.sw = (c.sw || 0) + ((c.pass > 1.5 ? 2.5 : 0) - (c.sw || 0)) * Math.min(1, dt * c.v * .45); const q = at(0, 1); { const ox = Math.cos(q[2]) * c.sw, oz = -Math.sin(q[2]) * c.sw; q[0] += ox; q[1] += oz; } if (!c.rear) c.rear = [q[0] - Math.sin(q[2]) * 2.62, q[1] - Math.cos(q[2]) * 2.62]; c.a = Math.atan2(q[0] - c.rear[0], q[1] - c.rear[1]); c.rear = [q[0] - Math.sin(c.a) * 2.62, q[1] - Math.cos(c.a) * 2.62]; c.x = q[0] - Math.sin(c.a) * 1.32; c.z = q[1] - Math.cos(c.a) * 1.32; c.wr = ((c.wr || 0) + c.v * dt / .33) % 6.283; c.st_ = Math.max(-.5, Math.min(.5, wrap(at(2.6)[2] - c.a))); XZ[i * 2 + 2] = c.x; XZ[i * 2 + 3] = c.z; setCar(c, i); }); for (const k in A) A[k].instanceMatrix.needsUpdate = true; }
   const hit = (x, z) => cars.some(c => { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz > 9) return; const f = dx * Math.sin(c.a) + dz * Math.cos(c.a), l = dx * Math.cos(c.a) - dz * Math.sin(c.a); return Math.abs(f) < 2.3 && Math.abs(l) < 1.05; }), bump = (x, z) => folk.some(f => f.x !== undefined && !f.off && f.m !== 'rag' && f.m !== 'up' && Math.hypot(f.x - x, f.z - z) < .5);
 
-  /* ---- trains, left-hand running: Pågatåg stop at the platforms on the outer tracks, Öresundståg run through on the inner ones ---- */
-  const TL = 18.2, wagon = wagons();
-  const trains = [[-7.5, 1, 'paga', 4, 3], [7.5, -1, 'paga', 4, 24], [-2.8, 1, 'ore', 6, 14], [2.8, -1, 'ore', 6, 0]].map(([o, dir, k, n, wait]) => { const m = [...Array(n)].map((_, i) => { const b = wagon(k, i ? i === n - 1 ? -1 : 0 : 1, i === 1, i === (dir > 0 ? n - 1 : 0)); b.visible = false; scene.add(b); return b; }); return { o, dir, k, n, m, t: wait, on: 0, d: 0, v: 0, held: 0, cars: m.map(() => ({ x: 0, z: 0, a: 0 })) }; });
-  /* d is the middle of the train; the stop is along the platform beside Jakriborg */
-  const D0 = W.kn - 430, D1 = W.kn + 760, STOP = W.kn + 125; function rail(dt) { for (const t of trains) { if (!t.on) { if ((t.t -= dt) > 0) continue; t.on = 1; t.d = t.dir > 0 ? D0 : D1; t.v = t.k === 'paga' ? 24 : 38; t.held = t.k === 'paga' ? 0 : 1; t.m.forEach(b => b.visible = true); } if (!t.held) { const s = (STOP - t.d) * t.dir; t.v = Math.min(t.v + dt, 24, Math.sqrt(Math.max(0, 2 * 1.05 * s)) + .15); if (s < .15) { t.v = 0; t.held = .01; } } else if (t.held < 1 && t.k === 'paga') { t.v = 0; t.held += dt / 13; } else t.v = Math.min(t.k === 'paga' ? 24 : 38, t.v + dt * 1.1); t.d += t.v * t.dir * dt; if (t.dir > 0 ? t.d > D1 : t.d < D0) { t.on = 0; t.t = 4 + r() * 14; t.m.forEach(b => b.visible = false); continue; }
-    t.m.forEach((b, i) => { const [x, z, a] = onPath(C.rail, t.d + ((t.n - 1) / 2 - i) * (TL + .45)), c = t.cars[i]; c.x = x - Math.cos(a) * t.o; c.z = z + Math.sin(a) * t.o; c.a = a; b.position.set(c.x, W.DEEP + 2.75, c.z); b.rotation.y = a; }); } }
+  /* ---- the trains are in resa.js ---- */
+  const rail = Resa.make(scene, W, r), trains = Resa.trains;
   return { cull, tone: c => c.tc || fleet && fleet.kinds.has(c.hd) && fleet.kinds.get(c.hd).ref || '#888888', ring: cars.find(c => c.p && !c.inner && c.top === 9).p, kit, trains, frog, inner, lampB, setCar, royals: folk.filter(f => f.royal), cops: folk.filter(f => f.cop), hide, folk, cars, hit, bump, on, knock, scare, spawn, sweep, get hits() { return sweep.n; }, tint, shove, mood, say, get hunters() { return hunters; }, bell() { bellT = 1.8; }, update(dt, me, now) { people(dt, me, now); traffic(dt, me); rail(dt); on.moved(); } };
 }
