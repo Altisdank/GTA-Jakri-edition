@@ -5,6 +5,8 @@
 - Det som ligger ute på datorn är commit 0a3ec42, inte senaste `matoppet`.
 - `mobil.html` (ute sedan 2026-12-29, gh-pages d38c57a) är bygget av commit 4a46bf6 plus `verktyg/mobil_start.patch` (starten på torget): `git worktree add mob 4a46bf6`, `git apply`, bygg. Mobilen sköts i en egen chatt, "TAF - Bygget mobil", datorn i "TAF - Bygget dator".
 
+- KÖ, läggs in efter att hjälparnas fem delar (w5-*) är inne: flygning och pil från mobilchatten, `git fetch origin mobil && git show FETCH_HEAD:verktyg/flyg_pil_dator.patch | git apply -3` (commit 5761c09). Senare idé: första uppdraget, en man i Jakriborg ber om ett rån och pilen leder dit.
+
 ## Läget
 - Ute på hemsidan (gh-pages): 37 bilmodeller i 3D, nya spelaren, start på torget, fusk och väder bakom koden. Datorer får den nya `index.html`. Mobiler skickas av ett litet skript överst i `index.html` till `mobil.html`, som är den gamla versionen utan ändring (användarens önskan: mobilen ska inte bli tyngre). `test/index.html` är den nya för alla, även mobil. `?ny` på vanliga adressen ger den nya på mobil.
 - `matoppet` är samma sak som ligger ute.
