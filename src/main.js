@@ -11,7 +11,7 @@ import * as Inn from './inside.js'; import * as Shop from './butik.js';
 import { create } from './life.js';
 import { makeBike, H } from './bike.js';
 import { makeGame } from './game.js';
-import { makeSeat } from './forarplats.js';
+import { makeSeat, makeArms } from './forarplats.js';
 import { PAINT } from './bilar.js';
 import { makeNav } from './nav.js';
 import { makeIce } from './ice.js';
@@ -137,7 +137,7 @@ const CAMS = ['Kamera: auto', 'Kamera: nära', 'Kamera: långt', 'Kamera: ögon'
 const camNext = () => { cm = (cm + 1) % 4; try { localStorage.jcam = cm; } catch {} $('help').textContent = G.mode === 'foot' ? CAMS[cm] : cm === 3 ? G.mode === 'bike' ? 'Kamera: ögon' : 'Kamera: huv' : CAMS[cm]; $('help').style.opacity = 1; helpT = 1.6; };
 /* the ring under the thumb shows where the stick is */
 const ring = $('ring'), knob = $('knob'); let ringOn = false; const drawStick = () => { const t = stick(), on = !!t && !t.m; if (on !== ringOn) { ringOn = on; ring.style.opacity = on ? 1 : 0; } if (!on) return; const l = Math.hypot(t.d, t.e) || 1, m = Math.min(1, 46 / l); ring.style.transform = `translate(${t.x - 58}px,${t.y - 58}px)`; knob.style.transform = `translate(${t.d * m}px,${t.e * m}px)`; };
-let seat, sat = null, mown = null, SKY, vis = 950, disk = 1; const EXPO = renderer.toneMappingExposure; function view(dt) {
+let seat, arms, sat = null, mown = null, SKY, vis = 950, disk = 1; const EXPO = renderer.toneMappingExposure; function view(dt) {
   const k = acc / H, bike = G.mode === 'bike', S = B.lerped(k); B.draw(S, dt); const T = bike ? { kind: 'bike', x: S.x, z: S.z, y: S.fy || 0, a: S.a, v: S.v } : G.focus(k), foot = T.kind === 'foot', loose = foot || T.kind === 'fall'; G.idle = (G.idle || 0) + dt; if (!P.size && G.idle > .8) look *= Math.exp(-3 * dt);
   lux.dry = !!(foot && (Inn.cell(T.x, T.z, T.y) || {}).in); const SZ = G.fun.size(dt, foot && (Inn.cell(T.x, T.z, T.y) || {}).in); B.walker.scale.setScalar(SZ); B.skull.scale.setScalar(cheat.head ? 2.2 : 1); const hy = SZ > 1.5 ? 1.62 * SZ - 1.2 : 0;
   if (kind !== T.kind) { if (loose && !(kind === 'foot' || kind === 'fall')) { G.yaw = init ? ca + look : T.a; G.pitch = -.06; look = 0; } if (!loose && (kind === 'foot' || kind === 'fall')) ca = G.yaw; kind = T.kind; } if (G.cut) { G.cut = 0; init = false; }
@@ -151,6 +151,7 @@ let seat, sat = null, mown = null, SKY, vis = 950, disk = 1; const EXPO = render
   else { const de = bike ? S.de : G.car.st_ * .8; tw += (de * Math.min(1, av / 3) * 1.6 - tw) * (1 - Math.exp(-dt * 4)); cam.position.set(T.x - sx * cd + jx, Math.max((T.y < -.5 ? T.y : 0) + .5, T.y + ch - Math.sin(cp) * cd * .9) + jy + (bike ? S.hop * .4 : 0), T.z - cx * cd); cam.lookAt(T.x + sx * 4 + cx * tw * 2, T.y + (bike ? 1.15 : G.car.tank ? 1.7 : 1.05) + Math.sin(cp) * 4, T.z + cx * 4 - sx * tw * 2); if (bike) cam.rotateZ(S.lean * .14); cam.fov = 57 + Math.min(bike ? 16 : 20, Math.max(0, T.v) * (bike ? .75 : .68)) + (bike ? S.spr * 2 : 0); }
   { const q = cheat.disco ? .42 : 1; disk += (q - disk) * (1 - Math.exp(-dt * 3)); renderer.toneMappingExposure = EXPO * disk; }
   { const y = Math.max(0, T.y || 0), w = coarse ? .6 : 1; vis += (Math.min(3400 * w, 950 * w + y * 26 * w) - vis) * (1 - Math.exp(-dt * 1.2)); scene.fog.far = vis; scene.fog.near = vis * .24; Land.update(scene, T.x, T.z, vis, T.v > 50 ? 2 : 1); (JUL.tick(), SKY)?.tick(dt, T.x, T.z, lux.dry, G.car, (T.y || 0) > 60); }
+  { const on = foot && eye && cheat.fly && G.F.air && !G.F.on && !G.armed; if (on) arms ??= makeArms(scene); arms?.set(cam, on, Math.hypot(G.F.vx, G.F.vz), dt); }
   if (T.v > 30 && foot) cam.fov += Math.min(18, (T.v - 30) * .16);
   cam.updateProjectionMatrix(); if (foot) { const r = aim(); G.pitchTo = 0; const hit = r.o.clone().addScaledVector(r.d, 25), dx = hit.x - T.x, dz = hit.z - T.z; G.aimA = Math.atan2(dx, dz); G.F.pitch = Math.atan2(hit.y - 1.38 - T.y, Math.hypot(dx, dz)); } if (!bike && T.kind !== 'car') G.draw(T, k, dt);
   if (!bike && T.kind !== 'car') B.walker.visible = !foot || cd > .75;
