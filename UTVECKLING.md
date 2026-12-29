@@ -131,7 +131,7 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Flygfusk: man lyfter bara med Upp (X/mellanslag på dator). I luften styr blicken höjden, `G.pitch` till fots och `G.fp` i bil och på cykel (`X.air` i `fun.js`). Nära marken sjunker man ner, och landad är landad (`F.air`, `X.up`). Upp-knappen syns bara nära mark eller tak (`data-luft`). Test: `node landa.js`.
 - "Byt väder" finns bara i pausmenyn, öppet för alla. Fusklistan kräver koden.
 - Pilen (`GOALS`) går bara till Jakriborg, torget där spelet börjar.
-- Plan, första uppdraget: vid torget står en man som ber spelaren göra ett rån. Pilen leder till honom, sedan vidare till uppdraget. Inte byggt.
+- Uppdragen: `src/uppdrag.js`. `M.step`: `mot` (mannen på torget, `MAN`), `ran` (råna Matöppet, räknas med `rob.n` i `kunder.js`), `lund` (minst en stjärna tills man är inom `TOWN` meter från Lunds mitt, bil eller tåg spelar ingen roll), `klar`. Gripen eller utslagen: tillbaka till `mot`. Replikerna står i `TALK`, kameran i `film`, pilen i `goal`. Inget sparas mellan besöken. Test: `node uppdrag_prov.js <fil> [mobil]`.
 
 ## Spåret och förarplatsen (mobilen 2026-12-29)
 - Allt kommer ner på spåret: `deep` i `main.js` ger marken i spårdiket (även under bron när man är under -1), `X.under` i `fun.js` använder den. Bil, cykel och pansarvagn har då negativ `fy`; `X.sides` är dikets kanter. Upp går bara med flygfusk eller trapporna till fots. Tåg kör på spelaren även i fordon, men förstör aldrig bilar. Test: `node sparet.js <fil>`.
