@@ -11,6 +11,10 @@ def fill(q,todo):
     for rgb,a in todo:
         k=np.zeros(q.shape[:2],np.float32); cv2.fillPoly(k,[np.array([[x*8,y*8] for x,y in a],np.int32)],1.,cv2.LINE_AA,3); k=k[...,None]; q[...,:3]=q[...,:3]*(1-k)+np.array(rgb,np.float32)*k
 S1,m1=view(2); S2,m2=view(6); F,mf=view(0); B,mb=view(4); T,mt=view(8); S2f=S2[:,::-1].copy(); fill(S1,C.get('fill',{}).get('side',[])); fill(S2f,C.get('fill',{}).get('side2',[])); m2f=m2[:,::-1]
+# "smear": boxes [x0, y0, x1, y1] where the drawn mirror is replaced by what is left and right of it, row by row
+def smear(q,boxes):
+    for x0,y0,x1,y1 in boxes: a=np.median(q[y0:y1,x0-4:x0,:3],1)[:,None]; b=np.median(q[y0:y1,x1:x1+4,:3],1)[:,None]; t=np.clip((np.arange(x1-x0)/(x1-x0)-.1)/.35,0,1)[None,:,None]; q[y0:y1,x0:x1,:3]=a*(1-t)+b*t
+smear(S1,C.get('smear',{}).get('side',[])); smear(S2f,C.get('smear',{}).get('side2',[]))
 def feet(m):
     b=np.where(m.any(0),m.shape[0]-1-np.argmax(m[::-1],0),0); g=b.max(); c=np.where(b>=g-3)[0]; mid=(c.min()+c.max())/2; a,z=c[c<mid],c[c>=mid]; x=np.where(m.any(0))[0]; return x.min(),(a.min()+a.max())/2,(z.min()+z.max())/2,x.max()+1,g+1
 f1=feet(m1); f2=feet(m2f); px=L/(f1[3]-f1[0]); Z=lambda c:L/2-(c-f1[0])*px; zf,zb=Z(f1[1]),Z(f1[2]); print('hjul',round(zf,3),round(zb,3),'px',round(px*1000,2),f1,f2)
@@ -32,9 +36,12 @@ def rec(sgn):
 uf,rf=rec(1); ub,rb=rec(-1); rf-=rf[0]; rb-=rb[0]; print('hörn fram',rf[[30,45,54,59]].round(2),'bak',rb[[30,45,54,59]].round(2))
 X=np.arange(-WD/2-.08,WD/2+.081,RES); Y=np.arange(.08,H+.12,RES); ZZ=np.arange(-L/2-.08,L/2+.081,RES)
 def field(x,y,z):
-    W=np.interp(y,gy,hw)*np.interp(z,gz,G)*WD/2; u=np.clip(abs(x)/W,0,1); cf=np.minimum(np.interp(u,uf,rf),.42)*np.clip((z-.0)/(L/2-.1),0,1)**1.5; cb=np.minimum(np.interp(u,ub,rb),.3)*np.clip((-z-.6)/(L/2-.7),0,1)**1.2; ze=z+cf-cb; ye=y+.035*u**2.5*np.clip((y-.55)*3,0,1)
+    h_=np.interp(y,gy,hw)
+    if 'deck' in C: h_=np.maximum(h_,C['deck'][1]*np.clip((C['deck'][0]-z)/.06,0,1))   # behind this z the body is full width all the way up: pick-ups
+    W=h_*np.interp(z,gz,G)*WD/2; u=np.clip(abs(x)/W,0,1); cf=np.minimum(np.interp(u,uf,rf),.42)*np.clip((z-.0)/(L/2-.1),0,1)**1.5; cb=np.minimum(np.interp(u,ub,rb),.3)*np.clip((-z-.6)/(L/2-.7),0,1)**1.2; ze=z+cf-cb; ye=y+.035*u**2.5*np.clip((y-.55)*3,0,1)
     a=nd.map_coordinates(sd,[(ye-gy[0])/q,(ze-gz[0])/q],order=1,mode='nearest'); b=(W-abs(x))*.93; k=.07; h=np.clip(k-abs(a-b),0,None)/k; d=np.minimum(a,b)-h*h*k*.25
     for c in(zf,zb): r=R*1.09; e=np.sqrt((y-R*.985)**2+(z-c)**2)-r; e=np.maximum(e,(WD/2-.36)-abs(x)); d=np.minimum(d,e)
+    if 'bed' in C: z0,z1,fl,wl=C['bed']; e=np.maximum(np.maximum(z-z0,z1-z),np.maximum(abs(x)-(WD/2*C['deck'][1]-wl),fl-y)); d=np.minimum(d,e)   # an open flatbed: from z0 back to z1, floor height, thickness of the sides
     return d
 XX=np.meshgrid(X,Y,ZZ,indexing='ij'); D=field(*XX); V,Fc,_,_=marching_cubes(D,0,spacing=(RES,)*3); V=V+[X[0],Y[0],ZZ[0]]; N0=len(Fc); V,Fc=fs.simplify(V.astype(np.float32),Fc.astype(np.int32),1-C.get('tri',11000)/N0,agg=3); 
 def nrm(p,e=.012): g=np.stack([field(*(p+np.eye(3)[i]*e).T)-field(*(p-np.eye(3)[i]*e).T) for i in range(3)],1); return -g/np.maximum(np.linalg.norm(g,axis=1,keepdims=True),1e-6)
@@ -57,7 +64,7 @@ sf=wm/(WD/2); FF=paste(wipe(F,C['wipe'].get('front')),mf,lambda u:mid+(u-WD/2)*s
 TT=paste(wipe(T,C['wipe'].get('top')),mt,lambda u:t0+u*(t1-t0)/L,lambda v:tmid+(v-WD/2)*tm/(WD/2),L,WD)
 hS,hT=A.shape[0],TT.shape[0]; wL,wF=A.shape[1],FF.shape[1]; O=np.zeros((hS*2+hT,wL+wF,3),np.float32); O[:hS,:wL]=A; O[hS:hS*2,:wL]=Bb; O[hS*2:,:wL]=TT; O[:hS,wL:]=FF; O[hS:hS*2,wL:]=BB
 # the wheel, from the side picture
-cx,cy,rr=C['wheel_px']; k=min(hT,wF); u,v=np.meshgrid((np.arange(k)+.5)/k*2-1,(np.arange(k)+.5)/k*2-1); O[hS*2:hS*2+k,wL:wL+k]=cv2.remap(S1[...,:3],(cx+u*rr-.5).astype(np.float32),(cy+v*rr*px/vy-.5).astype(np.float32),cv2.INTER_LANCZOS4); O=np.clip(O,0,255).astype(np.uint8); Image.fromarray(O).save(C['out']+'.png'); Image.fromarray(O).save(C['out']+'.webp',quality=88,method=6)
+cx,cy,rr=C['wheel_px']; k=min(hT,wF); u,v=np.meshgrid((np.arange(k)+.5)/k*2-1,(np.arange(k)+.5)/k*2-1); O[hS*2:hS*2+k,wL:wL+k]=cv2.remap(S1[...,:3],(cx+u*rr-.5).astype(np.float32),(cy+v*rr*px/vy-.5).astype(np.float32),cv2.INTER_LANCZOS4); O=np.clip(O,0,255).astype(np.uint8); Image.fromarray(O).save(C['out']+'.png'); Image.fromarray(O).save(C['out']+'.webp',quality=C.get('q',88),method=6)
 print('ark',O.shape)
 hd=struct.pack('<2I12f',len(V),len(Fc),L,WD,H,hv,zf,zb,R,O.shape[1]/SC,O.shape[0]/SC,k/SC,0,0); open(C['out']+'.bin','wb').write(hd+(V*8000).round().astype('<i2').tobytes()+np.c_[(Nn*127).round().astype('i1'),arch.astype('i1')].tobytes()+Fc.astype('<u2').tobytes())
 import os; print(os.path.getsize(C['out']+'.bin'),os.path.getsize(C['out']+'.webp'))
