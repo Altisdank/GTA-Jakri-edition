@@ -48,4 +48,4 @@ export function crowd(parent, most, figs) { const data = new Float32Array(WIDE *
         for (const [b, a] of [[4, d.a[0]], [10, d.a[1]]]) { const [x, y, z] = at(b, a.p[2][0], 0, a.p[2][2] + .06), h = Math.max(0, y - gy); dark.one(x, gy, z, .17 + h * .5, .8 * f * Math.max(0, 1 - h * 3.2)); } const [x, y, z] = at(0, 0, 1.05, 0), h = Math.max(0, y - gy); dark.one(x, gy, z, h < .5 ? .75 : .52, f * (h < .7 ? .75 - h * .5 : .3)); }
       (dist < NEAR ? s.a : s.b).push(row++); },
     end() { dark.end(); if (row) tex.needsUpdate = true; for (const s of sets.values()) { const a = s.a.length, b = s.b.length; s.near.visible = a > 0; s.lite.visible = a + b > 0; if (a) { s.near.geometry.attributes.fkR.array.set(s.a); s.near.geometry.instanceCount = a; send(s.near.geometry, a); } if (a + b) { const r = s.lite.geometry.attributes.fkR.array; r.set(s.b); r.set(s.a, b); s.lite.geometry.instanceCount = b; send(s.lite.geometry, a + b); } } }, get count() { return row; } }; }
-export const RANGE = FAR; export { settle };
+export const RANGE = FAR, neck = i => load(i).nk[1]; export { settle };
