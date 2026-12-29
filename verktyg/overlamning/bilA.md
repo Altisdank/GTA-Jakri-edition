@@ -10,11 +10,11 @@
 - `node verktyg/bilar_bild.js page.html out.jpg polis,s019,full [night|brake|far]`: seen in the game. The first car in the list has its lamps off at night, that is the script.
 - verktyg/bilvy/visa.js + visa_kor.js: hd.js without the game, close-ups, `:driver :brake :burnt :wreck :col#rrggbb`. vv.sh shows how it is started (paths to be adjusted).
 - New kind: two files, name in KAT/TYP, a line in FRONT, `cap`/`fin` in OWN, bil_mask.py.
+## Round 5 (after the merge)
+- Every kind except s024, s026, s034-s038, s053, s054, s056 closely, seen in the game by day; s021, polis, full, s027, s029, s043, s055, s058 at night; polis, full, s036 braking; full burnt and wreck. Entering, driving, every camera, leaving: seen.
+- Glass outlines: s023, s047, s051 by hand, s029, s043 with `off` (glas.json). The plates of the red car tilted the wrong way and sank into the bumper; `plates` now clears the highest point behind them.
+- Bonnet view: the camera stood inside most cars (only wheels and arches to be seen). `c.eye` [z, y] is now set per kind from the foot of the windscreen; the mower has the rider's eyes. Check: `node verktyg/huv.js out.jpg`.
 ## Known faults
-- s029: painted roof rails count as glass (needs `off` in glas.json). s043, s047, s051: a little roof counts as glass. s023 in a pale colour: ragged glass edge at the waist line. Small dark blobs beside the mirrors (shadow or remains of the mirror in the picture).
+- Small dark rest of the painted mirror beside the mirror housing, seen only at 2 to 3 metres. s023 in a pale colour has a slightly mottled line on the pillar and under the windows.
 - FRONT and KEEP are measured by eye.
-## Not tested
-- Seen in the game, day: polis, s019, s021, s023, s024, s026, s038, full, s027, s055. Night: s019, s020, s023, s026, s027, s037, s043, s054, s055, s056, polis, full. The other kinds have not been seen in the game with the new hd.js.
-- Not seen: brake, burnt, wreck, far mesh and phone (LITE) with the final version; entering, leaving, driving, first-person view and the tank change of the red car.
-- No measurement of draw calls, triangles and frame time against 14af3a5.
-- Of the test scripts only err.js has been run (no errors). Left: gta.js, rutsno.js, hit_cops.js, boom.js, inne.js, handbroms.js, traffic.js, snabb.js. Some need the variable KOD.
+- No measurement of draw calls, triangles and frame time. Phone (LITE) not looked at.

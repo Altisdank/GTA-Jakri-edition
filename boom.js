@@ -1,8 +1,8 @@
-// node boom.js [hit pics touch perf]: what the tank's shells do to houses, cars and people, and the tank on a touch screen
+// node boom.js [hit pics touch perf]: what the tank's shells do to houses, cars and people, and the tank on a touch screen. The gun starts at its resting aim in play (-.014, tank.js)
 const { chromium, devices } = require('playwright'), fs = require('fs'), url = 'file://' + __dirname + '/jakriborg.html';
 const pre = `const T=twin,G=T.G,F=G.F,L=T.life,o={},img={},q=L.cars.find(c=>c.full),K=G.tank,B=K.blast;const inn=()=>{if(G.mode==='bike')G.act();K.take();Object.assign(F,{x:q.x+1.35*Math.cos(q.a),z:q.z-1.35*Math.sin(q.a),y:0,vx:0,vz:0});T.sim(.1,true);G.act();T.sim(.2,true)};
 const shot=(n,x,y,z,tx,ty,tz)=>{T.view(1/60);T.cam.position.set(x,y,z);T.cam.lookAt(tx,ty,tz);T.cam.updateMatrixWorld();T.cull&&T.cull();T.draw();img[n]=T.renderer.domElement.toDataURL('image/png')};
-const fire=()=>{K.cd=0;K.fire()};const put=(x,z,a)=>{Object.assign(q,{x,z,a,vx:0,vz:0,r:0,u:0,ta:a,tb:0,bx:0,bz:0});T.sim(.02,true)};
+const fire=()=>{K.cd=0;K.fire()};const put=(x,z,a)=>{Object.assign(q,{x,z,a,vx:0,vz:0,r:0,u:0,ta:a,tb:-.014,bx:0,bz:0});T.sim(.02,true)};
 const road=T.CITY.roads.find(r=>r.n==='Allévägen').p;`;
 const parts = {
  hit: `inn();o.mode=[G.mode,!!q.tank];G.W.add=()=>{};const x0=q.x,z0=q.z,s=[Math.sin(q.a),Math.cos(q.a)];T.K.KeyW=1;T.sim(2,true);T.K.KeyW=0;o.forward=+((q.x-x0)*s[0]+(q.z-z0)*s[1]).toFixed(1);
