@@ -19,7 +19,7 @@ uniform vec2 wxQ;uniform vec4 wxW;uniform vec4 wxL[${NL}];uniform vec4 wxH[2];fl
   #if defined(USE_MAP) && !defined(USE_ALPHATEST)
   { /* brick, plaster, tiles and stones stand out: the picture's own light and dark is read as height, close to the camera */
     vec2 ux=dFdx(vMapUv),uy=dFdy(vMapUv);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float vd=length(vViewPosition),near_=1.-smoothstep(18.,42.,vd);
-    if(wxQ.x>0.&&near_>0.){const vec3 L_=vec3(.3,.59,.11);float h0=dot(textureGrad(map,vMapUv,ux,uy).rgb,L_),hx=dot(textureGrad(map,vMapUv+ux,ux,uy).rgb,L_)-h0,hy=dot(textureGrad(map,vMapUv+uy,ux,uy).rgb,L_)-h0;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);vec3 g=sign(det)*(hx*r1+hy*r2)*RELIEF*near_;normal=normalize(abs(det)*normal-g);}
+    if(wxQ.x>0.){/* no branch on the distance: some cards drew black dashes along its edge */const vec3 L_=vec3(.3,.59,.11);float h0=dot(textureGrad(map,vMapUv,ux,uy).rgb,L_),hx=dot(textureGrad(map,vMapUv+ux,ux,uy).rgb,L_)-h0,hy=dot(textureGrad(map,vMapUv+uy,ux,uy).rgb,L_)-h0;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);vec3 g=sign(det)*(hx*r1+hy*r2)*RELIEF*near_;vec3 n_=abs(det)*normal-g;float q_=dot(n_,n_);if(q_>1e-20&&q_<1e20)normal=n_*inversesqrt(q_);}
   }
   #endif
   { vec3 wp=transpose(mat3(viewMatrix))*(-vViewPosition)+cameraPosition,wn=normalize(transpose(mat3(viewMatrix))*normal),base=diffuseColor.rgb;
