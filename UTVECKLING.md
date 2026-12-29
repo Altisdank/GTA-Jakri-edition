@@ -119,6 +119,8 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 
 - Fina bilar: `src/hd.js` ritar dem, `src/hd_<namn>.bin` är formen och `src/img/hd_<namn>.webp` bilden. Görs med `python3 verktyg/bil_form.py <namn>.json` av ett ark med nio vyer (genomskinlig bakgrund). Inställningarna för varje bil ligger i `verktyg/fordon/`: storlek i meter, hjulradie, taklinje, backspeglarnas höjd, och `front_map`/`back_map` som parar ihop höjder i fram- och bakbilden med samma höjd i sidbilden. Titta på resultatet med `node verktyg/bilbild.js <html> <bildnamn> "L.cars.find(c=>c.cop)"`. Först ut är polisbilen.
 
+- Start: torget vid Södra Tvärvägen, med granen till vänster och pizzerian rakt fram (`start` i `main.js`). Cykeln svänger tvärare, vänder på stället när den nästan står still (`pv_` i `bike.js`), och fusket Flygande bil gäller även cykeln (`wing` i `fun.js`). Test: `node cykel.js`.
+
 ## Idéer till senare (inte påbörjade)
 - Välj karaktär när spelet börjar: hur spelaren ser ut.
 - En påhittad klädaffär som man kan gå in i och byta kläder och utseende på sin karaktär.
