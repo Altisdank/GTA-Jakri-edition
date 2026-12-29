@@ -1,5 +1,5 @@
 # The raw picture stays out of the repository.
-# python3 bilkupe.py <picture> <out.webp> [gammal|740|epa] : 740 = the same picture as gammal, but the magazine on the back seat stays.  one sheet (doors, seats, floor, roof on green) becomes the parts forarplats.js puts round the driver.
+# python3 bilkupe.py <picture> <out.webp> [gammal|740|epa] : 740 = from the same picture as gammal only the magazine on the back seat, a small picture of its own (tidning.webp); its place in the sheet is TIDN in forarplats.js.  one sheet (doors, seats, floor, roof on green) becomes the parts forarplats.js puts round the driver.
 # Every part is pulled out to a full rectangle; how wide it was, row by row, and where the window of the back door sits are printed for the tables KUPE and EGEN.
 import sys
 import numpy as np
@@ -12,12 +12,11 @@ if kind == 'gammal':   # a magazine lies on the back seat: cloth from beside it,
     a[1070:1166, 352:390] = a[1070:1166, 382:420]; a = a * (1 - f) + a[:, np.clip(738 - np.arange(2000), 0, 1999)] * f; r, g, b = a[..., 0], a[..., 1], a[..., 2]
 k = Image.new('L', m.size)
 if kind == '740': ImageDraw.Draw(k).polygon([(209, 1141), (259, 1084), (376, 1088), (349, 1152)], 255)
-keep = np.asarray(k)[..., None] > 0; raw = a.copy(); kind = 'gammal' if kind == '740' else kind
+mag = np.asarray(k) / 255.; raw = a.copy(); only = kind == '740'; kind = 'gammal' if only else kind
 al = 1 - np.clip((g - np.maximum(r, b) - 12) / 150, 0, 1); a[..., 1] = np.minimum(g, np.maximum(r, b) + 1)
 l = a.mean(-1, keepdims=True); red = (r - np.maximum(g, b) > 60)[..., None]; a = np.where(red, a, l + (a - l) * .25); a = 255 * (a / 255) ** .74   # hardly any colour, and lighter: the game makes dark parts darker
 if kind: a = a * ([.92, .84, .8] if kind == 'epa' else .86)   # as dark as their dashboards; the one of the EPA tractor is brownish
 if kind: a = np.where(al[..., None] < .5, 10., a)   # what one sees through the bars of a headrest is dark
-a = np.where(keep, raw * .8, a)   # the magazine in its own colours
 out = np.zeros((1250, 1200, 4)); P = 4
 def lin(v, y, x):   # bilinear
     y = np.clip(y, 0, v.shape[0] - 1.001); x = np.clip(x, 0, v.shape[1] - 1.001); i = y.astype(int); j = x.astype(int); f = y - i; h = x - j
@@ -42,6 +41,11 @@ edge = [(x, 40 + np.nonzero((al[40:230, x] < .5) & (np.maximum.accumulate(al[40:
 L = {'': dict(front=[(112, 279), (540, 294)], fot=598, back=(790, 1256, [(790, 132), (1256, 135)], [(790, 289), (1205, 301), (1256, 302)]), seat=(1500, 184, 1830, 480), rest=(1590, 72, 1740, 168), sits=(1490, 484, 1840, 606), benk=(60, 842, 680, 1088), nack=(160, 772, 280, 832), soff=(40, 1094, 700, 1208), golv=(760, 772, 1260, 1212), tak=(1340, 1012, 1930, 1236)),
     'gammal': dict(front=[(112, 264), (384, 273)], fot=606, back=(778, 1266, [(778, 113), (1266, 117)], [(778, 277), (1200, 287), (1266, 288)]), seat=(1500, 180, 1828, 490), rest=(1580, 58, 1760, 150), sits=(1480, 494, 1846, 628), benk=(60, 822, 690, 1080), nack=(154, 732, 292, 808), soff=(36, 1086, 704, 1222), golv=(745, 765, 1270, 1210), tak=(1330, 1012, 1940, 1240)),
     'epa': dict(front=[(112, 287), (384, 293)], fot=606, back=(790, 1256, [(790, 133), (1256, 139)], [(790, 300), (1205, 316), (1256, 317)]), seat=(1510, 194, 1812, 466), rest=(1582, 84, 1740, 166), sits=(1492, 474, 1824, 604), benk=(66, 842, 672, 1086), nack=(160, 764, 276, 826), soff=(48, 1094, 688, 1206), golv=(760, 780, 1255, 1200), tak=(1336, 1012, 1934, 1236))}[kind]
+if only:   # rows 0-68 and columns 150-330 of the part `soff` (632 x 120), three times as big
+    x0, y0, x1, y1 = L['soff']; rows = [y0 + (y1 - 1 - y0) * i / 119 for i in range(120)]; e = [np.nonzero(al[int(y), x0:x1] > .9)[0][[0, -1]] + x0 for y in rows]
+    sm = lambda v: np.convolve(np.pad(np.array(v, float), 4, mode='edge'), np.ones(9) / 9, 'valid')
+    v = np.linspace(0, 68, 204); u = np.linspace(150, 330, 540)[None] / 631; lo, hi = (np.interp(v, np.arange(120), sm([p[i] for p in e]))[:, None] for i in (0, 1)); y = np.repeat(np.interp(v, np.arange(120), rows)[:, None], 540, 1); x = (lo + 5) * (1 - u) + (hi - 5) * u
+    Image.fromarray(np.dstack([lin(raw * .8, y, x), lin(mag, y, x) * 255]).clip(0, 255).astype('uint8'), 'RGBA').save(sys.argv[2], quality=84, method=6); sys.exit()
 door('front', 4, 4, 320, 112, 384, [(112, edge[0][1])] + edge, L['front'], [(0, L['fot']), (600, L['fot'])])
 x0, x1, top, belt = L['back']; door('back', 340, 4, 480, x0, x1, top, belt, [(0, L['fot']), (2000, L['fot'])])
 hole = [np.nonzero(out[4 + v, 340:820, 3] < 128)[0] for v in (60, 200)]; hole = [h[(h > 20) & (h < 460)] for h in hole]; print('   back window', [(int(h.min()), int(h.max())) for h in hole])
