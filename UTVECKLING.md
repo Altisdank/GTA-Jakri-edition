@@ -157,3 +157,10 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Speglarna fungerar redan: `mirror` i `forarplats.js` ritar en liten bild bakåt var tredje ruta (320 x 80) till innerspegeln och en sidospegel. `GLAS` = var glaset sitter i varje kupébild, `SIDO` = speglar i bildkanten som skärs bort. Prov: `spegel.js`.
 - Regn och snö stannar utanför rutorna (`regnin.js`), kupén tar inte slut åt sidorna, insidan försvinner inte högt uppe.
 - Pansarvagnen har sikte (`K.mark` i `tank.js`, prov `tanktest.js`). Affärsdörren släpper in den som går mot den (`dorr.js`). Ett fel i en bildruta stoppar inte spelet. Bred sladd tvärstannar inte bilen. Kamera nära/långt gäller även fordon.
+
+## Kupén runt föraren, gripen och däckad (gäller mobil och dator)
+
+- Kupébilden viks bakåt längs dörrarna. Därefter målas en dörr, en stolpe, en bakdörr med ruta, bakrutan, taket och golvet i bildens egna färger (`door_` i `forarplats.js`). Passagerarsätet är riktigt 3D. Gör inte om detta till en utdragen bildkant.
+- Speglarna är på även på svaga telefoner, men ritas mer sällan (`slow`).
+- Gripen och utslagen: `body[data-slut]` gör bilden svartvit och visar ordet i `#slut` i `index.html`. Bokstäverna är former tagna ur startloggan, så typsnittsfilen behövs inte. Ä och C är byggda av A och O.
+- Prov: `runt.js` (titta runt i bilen) och `slut.js` (gripen och däckad).
