@@ -1,3 +1,3 @@
 #!/bin/bash
 # runs a browser command in one of two shared slots: web.sh node test.js ...
-while :; do for i in 1 2; do exec 9>/tmp/claude-0/s/470882287284/scratchpad/slot$i; if flock -n 9; then "$@"; exit $?; fi; done; sleep 1; done
+while :; do for i in 1 2; do exec 9>${S:?satt S till scratchpad}/slot$i; if flock -n 9; then "$@"; exit $?; fi; done; sleep 1; done
