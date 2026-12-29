@@ -1,3 +1,4 @@
 #!/bin/bash
-cd /tmp/claude-0/s/470882287284/scratchpad/w/bil3; sed -i 's#"\.\./delad#"../../delad#' verktyg/fordon/s0*.json
-for k in "$@"; do echo "== $k"; OPENBLAS_NUM_THREADS=1 python3 verktyg/bil_form.py verktyg/fordon/$k.json || exit 1; done; cd ../../b3; python3 rit.py v.jpg ${V:-fl,s,nf,bl,t,nb} "$@"
+# V=fl,nb gor.sh s027 s028 : builds the cars (from the folder of the repo, sheets in $ARK) and draws ut/v.jpg without a browser. T= another tool (bil_form_b.py)
+cd "$(dirname "$0")/../.."; mkdir -p ut; export ARK=${ARK:-../../ark/v3} OPENBLAS_NUM_THREADS=1
+for k in "$@"; do echo "== $k"; python3 verktyg/${T:-bil_form.py} verktyg/fordon/$k.json || exit 1; done; python3 verktyg/bilvisare/rit.py ${OUT:-ut/v.jpg} ${V:-fl,s,nf,bl,t,nb} "$@"
