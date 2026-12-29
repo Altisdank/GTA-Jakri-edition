@@ -9,7 +9,7 @@ const { chromium } = require('playwright'), fs = require('fs'); (async () => { c
     const poles = []; for (const q of lamp) for (let a = 0; a < 6.2 && poles.length < 6; a += .4) if (lane(q.x, q.z, a, 7)) { poles.push([q.x, q.z, a]); break; }
     const pcar = C.filter(q => q.st && !q.cop && !q.klipp && !q.full && q.x !== undefined).flatMap(q => [0, PI, PI / 2, -PI / 2].map(e => [q, q.a + e])).filter(([q, a]) => lane(q.x, q.z, a, 26, .9, q)); o.poles = poles.length; o.parked = pcar.length;
     /* ---- bicycle ---- */
-    o.lamp = poles.map(([x, z, a], i) => { ride(...at(x, z, a, 4), a, 4); const f = go(2); if (!i) { T.sim(.2, 1); snap('bike'); } const d = [Math.round(G.hp), up(), T.blocked(F.x, F.z)]; return [f, ...d]; });
+    o.lamp = poles.map(([x, z, a], i) => { ride(...at(x, z, a, 1.4), a, 4); /* close, so that the drawn pose is fresh */ const f = go(2), H0 = G.rag && G.rag.hub(); T.sim(.4, 1); const H1 = G.rag && G.rag.hub(), fwd = f && +((H1[0] - H0[0]) * sin(a) + (H1[2] - H0[2]) * cos(a)).toFixed(1); if (!i) snap('bike'); const d = [Math.round(G.hp), up(), T.blocked(F.x, F.z)]; return [f, ...d, fwd]; });
     o.wall = walls.slice(0, 5).map(([x, z, a]) => { ride(...at(x, z, a, 5), a, 4); return [go(2), up(), T.blocked(F.x, F.z)]; });
     o.creep = [...walls.slice(0, 3).map(([x, z, a]) => { ride(...at(x, z, a, 2), a, 1.8); return go(2); }), ...poles.slice(0, 3).map(([x, z, a]) => { ride(...at(x, z, a, 1.6), a, 1.8); return go(1.5); })];
     o.push = walls.slice(0, 3).map(([x, z, a]) => { ride(...at(x, z, a, 1), a, 0); keys('KeyW'); return go(2); });
@@ -24,5 +24,5 @@ const { chromium } = require('playwright'), fs = require('fs'); (async () => { c
     { const [x, z, a] = walls[0]; o.fatal = hit(x, z, a, 58, 14); T.sim(5, 1); o.back = [G.mode, Math.round(G.hp)]; } return { o, img }; });
   for (const k in r.img) fs.writeFileSync(`${process.env.TMP_ || '.'}/k_${k}.png`, Buffer.from(r.img[k].split(',')[1], 'base64')); const o = r.o; for (const k in o) console.log(k, JSON.stringify(o[k]));
   const all = (n, l, f) => { const ok = l.length > 0 && l.every(f); if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', n); };
-  all('lamp throws', o.lamp, q => q[0] && !q[3]); all('wall throws', o.wall, q => q[0] && !q[2]); all('parked car throws', [o.parkedCar], q => q[0] && q[2] < 5); all('creeping does not', o.creep, q => !q); all('pushing off at a wall does not', o.push, q => !q); all('grazing does not', o.graze, q => !q);
+  all('lamp throws', o.lamp, q => q[0] && !q[3] && q[4] > .8); all('wall throws', o.wall, q => q[0] && !q[2]); all('parked car throws', [o.parkedCar], q => q[0] && q[2] < 5); all('creeping does not', o.creep, q => !q); all('pushing off at a wall does not', o.push, q => !q); all('grazing does not', o.graze, q => !q);
   all('car: wall throws', [...o.carWall, o.carCar], q => q.out && !q.inWall && !q.inCar && q.mode === 'foot'); all('car: slow does not', o.carSlow, q => !q[0]); all('car: grazing does not', o.carGraze, q => !q); all('car: lamp gives way', [o.carLamp], q => !q[0] && q[1]); all('car: fatal, and back', [o.back], q => q[0] === 'bike' && q[1] === 100); await b.close(); process.exit(bad ? 1 : 0); })();

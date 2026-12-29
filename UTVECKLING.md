@@ -144,7 +144,8 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Plan, bara datorn: en egen insida per bilsort och en för pansarvagnen, från en bild var (utan ratt, genomskinliga rutor, inga märken). Även polisbil och epa får egna. Ratt och händer finns redan i `forarplats.js`. Mobilen behåller den enkla förarplatsen.
 
 ## Önskemål till version 3 (får börja nu, sagt av användaren 2026-12-29; inte byggt, gäller både mobil och dator)
-- Tvärstopp kastar av en. På cykel krävs ingen hög fart: kör man rakt in i en lyktstolpe eller liknande flyger man av. I bil krävs tillräckligt hög fart, då flyger man ut genom framrutan. `fall(vx, vz, vy)` i `src/game.js` gör redan spelaren till trasdocka och kan lämna en bil: bygg på den.
+- KLART: tvärstopp kastar av en. Gränserna står i `CRASH` i `src/game.js`: cykel 2,8 m/s (10 km/h) rakt in i något fast, bil 12 m/s (43 km/h) om minst 45 % av farten försvinner i en enda smäll. Sådant som går att köra ner stoppar inte bilen. Inte pansarvagnen eller gräsklipparen. Test: `node krasch.js [fil]`.
+- KLART: ägaren till en stulen bil (`src/agare.js`, siffrorna i `OWNER`). Föraren man drog ut, eller ägaren till en parkerad bil, springer efter och slänger ut en om bilen står still eller kryper. Samma figur som bakom rutan (`c.who` från `forare.js`). En gång per bil. Test: `node agare.js [fil]`.
 - Dörren till Matöppet ska se snyggare ut, både när man går in och när man går ut (öppna dörren, kliva igenom). Går det inte att göra snyggt i spelet: en kort filmsekvens. Det som finns i dag: `through` i `src/butik.js`, `pass` i `src/game.js`.
 - Dubbelkolla alla bilar, en i taget, och deras backspeglar: man ska kunna se bakåt i dem från förarplatsen.
 
