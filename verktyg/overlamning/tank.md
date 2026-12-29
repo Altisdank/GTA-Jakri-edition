@@ -11,11 +11,9 @@
 ## Seen in pictures
 Tank: day, snow, night, phone size, far, turret turned and gun lifted. Mower: day, snow, night. Shadows on both.
 
-## Not checked
-- err.js, boom.js (hit, kids, touch), inne.js tank, gta.js drive, snabb.js: none run. No frame time or draw call measurement.
-- Shooting with the new muzzle height and aim: never fired in a picture or a test.
-- Lamps lit at night: the night pictures were taken with the lamps still off (the script set the hour too late; it is corrected, the new pictures were stopped). Brightness (`n * 4` in klipp.js, `n * 3.2` in pansar.js) is therefore a guess.
-- Belts and wheels moving: only still pictures. Brake lamps, recoil, burnt mower, mower far away and on a phone: not looked at.
+## Round 5 (after the merge)
+Seen in the game: change from the red car (it vanishes), driving, belts moving, turret turned, shell starting exactly at the mouth, lamps at night on both, mower driven by the player. boom.js hit and kids, inne.js nyckel tank cars, gta.js drive: as in the live version. boom.js `put` now sets the gun to its resting aim (-.014): the mouth is 0.27 m higher and a dead level shot passes over a low car at 22 m.
+Not checked: frame time, recoil in a picture, the phone.
 
 ## For the one who merges
 - Helper bilA works in `dress` in the same file. Keep bilA's car and end `dress` with the line above. If the red car becomes one of the fine cars (`c.hd`), it must be hidden when `c.tank` is set, otherwise it is drawn inside the tank.
@@ -27,4 +25,4 @@ Tank: day, snow, night, phone size, far, turret turned and gun lifted. Mower: da
 - Tests read jakriborg.html in the root: copy the build there, then `git checkout jakriborg.html`.
 
 ## Next
-1. Run the tests above. 2. Night pictures, set the lamps. 3. Fire with the turret turned and look at the first frames. 4. Take away some 600 triangles on the tank.
+Take away some 600 triangles on the tank.
