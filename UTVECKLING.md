@@ -175,9 +175,9 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 
 ## Dörrar, säten, golv och tak i bilarna (gäller mobil och dator)
 - Tre ark gjorda av användarens bilder med `verktyg/bilkupe.py`: `kupe.webp` (moderna bilar), `kupe_gammal.webp` (äldre bilar) och `kupe_epa.webp` (epan, bara framdel). `own` i `src/forarplats.js` väljer ark, `KUPE` är delarnas platser, `EGEN` de äldres mått och bakdörrens fönster. Saknas arket målas en enkel insida (`gammal`).
-- Tidningen på baksätet är borttagen ur `kupe_gammal.webp`. Den ska bara ligga i den röda herrgårdsvagnen (s026, se nedan). Epan har inget baksäte. Råbilderna ligger inte i repot.
+- Tidningen på baksätet är borttagen ur `kupe_gammal.webp`. Den ligger bara i 740:n, den röda herrgårdsvagnen (s026): `tidning.webp` (`bilkupe.py <bild> <ut> 740`), ett eget lager på sätet (`tidn` och `TIDN` i `src/forarplats.js`). Epan har inget baksäte. Råbilderna ligger inte i repot.
 - Prov: `node kupe.js <html> <ut> s020,s034` visar insidan runt om.
 
 ## Paus och överlämning 2026-12-29
-Användaren vill vänta med mer bygge tills användningsgränsen har återställts. Datorchatten heter nu "TAF - Bygget dator version 3". Den gör baksätet med tidning i s026 (`bilkupe.py <bild> <ut> 740`) och sidospegeln, som ser lös ut från förarplatsen (`ute` i `src/forarplats.js`). Därefter: läs "Önskemål till version 3" och fråga användaren vem som gör vad. Kvar från kritiken: det första uppdraget och ljusa prickar runt rattens kant (inte utredda). Inte provat på riktig telefon.
+Användaren vill vänta med mer bygge tills användningsgränsen har återställts. Datorchatten heter nu "TAF - Bygget dator version 3". Baksätet med tidning i s026 är klart. Mobilchatten tar sidospegeln, som ser lös ut från förarplatsen (`ute` i `src/forarplats.js`). Därefter: läs "Önskemål till version 3" och fråga användaren vem som gör vad. Kvar från kritiken: det första uppdraget och ljusa prickar runt rattens kant (inte utredda). Inte provat på riktig telefon.
 - `check.js` kan få tidsgräns på skärmbilden i molnet, även med äldre byggen. Kör det ensamt, eller använd `err.js`.
