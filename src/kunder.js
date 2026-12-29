@@ -59,5 +59,5 @@ let t0 = 0, beep = 0; export function tick(dt, x, z, me) { if (!B) return; t0 +=
 /* for the glass doors: is anybody at them? */
 export const by = (x, z, d) => people.some(p => !p.off && hypot(p.u - x, p.w - z) < d);
 
-/* where the fingers of the hand on the person's right are (shop frame), read from the bones of the soft body; null for the old drawing */
+/* where the fingers of the hand on the person's right are (shop frame), read from the bones of the soft body; null before the first picture */
 const GRIP = {}, HAND = 13; export function grip(p) { const w = p.q && p.q.was, e = w && soft.sets.get(p.kind); if (!e) return null; let c = GRIP[p.kind]; if (!c) { const { position: P_, fkB: B_ } = e.near.geometry.attributes; c = [0, 0, 0, 0]; for (let i = 0; i < P_.count; i++) if (B_.getX(i) === HAND) { c[0] += P_.getX(i); c[1] += P_.getY(i); c[2] += P_.getZ(i); c[3]++; } c = GRIP[p.kind] = c.map(v => v / (c[3] || 1)); } if (!c[3]) return null; const o = HAND * 12; return [0, 4, 8].map(r => w[o + r] * c[0] + w[o + r + 1] * c[1] + w[o + r + 2] * c[2] + w[o + r + 3]); }
