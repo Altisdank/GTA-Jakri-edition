@@ -122,3 +122,9 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - "Byt väder" finns bara i pausmenyn, öppet för alla. Fusklistan kräver koden.
 - Pilen (`GOALS`) går bara till Jakriborg, torget där spelet börjar.
 - Plan, första uppdraget: vid torget står en man som ber spelaren göra ett rån. Pilen leder till honom, sedan vidare till uppdraget. Inte byggt.
+
+## Spåret och förarplatsen (mobilen 2026-12-29)
+- Allt kommer ner på spåret: `deep` i `main.js` ger marken i spårdiket (även under bron när man är under -1), `X.under` i `fun.js` använder den. Bil, cykel och pansarvagn har då negativ `fy`; `X.sides` är dikets kanter. Upp går bara med flygfusk eller trapporna till fots. Tåg kör på spelaren även i fordon, men förstör aldrig bilar. Test: `node sparet.js <fil>`.
+- Ögonkameran i katalogbilarna: karossen är ett skal som är svart inifrån, så `c.eye` gömmer bilen och `src/forarplats.js` visar bräda, ratt och huv i stället.
+- Plan, senare: kunna gå in i tågen. Först tågen mot Lund, på Jakriborgssidan av stationen.
+- Lapp till datorn: `verktyg/spar_dator.patch`, ovanpå `flyg_pil_dator.patch`.
