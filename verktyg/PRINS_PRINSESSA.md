@@ -1,0 +1,14 @@
+# Bilder till prinsen och prinsessan (CapCut)
+Samma upplägg som arken för folket: fyra vyer och ett ansikte på en bild. Bredd dubbelt så stor som höjd (2:1, annars 16:9), helst minst 1770 bred.
+
+## Prinsen, hela figuren
+Character turnaround sheet for a 3D video game, pure white background, no shadows, no text. One original storybook winter prince, a boy about 7 years old, shown four times at exactly the same size and height, standing straight: front view, left side view, back view, right side view, and to the far right one large close-up of his face and shoulders from the front. Relaxed A-pose, arms straight and held out 35 degrees from the body, hands open with visible fingers, legs slightly apart, feet flat. Natural child proportions, realistic face with soft skin, brown eyes, a slightly grumpy but charming look, short tousled golden-blond hair, small simple gold crown sitting on the hair. Royal-blue wool winter coat to mid-thigh with cream fur collar and gold buttons, cream trousers, brown leather boots. Fully dressed. Semi-realistic 3D game character, detailed fabric, even soft studio light. Same clothes, hair and crown in every view. Original character, not a real person, not from any film, no logos.
+
+## Prinsessan, hela figuren
+Character turnaround sheet for a 3D video game, pure white background, no shadows, no text. One original storybook winter princess, a girl about 7 years old, shown four times at exactly the same size and height, standing straight: front view, left side view, back view, right side view, and to the far right one large close-up of her face and shoulders from the front. Relaxed A-pose, arms straight and held out 35 degrees from the body, hands open with visible fingers, feet slightly apart and flat. Natural child proportions, realistic face with soft skin, freckles, green eyes, a kind and curious look, light blonde hair in two short braids with dark red ribbons, small simple silver crown. Light-blue long-sleeved wool winter dress to below the knee with white embroidery at the hem, short white fur shoulder cape tied with a dark red ribbon, warm white tights, brown winter boots. Fully dressed. Semi-realistic 3D game character, detailed fabric, even soft studio light. Same clothes, hair and crown in every view. Original character, not a real person, not from any film, no logos.
+
+## Ansiktet, en gång för var och en (med arket ovan som referensbild)
+Use the reference image. The exact same child, same face, hair, crown and collar. Three head-and-shoulders views side by side at the same size on pure white background: straight front, left profile, back of the head. Neutral expression, mouth closed, eyes open looking straight ahead, both ears visible, no hair over the eyes. Even soft light without shadows, sharp detail, no text, no logos.
+
+## Kolla innan du skickar
+Armarna fria från kroppen. Hela skorna och kronan med. Lika stora i alla fyra vyerna. Samma kläder i alla vyer.
