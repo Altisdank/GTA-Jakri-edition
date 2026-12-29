@@ -22,4 +22,4 @@ const V = { bugg: [10, 1.7, 1, -1, 0], start: 'start', mat: ['mat', 11, 3], pizz
    T.renderer.shadowMap.needsUpdate = true; T.renderer.info.autoReset = false; const px = new Uint8Array(4), gl = T.renderer.getContext(); T.draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); T.info.reset(); const ts = []; for (let i = 0; i < 3; i++) { T.info.reset(); const t = performance.now(); T.draw(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); ts.push(performance.now() - t); }
    const c = T.info.render.calls, tr = T.info.render.triangles; T.draw(); return { u: T.renderer.domElement.toDataURL('image/jpeg', .93), c, tr, ms: Math.round(Math.min(...ts)), at: [x, z].map(e => +e.toFixed(1)) }; }, [V[n], n]);
   const fn = n[0] === '@' ? 'x' + names.indexOf(n) : n; fs.writeFileSync(`${out}_${fn}.jpg`, Buffer.from(r.u.split(',')[1], 'base64')); console.log(fn, r.c, r.tr, r.ms + 'ms', r.at.join()); }
- await b.close(); })();
+ console.log(JSON.stringify(await p.evaluate(() => twin.scene.userData.fasad || 0))); await b.close(); })();
