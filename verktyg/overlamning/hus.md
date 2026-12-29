@@ -1,47 +1,40 @@
-# Handover: the houses of Jakriborg (branch v3-hus)
+# Handover: the houses of Jakriborg (branch v4-hus)
 
-## State
-No game code has been changed yet. Done: read the code, measured today's version, found the cause of a black dashed line, worked out a design. Committed: two camera tools and this note.
+Computers get real walls from `src/fasad.js`; phones keep the old flat pictures (`desk()` in `fasad.js` decides). Pictures added: `dorrar.webp` 113 kB, `roof.webp` 8 to 23 kB. Budget 900 kB.
 
-## The black lines
-Reproduced (software renderer, 1280x720, x 10 z 1, a = -1, 16:40, sun, winter), with the not-a-number guard in `look.js` already in place, so this line is NOT bad pixels.
-- **Roof line from ridge to eave: cause found, seen in close-up, about 95 % sure for that one.** It is a real open gap between two roofs standing back to back. In `build` (`houses.js`) the rows of a deep block get depth `dd - .02 - r() * .25` but keep their centre, so each house may end up to .135 m short of the middle; the roof only reaches `zz = D + .08` past the wall. A gap of up to about .11 m remains. Behind it the neighbour's end wall shows: pale plaster crossed by dark timber beams, hence the dashes.
-- Still unproven for the wall corner and the ground lines. Same leftover gap is the first suspect (dark slit down to the ground between the back walls), then the .1 m black pipe box `blk` at `W - .07`, and coplanar walls. I did not see those two lines myself.
-- Second possible cause, from reading only: the relief in `sky.js` ends in `normalize(abs(det)*normal-g)`; at an edge-on pixel det and g are 0 and that gives not-a-number, black after antialiasing. Guard it (use the old normal when the length is about 0).
-- **Fix to make:** keep the front wall where it is, let only the back wall and the roof reach the middle of the block (extra reach per house = half of the missing depth). Keep the same number of `r()` calls. Not written, not tested.
+## State per step
+1. Roof gap: walls and roofs reach the middle of the block (`back` in `houses.js`). The dashed gap was not seen again in the software renderer. A thin dark line, a few cm, is STILL there where two eave-to-street roofs meet (view `@4/14/26/-8/8/36`); lining up the ridges did not remove it. The relief guard already existed in `sky.js`.
+2. Openings, recessed windows, frames, sills, plinth, cornice, steps, doors from 067/069 tinted by the house colour: done.
+3. Glass: rooms, curtains, lamps, candle arches and stars in winter, pot plants in summer, sky and roofline reflections, own shadow of the recess: done, all in the shader `GLASS_`.
+4. Brick, plaster, dirt, soot under sills: done. The hard patches from `under` are gone on computers, not on phones.
+5. Roof tiles, tile ends, ridge tiles, gutters, pipes, chimneys (they used to float), dormers: done.
+6. Beams, lanterns (built as geometry after 066, the picture itself is not used), window boxes: done. The flower box and climbing plants still use the old plant sheet, not 072/081/082 anew. In winter roses become ivy and hollyhocks become bushes.
+7. `hansa.js`: `real()` builds the same facades from the list `H`. Pictures 074/077 are not used. The x-pattern windows and the ring on the gable are not made. Backs and the sides above lower neighbours are still plain.
 
-## Traps found
-- The town comes out of one row of random numbers (`r()` in `houses.js`, another in `front.js`). Any new path must use up the same count: painted wall 350, brick `ceil(256/11)*(ceil(w/32)+1)*2`, roof 80. `hansa.js` `win` uses one per window (curtain) plus one for `lit`. Compare house positions before/after.
-- `world.js` `hit` finds the shop walls with a ray at y 1.4 against `scene.userData.houses`. If walls get holes, keep a flat invisible copy there, otherwise the shop fronts sink into a window.
-- Shop fronts are added after the houses (`Front.clear` then removes what they cover). So cut the holes for windows late, in `Front.finish`.
-- `breakable` in `blast.js` REPLACES `material.onBeforeCompile` on every mesh lying directly in the scene with `userData.still`. Put wall shader code in `ShaderLib.standard` behind a `#define` (as `sky.js` does), not in onBeforeCompile. Meshes inside a `THREE.LOD` are not found by it: call `breakable(m)` on their materials yourself.
-- The relief from the picture in `sky.js` skips materials with alphaTest (today's windows and doors), and runs only when `FINE[0]` is 1 (computers, quality step 0 to 3).
-- Phones: `matchMedia('(pointer:coarse)').matches`. Keep the present code path untouched for them.
-- The red windows (sheet column 4, rows 0 and 3) and the green one in row 1 have a round top, the rest a low arch.
-- `under` paints rain streaks for every window place, also where no window stands: hard-edged ghost patches on some walls (seen on the east side houses).
+## How it works
+- `houses.js`, `front.js` and `hansa.js` hand over walls and openings; `Front.finish` calls `Fas.finish`. Shop fronts remove openings through `Fas.clear`.
+- 107 cells of 34 m. Flat version made at the start, detailed one when the player comes within about 90 m, one cell at a time. Real openings under 75 m, frames and lanterns under 24 m, shorter when `FINE[0]` is 0.
+- Two shared materials (`solid`, `pane`). `breakable(m, name)` is called there, so the shell holes should show.
+- An invisible mesh with the old plain walls takes rays, shells and the cheats' roofs (`scene.userData.houses`).
+- The random numbers of the old path are used up in the same amounts. `twin.scene.userData.fasad` has counts and build time.
 
-## Plan (desktop only)
-1. Gap fix and relief guard, look at the bug view again.
-2. New file `src/fasad.js`: `houses.js` hands over each wall (ends A and B, normal, height, gable, colour, list of openings from `F_.win`, `F_.door`, `pane`). At finish: wall outline with holes through `ShapeUtils.triangulateShape`, reveals about .11 m deep, dark backing behind each opening (stops sun leaking through), sills, plinth .04 m out broken at doors, cornice at `FL`, door step and frame. Vertex colours, so all plaster walls share one material; pieces of about 48 m so that they can be culled.
-3. Windows near (about 55 m, less when `FINE[0]` is 0): real frame ring, sash, middle post and bars; the picture from `fasad` in the recess further away. Swap with `THREE.LOD`. Same random number per window in both, so the same windows are lit (`step(aL,.42)`).
-4. Glass shader (define): box room behind the pane, curtains, lamp, advent candle arch in winter (`season()`), stronger sky reflection with a slight tilt per pane, warm light through `wxW.z`.
-5. Wall surface: brick normal map made at start in code (75 mm courses, 2.1 m tile, 1024 px, no picture cost), a smooth plaster variant, dirt near the ground and soft decals under sills in place of `under`.
-6. Roof: picture 062 made grey (9 by 7 tiles, tint per house) with a normal map from a calculated tile profile; near by scalloped tile ends, ridge tiles, gutters where no neighbour stands (`cover`), round downpipes, verge boards, chimney caps with pots, better dormers.
-7. Timber houses: real beams about .03 m out. Wall lantern (066), flower box (072), doors from 067 and 069 in five colours in one small sheet.
-8. `hansa.js`: cut the same kind of openings in each facade shape, keep the painted sheet for colour, brick normal map on a second uv.
-9. Far houses in `land.js`: not looked at yet.
-Snow settles by itself on anything facing up (shader in `sky.js`). Budget 900 kB of pictures, none used.
+## Numbers (software renderer, busy machine: times are only a rough guide)
+Before (1280x720): bugg 293 calls, 401991 triangles | mat 245, 386827 | nara 612, 797379.
+After (900x560): bugg 253, 501849 | mat 213, 466978 | hansa gate 573 to 585, about 850000 | nara 585, 886379 (measured before cells were made on demand).
+Milliseconds are not comparable, the picture sizes differ. Building at the start took 255 to 383 ms. The other views of the old table are not measured after.
 
-## Numbers before (software renderer on a busy machine, so times are only a rough guide; 1280x720)
-view: draw calls, triangles, ms
-bugg 293, 401991, 2368 | start 293, 401195, 1924 | mat 245, 386827, 2312 | pizza 246, 347329, 1909 | cafe 610, 944244, 2024 | nara 612, 797379, 1822 | hansa 625, 850302, 1912 | port 589, 844190, 2180
-Counts cover all passes of a picture, shadows included. Phone numbers were not measured. View `hansa` gave a very small picture file and was not looked at; `ost` points straight into a wall. Correct both before relying on them.
+## Checked and not checked
+- `huslik.js` old against new: 2244 walls on both sides, 361 moved, at most .19 m (all four corner numbers together); from the code this is the reach to the middle, but that every front stands still was not checked one by one. Shop doors same to about .00001 m, the car park identical. The street things (`props`, 729 each) did not compare equal digit for digit and were not compared with a tolerance; the tool now rounds to cm, run it again.
+- Looked at: winter day, winter night, summer day.
+- NOT run: err, butik, ran, vagg, tri, boom hit, hall, snabb. Holes from shells, a lost graphics card, the flat-to-real change while moving and a real graphics card are not tried.
+- Commit b4c30fb BREAKS PHONES (crash at the start, a mistake in `door` in `front.js`). Use the commit after it.
+- The shop windows on the street stay dark at night (`front` in `world.js`, not touched).
+
+## Next
+1. Run the tests above (they read jakriborg.html in the root; `git checkout jakriborg.html` before committing). 2. `huslik.js` again. 3. Measure all views at 1280x720 before and after. 4. The dark roof line. 5. What is missing in 6 and 7.
 
 ## Commands
-    export NODE_PATH=$(npm root -g); mkdir -p ut
-    bash build.sh src ut/a.html
-    node verktyg/husvyer.js ut/a.html ut/a bugg,mat,nara          # pictures + numbers; add: mobil, or dator 1280x720 21.5 sol
-    node verktyg/husvyer.js ut/a.html ut/a "@x/y/z/tx/ty/tz"       # any camera
-    node verktyg/huszoom.js ut/a.html ut/z "150,80,90"            # close-up of a box (left, top, width) in the bug view; "box::js" runs js first
-Run them through the shared browser queue if other helpers work on the same machine. All views take over two minutes.
-Tests to run when something is built (none run yet): err.js, butik.js, ran.js, vagg.js, tri.js, boom.js hit, snabb.js "iPhone 13 landscape" (they read jakriborg.html in this folder; do not commit it).
+    export NODE_PATH=$(npm root -g); mkdir -p ut; bash build.sh src ut/b.html
+    node verktyg/husvyer.js ut/b.html ut/d bugg,mat,nara dator 900x560 16.67      # hour 22.6 = night; 'ut/b.html?jul=0' = summer; "@x/y/z/tx/ty/tz" = any camera
+    node verktyg/huslik.js old.html new.html
+    python3 -I verktyg/dorrar.py <folder with 062 067 069 .bin> src/img
