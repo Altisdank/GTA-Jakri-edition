@@ -14,7 +14,7 @@ float wxK=1.,wxHt=.5;
 #ifdef GLASV
 varying float vL;
 #endif
-uniform vec2 wxQ;uniform vec4 wxW;uniform vec4 wxL[${NL}];uniform vec4 wxH[2];float wxR(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float wxN(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(wxR(i),wxR(i+vec2(1,0)),f.x),mix(wxR(i+vec2(0,1)),wxR(i+vec2(1,1)),f.x),f.y);}
+uniform vec2 wxQ;uniform vec4 wxW;uniform vec4 wxL[${NL}];uniform vec4 wxH[2];/* whole numbers, so every graphics card gives the same answer: sin() of large numbers does not, and then the noise breaks along the edges of its squares */float wxR(vec2 q){uvec2 u=uvec2(ivec2(floor(q+.5)));uint h=u.x*1597334677u^u.y*3812015801u;h=(h^(h>>15))*2246822519u;h=(h^(h>>13))*3266489917u;return float((h^(h>>16))>>8)*5.9604645e-8;}float wxN(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(wxR(i),wxR(i+vec2(1,0)),f.x),mix(wxR(i+vec2(0,1)),wxR(i+vec2(1,1)),f.x),f.y);}
 float wxS_(vec2 q,float k){return wxN(q*.9)*.075+wxN(q*3.7+3.)*.022+wxN(q*13.)*.0045*k;}
 #include <common>`;
   L.fragmentShader = L.fragmentShader.replace('#include <common>', head).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -47,6 +47,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,sn_,min(c,1.)*.95);roughnessFactor=mix(rou
         float on_=step(GLAS_RND,.42),lum_=dot(base,vec3(.3,.59,.11));totalEmissiveRadiance+=mix(vec3(1.,.55,.2),vec3(1.,.78,.5),fract(GLAS_RND*37.))*on_*(1.-smoothstep(.03,.26,lum_))*wxW.z*.8+base*vec3(1.,.66,.34)*on_*wxW.z*.22;
       #endif
     } }`); THREE.ShaderLib.physical.fragmentShader = L.fragmentShader; }
+/* a broken number (not a number, endless) in one pixel must never leave the material: glow and motion blur would smear it into black streaks. Read as bits, because compilers may throw a comparison away */
+export const BAD = 'bool bad_(vec3 c){uvec3 u=floatBitsToUint(c)&0x7f800000u;return u.x==0x7f800000u||u.y==0x7f800000u||u.z==0x7f800000u;}';
+{ const C = THREE.ShaderChunk, q = '#include <opaque_fragment>', L = THREE.ShaderLib.standard; if (!L.fragmentShader.includes(q)) throw Error('opaque_fragment'); L.fragmentShader = L.fragmentShader.replace('void main() {', BAD + '\nvoid main() {').replace(q, 'if (bad_(outgoingLight)) outgoingLight = bad_(diffuseColor.rgb) ? vec3(.2) : diffuseColor.rgb * .4; outgoingLight = clamp(outgoingLight, 0., 6e4);\n' + q); THREE.ShaderLib.physical.fragmentShader = L.fragmentShader; }
 /* potted plants are lit from above on both faces, otherwise half the bush is black and the other half pale */
 { const C = THREE.ShaderChunk, q = 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;'; if (!C.normal_fragment_begin.includes(q)) throw Error('normal_fragment_begin'); C.normal_fragment_begin = C.normal_fragment_begin.replace(q, '#ifdef UPP\nfloat faceDirection = 1.0;\n#else\n' + q + '\n#endif'); }
 /* two shadow maps: a sharp one close by and a coarse one for the whole town, faded into each other so that no edge is seen where the sharp one ends */
