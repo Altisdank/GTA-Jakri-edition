@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
 import raw from './bilar.bin';
-import { sheet, pic } from './canv.js';
+import { sheet, pic } from './canv.js'; import { light } from './latt.js';
 const KN = 28, RI = 48, RJ = 27, NV = RI * RJ, IN = 20, MI = 7, MJ = 5, NM = MI * MJ, NW = (NV + 2 * NM) * 2 + 5;
 const b = unzlibSync(raw), dv = new DataView(b.buffer, b.byteOffset), info = k => Array.from({ length: IN }, (_, i) => dv.getFloat32((k * IN + i) * 4, true));
 export const INFO = Array.from({ length: KN }, (_, k) => info(k)), ON = () => !!(pic('bilar') && pic('bilmask'));
@@ -14,7 +14,7 @@ let U; const uni = () => { if (U) return U; const d = new Float32Array(NW * KN *
   for (let k = 0; k < KN; k++) { const q = INFO[k], put = (v, x, y, z, a, e, f, w) => { const o = (k * NW + v * 2) * 4; d.set([x, y, z, w, a, e, f, 0], o); }; for (let v = 0; v < NV; v++) { const p = P0 + (k * NV + v) * 6, n = N0 + (k * NV + v) * 3; put(v, dv.getInt16(p, true) / 2000, dv.getInt16(p + 2, true) / 2000, dv.getInt16(p + 4, true) / 2000, dv.getInt8(n) / 127, dv.getInt8(n + 1) / 127, dv.getInt8(n + 2) / 127, 0); }
     for (const s of [0, 1]) for (let i = 0; i < MI; i++) for (let j = 0; j < MJ; j++) { const a = i / (MI - 1) * 6.28318, e = (j / (MJ - 1) - .5) * 3.14159, x = Math.cos(e) * Math.cos(a), y = Math.sin(e), z = Math.cos(e) * Math.sin(a); put(NV + s * NM + i * MJ + j, (s ? -1 : 1) * (q[16] - .03) + x * .11, q[17] + y * .075, q[18] + z * .055, x, y, z, 1); }
     d.set(q.slice(0, 20), (k * NW + (NV + 2 * NM) * 2) * 4); }
-  const t = new THREE.DataTexture(d, NW, KN, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; const f = sheet('bilar', 2420, 2712), m = sheet('bilmask', 1210, 1356); m.colorSpace = THREE.NoColorSpace; f.anisotropy = 8;
+  const t = new THREE.DataTexture(d, NW, KN, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; const /* every kind has a fine body now (hd.js), so this is hardly ever seen */ z = light ? 4 : 1, f = sheet('bilar', 2420 / z, 2712 / z), m = sheet('bilmask', 1210 / z, 1356 / z); m.colorSpace = THREE.NoColorSpace; f.anisotropy = 8;
   return U = { bT: { value: t }, bP: { value: f }, bM: { value: m }, bC: { value: PAINT.map(c => new THREE.Color(c)) }, lampF: { value: .3 } }; };
 export const lampU = () => uni().lampF;
 const grid = () => { const n = NV + 2 * NM, I = [], q = (o, i, j, w, f) => { const a = o + i * w + j, c = a + w; f ? I.push(a, a + 1, c, c, a + 1, c + 1) : I.push(a, c, a + 1, a + 1, c, c + 1); }; for (let i = 0; i < RI - 1; i++) for (let j = 0; j < RJ - 1; j++) q(0, i, j, RJ, 0); for (const s of [0, 1]) for (let i = 0; i < MI - 1; i++) for (let j = 0; j < MJ - 1; j++) q(NV + s * NM, i, j, MJ, 1); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setIndex(I); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .8, 0), 2.8); return g; };

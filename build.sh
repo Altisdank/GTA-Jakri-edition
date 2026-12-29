@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
-# Bundle main.js + three into ONE offline HTML file.  usage: build.sh <src-dir> <out.html>
+# Bundle main.js + three into ONE offline HTML file.  usage: build.sh <src-dir> <out.html> [mobil]
+# mobil = the phone page: the big pictures are made smaller here, to the size the phone would have shrunk them to anyway
 set -euo pipefail
 src=$(cd "$1" && pwd); out=$(realpath -m "$2"); cd "$src"
 [ -f package.json ] || npm init -y >/dev/null
 [ -d node_modules/three ] && [ -d node_modules/esbuild ] || npm i three@0.170.0 esbuild@0.24.0 --silent
 npx esbuild main.js --bundle --minify --format=esm --loader:.json=json --loader:.glb=dataurl --loader:.bin=binary --outfile=.bundle.js --log-level=warning
-python3 - "$out" <<'P'
-import sys,json,base64,glob,os
-pics={os.path.basename(f)[:-5]:'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob('img/*.webp'))}
+python3 - "$out" "${3:-}" <<'P'
+import sys,json,base64,glob,os,io
+mini=sys.argv[2]=='mobil'; SMALL={'hd_s':.5,'hd_p':.5,'fo_':.5,'hjalte':.5,'tag':.5,'in_':2/3,'ratt_':.625,'bilar':.25,'bilmask':.25}
+def data(f):
+    n=os.path.basename(f); k=next((v for p,v in SMALL.items() if mini and n.startswith(p)),0)
+    if not k: return open(f,'rb').read()
+    from PIL import Image
+    m=Image.open(f); b=io.BytesIO(); m.resize((round(m.width*k),round(m.height*k)),Image.LANCZOS).save(b,'webp',quality=84,method=4); return b.getvalue()
+from concurrent.futures import ThreadPoolExecutor
+fs=sorted(glob.glob('img/*.webp')); pics={os.path.basename(f)[:-5]:'data:image/webp;base64,'+base64.b64encode(d).decode() for f,d in zip(fs,ThreadPoolExecutor().map(data,fs))}
 h=open('index.html',encoding='utf8').read(); j=open('.bundle.js',encoding='utf8').read().replace('</script','<\\/script')
 assert '<!--BUNDLE-->' in h, 'index.html needs <!--BUNDLE-->'
-open(sys.argv[1],'w',encoding='utf8').write(h.replace('<!--BUNDLE-->','<script>window.PIC={};(async()=>{const s='+json.dumps(pics)+';await Promise.all(Object.entries(s).map(async([k,u])=>{try{const i=new Image();i.src=u;await i.decode();PIC[k]=i}catch{}}));await(async()=>{'+j+'})()})()</script>'))
+open(sys.argv[1],'w',encoding='utf8').write(h.replace('<!--BUNDLE-->','<script>window.MINI='+str(int(mini))+';window.PIC={};(async()=>{const s='+json.dumps(pics)+';await Promise.all(Object.entries(s).map(async([k,u])=>{try{const i=new Image();i.src=u;PIC[k]=i;if(!MINI||!/^(in|ratt)_/.test(k))await i.decode()}catch{delete PIC[k]}}));await(async()=>{'+j+'})()})()</script>'))
 P
 echo "built $out ($(du -h "$out"|cut -f1))"

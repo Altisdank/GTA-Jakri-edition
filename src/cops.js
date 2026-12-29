@@ -1,11 +1,12 @@
 // Police: a wanted level, patrol cars that find their way through the streets, officers on foot who catch you.
 import { cheat } from './cheat.js';
+import { shop } from './butik.js';
 const { sin, cos, abs, min, max, hypot, atan2, sign, ceil, random: R } = Math, wrap = a => atan2(sin(a), cos(a));
 export function makeCops({ G, life, nav, ring, stop, blocked, seen, note, free }) {
   const W = { heat: 0, warn: 0, met: 0, late: 0, goal: [[0, 0], [0, 0]], hunt: [0, 0], lx: 0, lz: 0, cuff: 0, calm: 0, call: 0, sir: null }, pl = G.pl, cars = life.cars.filter(c => c.cop), men = life.cops; let tn = 0, kn = 0, spawnT = 0;
   W.stars = () => min(3, ceil(W.heat - .01)); W.add = n => { if (cheat.calm || G.dead || G.busted) return; spot(); if (!W.heat) { W.warn += n; if (W.warn < .6) return; n = W.warn; W.warn = 0; W.call = 8; W.met = W.late = 0; spawnT = 0; } W.heat = min(3, W.heat + n); W.calm = 0; };
   /* where they think you are: the last place anyone saw you, then places around it */
-  const spot = () => { W.lx = pl.x; W.lz = pl.z; for (const k of [0, 1]) { W.goal[k] = [pl.x, pl.z]; W.hunt[k] = 0; } };
+  const spot = () => { const p = shop.on ? shop.door : pl; /* the shop is bigger than its house: no way leads to a place in there */ W.lx = p.x; W.lz = p.z; for (const k of [0, 1]) { W.goal[k] = [p.x, p.z]; W.hunt[k] = 0; } };
   const roam = k => { const R_ = k ? 55 : 24; for (let i = 0; i < 24; i++) { const x = W.lx + (R() * 2 - 1) * R_, z = W.lz + (R() * 2 - 1) * R_; if (nav.ok(k, x, z) && nav.dist(k, x, z) < R_ * 2.2) return [x, z]; } return W.goal[k]; };
   const los = (a, b) => { const d = hypot(b.x - a.x, b.z - a.z); for (let s = 1; s < d - .5; s += .7) if (blocked(a.x + (b.x - a.x) * s / d, a.z + (b.z - a.z) * s / d)) return false; return true; };
   const off = c => { c.off = 1; c.ai = 0; c.set = 0; c.x = c.z = c.a = undefined; c.crew = 0; }, gone = f => { f.off = 1; f.m = 0; f.rag = null; f.x = undefined; life.hide(f.i); };

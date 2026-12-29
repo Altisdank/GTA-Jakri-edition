@@ -6,3 +6,5 @@ node_modules/
 /*.jpg
 uploads/
 ref/
+graphify-out/
+ut/

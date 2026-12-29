@@ -1,4 +1,5 @@
 // Time of day and weather: one day in the game is one hour for real. Sun, moon, stars, clouds, rain, snow, wind, wet and white ground, lit windows and lamps.
+import { light } from './latt.js';
 import * as THREE from 'three';
 import { cheat } from './cheat.js';
 const { sin, cos, min, max, abs, exp, PI, hypot, floor, random: R } = Math, clamp = (x, a, b) => min(b, max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
@@ -10,16 +11,18 @@ const NL = 6, W = new Float32Array(4), LP = new Float32Array(NL * 4), HL = new F
   const head = `#ifndef RELIEF
 #define RELIEF .05
 #endif
-float wxK=1.;
+float wxK=1.,wxHt=.5;
 #ifdef GLASV
 varying float vL;
 #endif
-uniform vec2 wxQ;uniform vec4 wxW;uniform vec4 wxL[${NL}];uniform vec4 wxH[2];float wxR(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float wxN(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(wxR(i),wxR(i+vec2(1,0)),f.x),mix(wxR(i+vec2(0,1)),wxR(i+vec2(1,1)),f.x),f.y);}\n#include <common>`;
+uniform vec2 wxQ;uniform vec4 wxW;uniform vec4 wxL[${NL}];uniform vec4 wxH[2];/* whole numbers, so every graphics card gives the same answer: sin() of large numbers does not, and then the noise breaks along the edges of its squares */float wxR(vec2 q){uvec2 u=uvec2(ivec2(floor(q+.5)));uint h=u.x*1597334677u^u.y*3812015801u;h=(h^(h>>15))*2246822519u;h=(h^(h>>13))*3266489917u;return float((h^(h>>16))>>8)*5.9604645e-8;}float wxN(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(wxR(i),wxR(i+vec2(1,0)),f.x),mix(wxR(i+vec2(0,1)),wxR(i+vec2(1,1)),f.x),f.y);}
+float wxS_(vec2 q,float k){return wxN(q*.9)*.075+wxN(q*3.7+3.)*.022+wxN(q*13.)*.0045*k;}
+#include <common>`;
   L.fragmentShader = L.fragmentShader.replace('#include <common>', head).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-  #if defined(USE_MAP) && !defined(USE_ALPHATEST)
+  #if defined(USE_MAP) && !defined(USE_ALPHATEST) && !defined(GROUND)
   { /* brick, plaster, tiles and stones stand out: the picture's own light and dark is read as height, close to the camera */
     vec2 ux=dFdx(vMapUv),uy=dFdy(vMapUv);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float vd=length(vViewPosition),near_=1.-smoothstep(18.,42.,vd);
-    if(wxQ.x>0.&&near_>0.){const vec3 L_=vec3(.3,.59,.11);float h0=dot(textureGrad(map,vMapUv,ux,uy).rgb,L_),hx=dot(textureGrad(map,vMapUv+ux,ux,uy).rgb,L_)-h0,hy=dot(textureGrad(map,vMapUv+uy,ux,uy).rgb,L_)-h0;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);vec3 g=sign(det)*(hx*r1+hy*r2)*RELIEF*near_;normal=normalize(abs(det)*normal-g);}
+    if(wxQ.x>0.){/* no branch on the distance: some cards drew black dashes along its edge */const vec3 L_=vec3(.3,.59,.11);float h0=dot(textureGrad(map,vMapUv,ux,uy).rgb,L_),hx=dot(textureGrad(map,vMapUv+ux,ux,uy).rgb,L_)-h0,hy=dot(textureGrad(map,vMapUv+uy,ux,uy).rgb,L_)-h0;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);vec3 g=sign(det)*(hx*r1+hy*r2)*RELIEF*near_;vec3 n_=abs(det)*normal-g;float q_=dot(n_,n_);if(q_>1e-20&&q_<1e20)normal=n_*inversesqrt(q_);}
   }
   #endif
   { vec3 wp=transpose(mat3(viewMatrix))*(-vViewPosition)+cameraPosition,wn=normalize(transpose(mat3(viewMatrix))*normal),base=diffuseColor.rgb;
@@ -31,7 +34,12 @@ uniform vec2 wxQ;uniform vec4 wxW;uniform vec4 wxL[${NL}];uniform vec4 wxH[2];fl
 #ifdef USE_ALPHATEST
 c*=.1;
 #endif
-diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.84,.90)*(.70+.42*n),c*.95);roughnessFactor=mix(roughnessFactor,.85,c);}
+vec3 sn_=vec3(.80,.84,.90)*(.70+.42*n);
+#ifndef USE_ALPHATEST
+      if(wxQ.x>0.){/* drifts and small bumps, bluish in the hollows, and now and then a crystal that catches the light */float vd=length(vViewPosition),k=1.-smoothstep(16.,48.,vd),k2=1.-smoothstep(5.,15.,vd);vec2 q=wp.xz;float h=wxS_(q,k2);vec2 g=vec2(wxS_(q+vec2(.03,0.),k2)-h,wxS_(q+vec2(0.,.03),k2)-h)/.03;vec3 nn=normal-mat3(viewMatrix)*vec3(g.x,0.,g.y)*k*min(c,1.)*1.5;normal=nn*inversesqrt(max(dot(nn,nn),1e-6));
+        sn_=mix(sn_,vec3(.86,.89,.94)*mix(vec3(.62,.75,.95),vec3(1.08,1.06,1.03),smoothstep(.025,.085,h)),k*.85);vec2 e=wp.xz*70.,ei=floor(e),ef=fract(e)-.5;float r=wxR(ei),s_=fract(r*91.7+dot(vViewPosition,vec3(1.9,2.7,1.3))*.35);totalEmissiveRadiance+=vec3(1.,.98,.94)*step(.982,r)*smoothstep(.93,1.,s_)*smoothstep(.45,.1,length(ef))*c*(1.-smoothstep(5.,13.,vd))*(1.-wxW.z)*1.6;}
+#endif
+diffuseColor.rgb=mix(diffuseColor.rgb,sn_,min(c,1.)*.95);roughnessFactor=mix(roughnessFactor,.85,min(c,1.));}
 #endif
     if(wxW.z>.01){vec3 add_=vec3(0.);for(int i=0;i<${NL};i++){vec3 d=wxL[i].xyz-wp;float q=dot(d,d);if(q<420.&&wxL[i].w>0.){float l=sqrt(q);add_+=vec3(1.,.54,.20)*1.25*wxL[i].w*(.25+.75*max(dot(wn,d/l),0.))/(1.+q*.15)*(1.-q/420.);}}
       if(wxH[1].w>0.){vec3 d=wp-wxH[0].xyz;float l=length(d);if(l<60.){float k=smoothstep(.86,.985,dot(d/l,wxH[1].xyz));add_+=vec3(1.,.93,.78)*k*wxH[1].w*(.3+.7*max(dot(wn,-d/l),0.))/(1.+l*l*.012)*(1.-l/60.);}}
@@ -40,6 +48,9 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.84,.90)*(.70+.42*n),c*.95);rough
         float on_=step(GLAS_RND,.42),lum_=dot(base,vec3(.3,.59,.11));totalEmissiveRadiance+=mix(vec3(1.,.55,.2),vec3(1.,.78,.5),fract(GLAS_RND*37.))*on_*(1.-smoothstep(.03,.26,lum_))*wxW.z*.8+base*vec3(1.,.66,.34)*on_*wxW.z*.22;
       #endif
     } }`); THREE.ShaderLib.physical.fragmentShader = L.fragmentShader; }
+/* a broken number (not a number, endless) in one pixel must never leave the material: glow and motion blur would smear it into black streaks. Read as bits, because compilers may throw a comparison away */
+export const BAD = 'bool bad_(vec3 c){uvec3 u=floatBitsToUint(c)&0x7f800000u;return u.x==0x7f800000u||u.y==0x7f800000u||u.z==0x7f800000u;}';
+{ const C = THREE.ShaderChunk, q = '#include <opaque_fragment>', L = THREE.ShaderLib.standard; if (!L.fragmentShader.includes(q)) throw Error('opaque_fragment'); L.fragmentShader = L.fragmentShader.replace('void main() {', BAD + '\nvoid main() {').replace(q, 'if (bad_(outgoingLight)) outgoingLight = bad_(diffuseColor.rgb) ? vec3(.2) : diffuseColor.rgb * .4; outgoingLight = clamp(outgoingLight, 0., 6e4);\n' + q); THREE.ShaderLib.physical.fragmentShader = L.fragmentShader; }
 /* potted plants are lit from above on both faces, otherwise half the bush is black and the other half pale */
 { const C = THREE.ShaderChunk, q = 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;'; if (!C.normal_fragment_begin.includes(q)) throw Error('normal_fragment_begin'); C.normal_fragment_begin = C.normal_fragment_begin.replace(q, '#ifdef UPP\nfloat faceDirection = 1.0;\n#else\n' + q + '\n#endif'); }
 /* two shadow maps: a sharp one close by and a coarse one for the whole town, faded into each other so that no edge is seen where the sharp one ends */
@@ -62,7 +73,7 @@ const HEMI = [[-14, C('#6f88cc')], [-4, C('#7480bd')], [2, C('#a89fb8')], [12, C
 export function makeSky({ renderer, scene, sun, hemi, lux, SUN, basis, lamps, snd, thunder, start = 16.6 }) {
   const WINTER = season(), WIN = WINTER, USE = WIN ? ['sno', 'sol', 'sno', 'moln', 'blast'] : ['sol', 'moln', 'regn', 'blast'], S = { h: start, kind: 'sol', left: WIN ? 70 : 200, cloud: .12, rain: 0, snow: 0, wind: .12, mist: 0, wet: 0, white: WIN ? .85 : 0, flash: 0, speed: 1 }; let bag = WIN ? ['blast', 'sno', 'moln', 'sno'] : ['regn', 'blast', 'moln'], envT = 0, stepT = 0, now = 0, lampT = 0; const day = new THREE.Vector3(), moon = new THREE.Vector3(), col = C('#fff'), tmp = C('#fff');
   /* rain, snow and leaves in the wind: a box of drops that follows the camera; the picture card moves them */
-  const N = matchMedia('(pointer:coarse)').matches ? 1500 : 3200, drops = () => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('q', new THREE.InstancedBufferAttribute(Float32Array.from({ length: N * 4 }, R), 4)); g.instanceCount = 0; return g; };
+  const N = light ? 1500 : 3200, drops = () => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('q', new THREE.InstancedBufferAttribute(Float32Array.from({ length: N * 4 }, R), 4)); g.instanceCount = 0; return g; };
   const U = { t: { value: 0 }, w: { value: new THREE.Vector3() }, c: { value: C('#fff') }, a: { value: 1 }, off: { value: new THREE.Vector3() } }, mk = (box, vs, fs) => { const m = new THREE.Mesh(drops(), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, uniforms: { ...U }, vertexShader: `attribute vec4 q;uniform float t;uniform vec3 w,off;varying vec2 k;varying float f;void main(){k=vec2(position.x,position.y);vec3 B=${box};${vs} vec3 e=p-cameraPosition;f=(1.-smoothstep(.35,.5,length(e/B)))*smoothstep(1.2,3.2,length(e));gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`, fragmentShader: `uniform vec3 c;uniform float a;varying vec2 k;varying float f;void main(){${fs}\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); m.frustumCulled = false; m.renderOrder = 1200; m.visible = false; scene.add(m); return m; };
   const wrapB = 'vec3 p=mod(o-cameraPosition+B*.5,B)+cameraPosition-B*.5;';
   const rain = mk('vec3(26.,16.,26.)', `vec3 V=vec3(w.x,-15.-q.w*4.,w.z);vec3 o=q.xyz*B+off*(.9+.2*q.w)+vec3(0.,V.y*t,0.);${wrapB}vec3 d=normalize(V),s=normalize(cross(d,p-cameraPosition));vec3 P=p+s*position.x*.007-d*position.y*(.45+.35*q.w);`, 'gl_FragColor=vec4(c,a*f*(1.-abs(k.x))*sin(k.y*3.14)*.42);');
@@ -73,7 +84,8 @@ export function makeSky({ renderer, scene, sun, hemi, lux, SUN, basis, lamps, sn
   S.pick = k => { k ||= NAMES[(NAMES.indexOf(S.kind) + 1) % NAMES.length]; const t = S.next(k); S.left = 420; S.quick = 5; if (k === 'regn') S.thaw = true; return t; };
   /* wind and rain are one noise buffer through two filters */
   let au; const sound = (v, w, dry) => { if (!au) { const [ac, out] = snd(); if (!ac) return; const b = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1; const line = (type, f, q) => { const s = ac.createBufferSource(), F = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; F.type = type; F.frequency.value = f; F.Q.value = q; g.gain.value = 0; s.connect(F).connect(g).connect(out); s.start(); return { F, g }; }; au = { ac, r: line('highpass', 1900, .3), w: line('bandpass', 320, .9) }; } const t = au.ac.currentTime; au.r.g.gain.setTargetAtTime(v * (dry ? .035 : .13), t, .4); au.r.F.frequency.setTargetAtTime(dry ? 500 : 1900, t, .4); au.w.g.gain.setTargetAtTime(w * w * (dry ? .1 : .34) * (.7 + .5 * sin(now * .7) * sin(now * .31)), t, .5); au.w.F.frequency.setTargetAtTime(240 + w * 260 + 130 * sin(now * .9), t, .5); };
-  S.tick = (dt, x, z, dry, car, far) => { now += dt; S.h = (S.h + dt * (cheat.fast ? 60 : 1) / 150) % 24; if ((S.left -= dt) < 0) S.next(); const real = dt; if (S.quick > 0) { S.quick -= dt; dt *= 9; }
+  let was; /* the whole change at once, also while the game is paused */ S.settle = () => { if (was) for (let i = 0; i < 60; i++) S.tick(.1, ...was); };
+  S.tick = (dt, x, z, dry, car, far) => { was = [x, z, dry, car, far]; now += dt; S.h = (S.h + dt * (cheat.fast ? 60 : 1) / 150) % 24; if ((S.left -= dt) < 0) S.next(); const real = dt; if (S.quick > 0) { S.quick -= dt; dt *= 9; }
     const K = KIND[S.kind], go = (k, v, T) => { S[k] += clamp(v - S[k], -dt / T, dt / T); }; go('cloud', K[1], 14); go('rain', S.cloud > .6 ? K[2] : 0, 12); go('snow', S.cloud > .6 ? K[3] : 0, 12); go('wind', K[4], 10); go('mist', K[5], 20);
     const WIN = WINTER && !S.thaw; if (S.rain > .1) S.wet = min(1, S.wet + dt * S.rain / 35); else S.wet = max(0, S.wet - dt / 160 * (S.snow > .2 ? .3 : 1)); if (S.snow > .1) S.white = min(1, S.white + dt * S.snow / 55); else if (!WIN || S.white > .8) S.white = max(WIN ? .8 : 0, S.white - dt / (S.rain > .3 ? S.thaw ? 9 : 35 : 110)); else S.white = min(.8, S.white + dt / 60); dt = real;
     const q = (S.h - 5) / 16, el = S.h > 5 && S.h < 21 ? sin(q * PI) * 50 : -sin(((S.h + 3) % 24) / 8 * PI) * 30, az = -1.1 + q * 3.3; { const e = el * PI / 180, a = 2.35 - az; day.set(cos(e) * sin(a), sin(e), cos(e) * cos(a)); const m = .62; moon.set(cos(m) * sin(2.2 + now * .0006), sin(m), cos(m) * cos(2.2 + now * .0006)); }
