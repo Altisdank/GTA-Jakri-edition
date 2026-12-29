@@ -116,3 +116,9 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 ## Idéer till senare (inte påbörjade)
 - Välj karaktär när spelet börjar: hur spelaren ser ut.
 - En påhittad klädaffär som man kan gå in i och byta kläder och utseende på sin karaktär.
+
+## Flyga, pilen och första uppdraget (mobilen 2026-12-29)
+- Flygfusk: man lyfter bara med Upp (X/mellanslag på dator). I luften styr blicken höjden, `G.pitch` till fots och `G.fp` i bil och på cykel (`X.air` i `fun.js`). Nära marken sjunker man ner, och landad är landad (`F.air`, `X.up`). Upp-knappen syns bara nära mark eller tak (`data-luft`). Test: `node landa.js`.
+- "Byt väder" finns bara i pausmenyn, öppet för alla. Fusklistan kräver koden.
+- Pilen (`GOALS`) går bara till Jakriborg, torget där spelet börjar.
+- Plan, första uppdraget: vid torget står en man som ber spelaren göra ett rån. Pilen leder till honom, sedan vidare till uppdraget. Inte byggt.
