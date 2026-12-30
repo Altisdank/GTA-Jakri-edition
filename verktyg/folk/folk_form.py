@@ -77,8 +77,9 @@ for i,y in enumerate(ys):
         t=q['t']
         if t[0][0]<=y<=t[-1][0]:
             o=q.get('o',FX); au=(mid[0][0]-o,mid[0][1]-o,ss[0],ss[1]) if mid and ss else (0,0,0,0); v=[float(np.interp(y,[r[0] for r in t],[au[k-1] if r[k] is None else r[k] for r in t])) for k in range(1,5)]; G=ell(o+v[0],o+v[1],v[2],v[3],q.get('n',2.2),q.get('m'))
-            if 'under' in q: G=np.minimum(G,np.interp(ZZ,*zip(*q['under']))-y)
+            if 'under' in q: u=np.interp(ZZ,*zip(*q['under']))-y; G=np.minimum(G,u)-q.get('thin',0)*np.clip(1-u/110,0,1)
             if 'over' in q: G=np.minimum(G,y-np.interp(ZZ,*zip(*q['over'])))   # only below this line (hair under a hat)
+            if 'melt' in q: a_=F[i].copy(); m_=np.clip(1-np.abs(a_-G)/q['melt'],0,1)**2*q['melt']/4; put(i,G,q['lab']); F[i]=np.maximum(F[i],np.maximum(a_,G)+m_); continue   # melt: no step where this meets what is under it
             put(i,G,q['lab'])
     # rings: rolls of fur around the neck. (x, z, half width, half depth, row at the front, row at the back, thickness, thinner within this far from the middle of the front, label)
     for c,z,a,b,yf,yb,q,gap,lab in S.get('rings',[]):

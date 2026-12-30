@@ -18,7 +18,7 @@ ab=align(A['front'],A['back'],250,1600); ar=align(A['left'],A['right'],250,1600)
 wb_,wr_=A['back'].shape[1],A['right'].shape[1]
 # the close-up: found in the front view, then fitted
 fr=A['front']; fc=A['face']; g=lambda a:cv2.cvtColor(np.where(a[...,3:]>128,a[...,:3],128).astype(np.uint8),cv2.COLOR_RGB2GRAY).astype(np.float32); y0,y1=max(20,S['face'].get('top',hd['ey']-60)),chin; T=g(fr)[y0:y1,int(FX-FW):int(FX+FW)]; best=(-1,)
-for k in np.arange(.38,.95,.01):
+for k in np.arange(S.get('facek',.38),.95,.01):
     q=cv2.resize(g(fc),None,fx=k,fy=k,interpolation=cv2.INTER_AREA)
     if q.shape[0]<=T.shape[0] or q.shape[1]<=T.shape[1]: continue
     r=cv2.matchTemplate(q,T,cv2.TM_CCOEFF_NORMED); _,m,_,l=cv2.minMaxLoc(r)
@@ -99,11 +99,14 @@ def plates(k,dx,dy):
 SP={'left':plates('left',0,0),'right':plates('right',ar[1],ar[2])}; HR=np.roll(np.roll(np.pad(A['right'][:,::-1],((0,0),(60,60),(0,0))),hr[1],1),hr[2],0)[:,60:]; HR=wipe(HR,'side','right'); HRa=HR; HR=fill(HR,HR[...,3]>128)
 def nohud(a,rule='hairskin',e=6,low=40):   # side picture for the hair: skin next to it is painted over with hair (hairskin: a rule for r, g, b)
     if rule not in S: return fill(a,a[...,3]>128)
-    c=cv2.GaussianBlur(a[...,:3],(0,0),1).astype(float); m=S[rule](c[...,0],c[...,1],c[...,2]); m[chin+low:]=0; m=N.binary_dilation(N.binary_opening(m,iterations=2),iterations=e); return fill(a,(a[...,3]>128)&~m,2)
+    c=cv2.GaussianBlur(a[...,:3],(0,0),1).astype(float); m=S[rule](c[...,0],c[...,1],c[...,2]); m[chin+S.get('hairlow',low):]=0; m=N.binary_dilation(N.binary_opening(m,iterations=2),iterations=e); return fill(a,(a[...,3]>128)&~m,2)
 HS={'left':nohud(wipe(A['left'],'side','left')),'right':nohud(HRa)}
 KS={'left':nohud(wipe(A['left'],'side','left'),'cloth',4,110),'right':nohud(HRa,'cloth',4,110)}; bk=A['back']; Bk=fill(bk,bk[...,3]>128); B_=smp(Bk,wb_-1-(px-ab[1]),py-ab[2]); Bk2=nohud(bk,'cloth',4,60); B2=smp(Bk2,wb_-1-(px-ab[1]),py-ab[2]); m=np.isin(lb,(TRUNK,DRAPE))&(py<chin+60); B_[m]=B2[m]; top_=np.clip((chin+30-py)/40,0,1)[:,None]; B_=B_*(1-top_)+np.where(m[:,None],smp(Bk2,wb_-1-(px-hb[1]),py-hb[2]),smp(Bk,wb_-1-(px-hb[1]),py-hb[2]))*top_
 Fl=smp(fill(fr,fr[...,3]>128),px,py); fx_,fy_=fxy(px,py); Fh=smp(fcf,fx_,fy_); inn=(fx_>2)&(fy_>2)&(fx_<fc.shape[1]-3)&(fy_<fc.shape[0]-3); mh=smp(fcw,fx_,fy_,cv2.INTER_LINEAR)*inn*np.clip((S.get('faceto',chin+150)-py)/60,0,1); mh=np.where((py<chin+12)&inn&(np.abs(px-FX)<hd.get('inw',95)),np.maximum(mh,(smp(cv2.GaussianBlur(fcm.astype(np.float32),(0,0),3),fx_,fy_,cv2.INTER_LINEAR)>.6)*np.clip((chin+12-py)/14,0,1)),mh)
 mh=np.where(np.isin(lb,(ARM,TAIL,PACK)),0,mh)[:,None]; Fr=Fl*(1-mh)+Fh*mh
+
+if S.get('hairfb'):   # plaits: the white between them and the neck is not hair
+    m=(lb==HAIR)&(py>S['hairfb']); B_[m]=smp(nohud(bk),wb_-1-(px[m]-hb[1]),py[m]-hb[2]); Fr[m]=smp(nohud(fr),px[m],py[m])
 isarm=np.isin(lb,(ARM,HAND,THUMB)); lft=p[:,0]>0; head=py<chin+(60 if S['name'] in('dunjacka','kappa') else 25)
 Sd=np.zeros_like(Fr); plates_r=SP['right'][0]
 for k,sel in(('left',lft),('right',~lft)):
@@ -116,6 +119,7 @@ def surf(V): m=np.stack([np.bincount(_i,V[:,j]) for j in range(V.shape[1])],1)/_
 # how much of each view: after the direction of the surface
 qs=surf(q); qs/=np.maximum(np.linalg.norm(qs,axis=1,keepdims=True),1e-6); qr=q; q=np.where(np.isin(lb,(TRUNK,ARM,LEG,PACK,SHOE))[:,None],qs,q); hz=np.maximum(np.hypot(q[:,0],q[:,2]),.05); up=np.abs(q[:,1])>.75; hz=np.where(up,1,hz); wf=np.clip(q[:,2]/hz,0,1); wb=np.clip(-q[:,2]/hz,0,1); ws=np.clip(np.abs(q[:,0]/hz)*np.cos(yw)+np.where(up,0,q[:,2]/hz)*np.sin(yw),0,1)*S.get('sidew',.95)
 fz=(lb==HEAD)&(py>hd['hw'][0][0])&(py<chin+4)&(p[:,2]>Z0-hd['zear']-4); li=np.interp(py,*zip(*S['lim'])); ad=np.abs(px-FX)
+if 'cheek' in S: m=fz&(py>S['cheek'])&(ad<np.interp(py,*zip(*hd['hw']))+4); x_=FX+np.sign(px[m]-FX)*np.minimum(ad[m],li[m]*.92); c_=np.clip((py[m]-S['cheek'])/40,0,1)[:,None]; Sd[m]=Sd[m]*(1-c_)+smp(fcf,*fxy(x_,py[m]))*c_
 if S.get('seam',1):   # where the front picture ends and the side picture begins: the path down the cheek where the two agree best
     for g in(lft,~lft):
         m=fz&g; w0=int(S.get('seamw',16)); r0,r1=int(py[m].min()),int(py[m].max())+1; o=np.round(ad-li).astype(int); mm=m&(np.abs(o)<=w0); ix=((py[mm]-r0).astype(int),o[mm]+w0); E=np.zeros((r1-r0,2*w0+1)); Nn=E.copy(); np.add.at(E,ix,np.abs(Fr[mm]-Sd[mm]).sum(1)); np.add.at(Nn,ix,1); E=N.gaussian_filter(E,(1.5,1.2))/np.maximum(N.gaussian_filter(Nn,(1.5,1.2)),1e-3); E=np.where(N.gaussian_filter(Nn,(1.5,1.2))<.02,60,E)+np.abs(np.arange(-w0,w0+1))*S.get('seamk',.6)
@@ -152,7 +156,7 @@ def light(f,want):
     import heapq
     key=np.round(P,2); _,wid=np.unique(key,axis=0,return_inverse=True); wid=wid.ravel(); F=[list(t) for t in f]; m=wid.max()+1; Fs=[set() for _ in range(m)]
     for i,t in enumerate(F): [Fs[wid[v]].add(i) for v in t]
-    X=np.zeros((m,3)); X[wid]=P; hdw=np.where(1660-X[:,1]<chin,2.2,1.); ar3=np.linalg.norm(np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]),axis=1).sum(); d1,d2=uv[f[:,1]]-uv[f[:,0]],uv[f[:,2]]-uv[f[:,0]]; us=np.sqrt(ar3/np.abs(d1[:,0]*d2[:,1]-d1[:,1]*d2[:,0]).sum())
+    X=np.zeros((m,3)); X[wid]=P; hdw=np.where(1660-X[:,1]<chin,2.2,1.); hdw=np.where(1660-X[:,1]<S['crown']['y'][0]-8,40.,hdw) if 'crown' in S else hdw; ar3=np.linalg.norm(np.cross(P[f[:,1]]-P[f[:,0]],P[f[:,2]]-P[f[:,0]]),axis=1).sum(); d1,d2=uv[f[:,1]]-uv[f[:,0]],uv[f[:,2]]-uv[f[:,0]]; us=np.sqrt(ar3/np.abs(d1[:,0]*d2[:,1]-d1[:,1]*d2[:,0]).sum())
     X5=np.c_[P,uv*us,np.ones(len(P))]; Q=np.zeros((m,4,4)); Q5=np.zeros((len(P),6,6)); wu=S.get('lightuv',1.)   # the shape, and the shape together with the picture's place (keeps the picture from sliding)
     for t in F:
         a,b,c=[X[wid[v]] for v in t]; k=np.cross(b-a,c-a); ar=np.linalg.norm(k)
@@ -201,7 +205,7 @@ def light(f,want):
         dead.add(a); Q[b]+=Q[a]
         for x in nb(b): heapq.heappush(H,(cost(b,x),b,x)); heapq.heappush(H,(cost(x,b),x,b))
     return np.array([t for t in F if t])
-f2=light(f,1500); K=np.load('skin.npz'); s=float(K['s']); q8=lambda a,t,k:np.clip(np.round(a*k),np.iinfo(t).min,np.iinfo(t).max).astype(t).tobytes()
+f2=light(f,S.get('light',1500)); K=np.load('skin.npz'); s=float(K['s']); q8=lambda a,t,k:np.clip(np.round(a*k),np.iinfo(t).min,np.iinfo(t).max).astype(t).tobytes()
 H=np.zeros(32,np.float32); H[:24]=K['J'].ravel(); H[24]=P[:,1].max()*s if 'hipy' not in S else 2*(1660-S['hipy'])*s; H[25]=K['ang']
 o=struct.pack('<IIII',len(P),f.size,f2.size,32)+H.astype('<f4').tobytes()+q8(P*s,np.int16,16000)+q8(uv,np.uint16,65535)+f.astype(np.uint16).tobytes()+f2.astype(np.uint16).tobytes()+q8(n,np.int8,127)+K['b'].astype(np.uint8).tobytes()+K['w'][:,:2].astype(np.uint8).tobytes()
 os.makedirs(OUT+'/img',exist_ok=True); b=OUT+'/fo_'+S['name']+'.bin'; w=OUT+'/img/fo_'+S['name']+'.webp'; open(b,'wb').write(o); Image.open('atlas.png').save(w,quality=S.get('q',80),method=6); print(S['name'],'points',len(P),'tri',len(f),'light',len(f2),'bytes',len(o),os.path.getsize(w),len(o)+os.path.getsize(w))
