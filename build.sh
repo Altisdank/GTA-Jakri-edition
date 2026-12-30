@@ -4,7 +4,7 @@
 set -euo pipefail
 src=$(cd "$1" && pwd); out=$(realpath -m "$2"); cd "$src"
 [ -f package.json ] || npm init -y >/dev/null
-[ -d node_modules/three ] && [ -d node_modules/esbuild ] || npm i three@0.170.0 esbuild@0.24.0 --silent
+[ -d node_modules/three ] && [ -d node_modules/esbuild ] && [ -d node_modules/peerjs ] || npm i three@0.170.0 esbuild@0.24.0 peerjs@1.5.5 --silent
 npx esbuild main.js --bundle --minify --format=esm --loader:.json=json --loader:.glb=dataurl --loader:.bin=binary --outfile=.bundle.js --log-level=warning
 python3 - "$out" "${3:-}" <<'P'
 import sys,json,base64,glob,os,io
