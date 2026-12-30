@@ -45,7 +45,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,sn_,min(c,1.)*.95);roughnessFactor=mix(rou
       if(wxH[1].w>0.){vec3 d=wp-wxH[0].xyz;float l=length(d);if(l<60.){float k=smoothstep(.86,.985,dot(d/l,wxH[1].xyz));add_+=vec3(1.,.93,.78)*k*wxH[1].w*(.3+.7*max(dot(wn,-d/l),0.))/(1.+l*l*.012)*(1.-l/60.);}}
       totalEmissiveRadiance+=diffuseColor.rgb*add_*wxW.z;
       #ifdef GLAS
-        float on_=step(GLAS_RND,.42),lum_=dot(base,vec3(.3,.59,.11));totalEmissiveRadiance+=mix(vec3(1.,.55,.2),vec3(1.,.78,.5),fract(GLAS_RND*37.))*on_*(1.-smoothstep(.03,.26,lum_))*wxW.z*.8+base*vec3(1.,.66,.34)*on_*wxW.z*.22;
+        #ifndef GLAS_MASK
+        #define GLAS_MASK 1.
+        #endif
+        float on_=step(GLAS_RND,.42)*GLAS_MASK,lum_=dot(base,vec3(.3,.59,.11));totalEmissiveRadiance+=mix(vec3(1.,.55,.2),vec3(1.,.78,.5),fract(GLAS_RND*37.))*on_*(1.-smoothstep(.03,.26,lum_))*wxW.z*.8+base*vec3(1.,.66,.34)*on_*wxW.z*.22;
       #endif
     } }`); THREE.ShaderLib.physical.fragmentShader = L.fragmentShader; }
 /* a broken number (not a number, endless) in one pixel must never leave the material: glow and motion blur would smear it into black streaks. Read as bits, because compilers may throw a comparison away */

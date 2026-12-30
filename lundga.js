@@ -7,7 +7,7 @@ put(-29.6,162,.42);W('mittenbron från perrong 2/3 till gatan',[[-30,150],[-31.9
 put(-95,133,0);W('mittenbron från väster ner till perrong 6',[[-90,132],[-73,130],[-65.6,129.3],[-65.4,133],[-63.5,154]]);
 put(-120,-77,0);W('norra bron från Kristallen till perrong 4/5',[[-112,-73],[-85,-61.5],[-67.6,-61.5],[-67.6,-57],[-67.2,-34]]);
 put(-40,126,7);T.K.KeyW=1;G.yaw=0;for(let i=0;i<120;i++){G.yaw=0;T.sim(1/30,true)}T.K.KeyW=0;out.push('räcket: '+at()+(F.y>6?' ok':' FEL föll'));
-put(3.2,350,0);W('från hallens baksida till perrong 1',[[1,312],[-.6,294],[-2.4,274],[-4,262]]);out.push('text på perrong 1: '+(G.near&&G.near.t));
+put(26,322,0);W('ut från stationen till Bantorget',[[38,335],[46,440],[62,452],[80,466],[108,478]]);put(28,290,0);W('mot tunnelhuset',[[12,287]]);put(38,262,0);W('mot bussen',[[30,262]]);put(3.2,350,0);W('från hallens baksida till perrong 1',[[1,312],[-.6,294],[-2.4,274],[-4,262]]);out.push('text på perrong 1: '+(G.near&&G.near.t));
 T.frame(1/60);const m=T.Shop.lund.lines;out.push('tåg: '+m.length+' '+m.map(t=>t.w.filter(w=>w.b.visible).length+' vagnar, '+Math.round(t.d)+' av '+Math.round(t.l)));
 {const w=T.life.folk.filter(f=>!f.off&&T.Shop.lund.floor(f.x,f.z,1)>.3);out.push('folk på perrongerna: '+w.length)}
 {let lo=9;m[0].w[2].b.updateMatrixWorld(true);m[0].w[2].b.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.position||o.isInstancedMesh)return;const P=o.geometry.attributes.position,v=o.position.clone();for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);lo=Math.min(lo,v.y)}});out.push('hjulens underkant: '+lo.toFixed(3))}

@@ -30,7 +30,7 @@ for n, g in {'1': '1', '23': '23', '45': '45', '6': '6'}.items():
 for k in ['334180482', '334180484', '334180485', '334180475', '334180477', '334180500']: out['tak'].append(poly(k))
 G = json.load(open(HUS)); L = [(G['NR'] + i, c(p), k) for i, k, p in G['PO']] + [(i, (x, z), k) for i, x, z, l, d, a, k in G['B']]
 def find(k, r=2.5): m = c(poly(k)); b = min(L, key=lambda l: math.dist(l[1], m)); return b[0] if math.dist(b[1], m) < r else None
-OWN = {'ratt': '454264026', 'kristall': '177916042', 'vast12': '87900442', 'vast14': '87900444', 'vast': '97574148', 'gods': '540759431', 'rese': '540759429', 'tull': '39440938', 'kyrka': '88251559'}
+OWN = {'ratt': '454264026', 'kristall': '177916042', 'vast12': '87900442', 'vast14': '87900444', 'vast': '97574148', 'gods': '540759431', 'rese': '540759429', 'tull': '39440938', 'kyrka': '88251559', 'nergang': '97559711', 'glashus': '97562111'}
 for k, (q, t) in way.items():
     if t.get('name') == 'Grand Hotel' and 'building' in t: OWN['grand'] = k
 for n, k in OWN.items():
