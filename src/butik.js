@@ -20,7 +20,7 @@ export function step(ox, oz, X, Z) { const [px, pz] = loc(ox, oz), [x, z] = loc(
 export const near = F => { if (!O || !shop.on) return null; const [x, z] = loc(F.x, F.z); return Folk.till(x, z) ? { t: 'Råna kassan', go: Folk.start } : null; };
 export const { people, knock, scare, link } = Folk; 
 /* whoever walks at the door goes in, and out again the same way (the film in dorr.js). For a moment afterwards it does nothing, so nobody is thrown back and forth */
-export const through = F => { if (!O || shop.lock > 0 || F.y > .5 || F.y < -.5) return null; const [x, z] = loc(F.x, F.z), v = -F.vx * s - F.vz * c, side = abs(F.vx * c - F.vz * s), at = abs(z - DOOR[1]) < .95 && abs(v) > max(.3, side); return !at ? null : shop.on ? x < PL.x0 + 1.5 && v < 0 ? { shop: 0, a: shop.door.a } : null : x > YD[0] - .7 && x < YD[0] + 1.6 && v > 0 ? { shop: 1, a: Math.atan2(-s, -c) } : null; };
+/* `wx`, `wz`: where the player wants to go; sliding along the frame there is no speed inwards, but the wish is enough */ export const through = (F, wx = 0, wz = 0) => { if (!O || shop.lock > 0 || F.y > .5 || F.y < -.5) return null; const [x, z] = loc(F.x, F.z), X = F.vx + wx, Z = F.vz + wz, v = -X * s - Z * c, side = abs(X * c - Z * s), at = abs(z - DOOR[1]) < (shop.on ? .95 : 1.25) && abs(v) > max(.3, side); return !at ? null : shop.on ? x < PL.x0 + 1.5 && v < 0 ? { shop: 0, a: shop.door.a } : null : x > YD[0] - .7 && x < YD[0] + 1.6 && v > 0 ? { shop: 1, a: Math.atan2(-s, -c) } : null; };
 /* the glass stands open at once on the side somebody has just come to */
 export const swing = () => { shop.on ? extra.tick(9, PL.x0, DOOR[1], Folk.by) : slide?.(9, 1); }; export { Folk };
 /* somebody who ends up elsewhere (respawn, a cheat) is out again */
