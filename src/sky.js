@@ -2,6 +2,7 @@
 import { light } from './latt.js';
 import * as THREE from 'three';
 import { cheat } from './cheat.js';
+import * as Under from './lundtunnel.js';
 const { sin, cos, min, max, abs, exp, PI, hypot, floor, random: R } = Math, clamp = (x, a, b) => min(b, max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 /* shared by every lit material: [snow on the ground, wet, night, time], [lamps: x y z strength] and the player's headlights */
 export const SW = new Float32Array(2), FINE = new Float32Array(2);   // FINE[0]: relief in walls and ground, for computers that manage it
@@ -101,7 +102,7 @@ export function makeSky({ renderer, scene, sun, hemi, lux, SUN, basis, lamps, sn
     mix3(col, FOG, el).lerp(tmp.copy(S.snow > .3 ? WHITE : GREY).multiplyScalar(.05 + .95 * (1 - night)), sm(.4, 1, S.cloud) * .85); scene.fog.color.copy(col); if (S.mist > .02) { scene.fog.near *= 1 - .75 * S.mist; scene.fog.far *= 1 - .55 * S.mist; }
     scene.environmentIntensity = .1 + .5 * (1 - night) * (.6 + .4 * ov); scene.environmentIntensity += (.55 - scene.environmentIntensity) * S.in; lux.weather({ day, moon, night, cloud: S.cloud, fog: col, ov, el, flash: S.flash, wind: S.wind, t: now, wet: S.wet, snow: S.white, inn: S.in, sunc: sun.color });
     if ((envT -= dt * (cheat.fast ? 8 : 1)) < 0) { envT = 14; lux.env(); }
-    wx.white = S.white; wx.snow = S.snow; wx.wet = max(0, S.wet - S.white); if (pools.m) { pools.m.opacity = sm(.3, .9, wx.wet) * .8; pools.m.visible = pools.m.opacity > .01; } W[0] = dry ? 0 : S.white; W[1] = dry ? 0 : S.wet; W[2] = dark; W[3] = now;
+    wx.white = S.white; wx.snow = S.snow; wx.wet = max(0, S.wet - S.white); if (pools.m) { pools.m.opacity = sm(.3, .9, wx.wet) * .8; pools.m.visible = pools.m.opacity > .01; } { const in_ = dry && !Under.here(x, z); /* from the subway one looks out at the snow */ W[0] = in_ ? 0 : S.white; W[1] = in_ ? 0 : S.wet; } W[2] = dark; W[3] = now;
     if ((lampT -= dt) < 0) { lampT = .3; const L = lamps().map(p => [hypot(p[0] - x, p[2] - z), p]).sort((a, b) => a[0] - b[0]); for (let i = 0; i < NL; i++) { const e = L[i]; if (e) LP.set([e[1][0], e[1][1], e[1][2], 2.6 * sm(60, 42, e[0])], i * 4); else LP[i * 4 + 3] = 0; } }
     if (car) { const s = sin(car.a), c = cos(car.a); HL.set([car.x + s * 2.2, .75 + (car.fy || 0), car.z + c * 2.2, 0, s * .985, -.13, c * .985, 22]); } else HL[7] = 0;
     /* gusts */

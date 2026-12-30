@@ -5,6 +5,7 @@ import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { tex } from './world.js';
 import * as Shop from './butik.js';
 import { PLAN, out, loc, TURN, room } from './hansa.js';
+import * as Under from './lundtunnel.js';
 const { E, ST, UP1, CE, CW, HALF, FL1, FL2, LX, link, loft, flats } = PLAN, { min, max, abs, hypot, cos, sin, PI, exp } = Math;
 let sd = 977; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, pick = a => a[r() * a.length | 0];
 
@@ -23,10 +24,10 @@ export const inLift = (X, Z) => { const [x, z] = loc(X, Z); return Math.abs(x - 
 export const doors = []; flats.forEach((f, i) => { f.i = i; f.y1 = f.y + (f.attic ? 2.15 : f.y ? 2.65 : 2.5); const z0 = f.z + .14; f.z0 = z0; f.z1 = f.attic ? -2.2 : -.35; cell_(f.x0 + .09, f.x1 - .09, z0, f.z1, f.y, f.y1); const d = { x: f.d, z: f.z, y: f.y, open: 0, to: 0, f }; doors.push(d); cell_(f.d - .47, f.d + .47, f.z - .08, z0 + .08, f.y, f.y + 2.1, () => d.open > .55); });
 /* the room at a local spot for somebody whose feet are at y: the highest floor that is not above the knees */
 const at = (x, z, y) => { let b = null, h = -9; for (const c of cells) if (x >= c.x0 && x <= c.x1 && z >= c.z0 && z <= c.z1 && (!c.on || c.on())) { const f = c.f(x, z); if (f <= y + .6 && f > h && y < f + 2.9) { b = c; h = f; } } return b && { c: b, f: h, top: b === cabin ? lift.y + 2.1 : b.top }; };
-export const cell = (X, Z, y = 0) => { if (Shop.shop.on) return Shop.cell(X, Z, y); if (abs(X - 90) > 60 || abs(Z + 70) > 50) return null; const [x, z] = loc(X, Z); if (z > 0 || z < -10.6) return null; const c = at(x, z, max(0, y)); return c && { f: c.f, top: c.top, in: z < -2.5 }; };
+export const cell = (X, Z, y = 0) => { if (Shop.shop.on) return Shop.cell(X, Z, y); if (Under.here(X, Z)) return Under.cell(X, Z, y); if (abs(X - 90) > 60 || abs(Z + 70) > 50) return null; const [x, z] = loc(X, Z); if (z > 0 || z < -10.6) return null; const c = at(x, z, max(0, y)); return c && { f: c.f, top: c.top, in: z < -2.5 }; };
 /* one step indoors for a person of radius R; returns the allowed place */
 const R = .21, DIR = [...Array(8)].map((_, i) => [cos(i * PI / 4) * R, sin(i * PI / 4) * R]), fits = (x, z, y) => { for (const [a, b] of [[0, 0], ...DIR]) { const c = at(x + a, z + b, y); if (!c || abs(c.f - y) > .62) return false; } for (const s of solid) if (y > s.y - .5 && y < s.y + 1.2 && x > s.x0 - R && x < s.x1 + R && z > s.z0 - R && z < s.z1 + R) return false; return true; };
-export function step(ox, oz, X, Z, y) { if (Shop.shop.on) return Shop.step(ox, oz, X, Z); const [px, pz] = loc(ox, oz), [x, z] = loc(X, Z); if (fits(x, z, y)) return [X, Z, 0]; if (fits(x, pz, y)) return [...out(x, pz), 1]; if (fits(px, z, y)) return [...out(px, z), 1]; if (fits(px, pz, y)) return [ox, oz, 1]; const c = at(x, z, y); if (c && abs(c.f - y) < .62) return [X, Z, 0]; /* squeezed in: slide to the closest free spot */ for (let q = .1; q < 1.6; q += .1) for (const [a, b] of DIR) { const u = px + a / R * q, v = pz + b / R * q; if (fits(u, v, y)) return [...out(px + (u - px) * min(1, .05 / q), pz + (v - pz) * min(1, .05 / q)), 1]; } return [ox, oz, 1]; }
+export function step(ox, oz, X, Z, y) { if (Shop.shop.on) return Shop.step(ox, oz, X, Z); if (Under.here(ox, oz)) return Under.step(ox, oz, X, Z, y); const [px, pz] = loc(ox, oz), [x, z] = loc(X, Z); if (fits(x, z, y)) return [X, Z, 0]; if (fits(x, pz, y)) return [...out(x, pz), 1]; if (fits(px, z, y)) return [...out(px, z), 1]; if (fits(px, pz, y)) return [ox, oz, 1]; const c = at(x, z, y); if (c && abs(c.f - y) < .62) return [X, Z, 0]; /* squeezed in: slide to the closest free spot */ for (let q = .1; q < 1.6; q += .1) for (const [a, b] of DIR) { const u = px + a / R * q, v = pz + b / R * q; if (fits(u, v, y)) return [...out(px + (u - px) * min(1, .05 / q), pz + (v - pz) * min(1, .05 / q)), 1]; } return [ox, oz, 1]; }
 
 /* ---- what can be used from here: a door, the lift, the hatch to the roof ---- */
 export const HATCH = { in: [loft[0] + .5, -9.75, FL2], out: [E - 4.5, -9.4] };

@@ -9,7 +9,7 @@ import { pic, sheet, photo } from './canv.js';
 import * as Land from './land.js';
 import { LC as ST } from './land.js';
 import { lay } from './mark.js';
-import * as Spar from './lundspar.js';
+import * as Spar from './lundspar.js'; import * as Under from './lundtunnel.js';
 export const { floor, keep } = Spar;
 const { min, max, abs, hypot, sin, cos, atan2, PI } = Math, C = cos(ST.a), S = sin(ST.a);
 export const loc = (X, Z) => { const a = X - ST.x, b = Z - ST.z; return [a * C - b * S, a * S + b * C]; }, out = (x, z) => [ST.x + x * C + z * S, ST.z - x * S + z * C], face = (dx, dz) => atan2(dx * C + dz * S, dz * C - dx * S);
@@ -140,4 +140,4 @@ function lineTick(dt, n) { for (const t of LINE) { if (n > 1000 || ride.on) { if
 export function link(g, l, world) { G = g; life = l; G.W_ = world; const r = way(); if (!r || !l.wagon) return; parked = new THREE.Group(); for (let i = 0; i < 4; i++) { const b = l.wagon('paga', i ? i === 3 ? -1 : 0 : 1, i === 1, i === 3), [x, z, a] = onPath(r.p, r.at + (1.5 - i) * 18.65); b.position.set(x, 2.433, z); b.rotation.y = a; b.visible = true; parked.add(b); Spar.solid.push([x - Spar.OX, z - Spar.OZ, 1.5, 9.1, a]); } scene_.add(parked);
   for (const [k, side, dir, kind, n, top, stop, d0] of [['45', 1, 1, 'ore', 6, 19, 260, .52], ['45', 0, -1, 'paga', 4, 17, 90, .15]]) { const z = 60, e = Spar.edgeOf(k, z), p = Spar.track(e[side] + (side ? 1.7 : -1.7), z, -400, 500); if (p.length < 60) continue; const L = len(p), D = q => { let d = 0; for (let i = 1; i < p.length && p[i][1] < q + Spar.OZ; i++) d += hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return d; }; LINE.push({ p, l: L, dir, w: wag(kind, n), v: top, top, stop: D(stop), d: d0 * L, wait: 0, held: 0 }); } }
 export const lines = LINE;
-export function build(scene) { scene_ = scene; if (!pic('lc_hus')) return; outside(scene); insideRooms(scene); Spar.build(scene); lay((x, z) => Spar.platform(x, z) ? Spar.PH : 0); }
+export function build(scene) { scene_ = scene; if (!pic('lc_hus')) return; outside(scene); insideRooms(scene); Spar.build(scene); lay((x, z) => Under.low(x, z) ?? (Spar.platform(x, z) ? Spar.PH : 0)); }
