@@ -201,3 +201,7 @@ Användaren vill vänta med mer bygge tills användningsgränsen har återställ
 - `src/stad.js`: livet i Lund. Folk och bilar från Jakriborg lånas ut till gatorna runt spelaren när man är inom 1,7 km från centrum och lämnas tillbaka efter 2,3 km. Nio av dem cyklar (`act` 9 i `folkben.js`).
 - Test: `node lundtest.js <html> <bildmapp> [ute] [rum] [tag] [stad]`, `node lundbil.js <html>`, `node lundnara.js <html> <bildmapp> [klockslag]`.
 - Kvar: Saluhallen, bokhandel, klädaffär, personal och gäster inne på stationen.
+- `src/lundspar.js` och `src/lundspar.json`: spåren, perrongerna, broarna och husen runt Lund C efter kartan. Datan görs av `karta/lundc.py` (OpenStreetMap). Eget läge: meter öster (x) och söder (z) om `OX, OZ`. `skip` = hus som ritas här i stället för i `land.js`, `bort` = hus som inte ska finnas (tak och hissar på perrongerna), `f` = antal våningar. `floor` och `keep` gör att man kan gå på perronger, trappor och broar.
+- Efter foto: tingsrätten, mittenbrons bågar, de gröna ramarna över spåren, taken, lamporna och skyltarna. Efter kartan och beskrivningar, men utan foto: Kristallen, Klosterkyrkan, Grand Hotel, Godsmagasinet, Tullkammaren, Västra station och spårvagnen. De behöver jämföras med riktiga bilder.
+- Test: `node lundga.js <html>` går i trappor och på broar, `node lundvy.js <html> <bildmapp> all [klockslag]` tar bilder från fasta platser.
+- Kvar: gångtunneln (Rydes undergång) är stängd, bussar vid Bangatan.

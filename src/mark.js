@@ -1,6 +1,7 @@
 // How high the ground really is under the feet: setts lie at 0, slabs at .05, pavements at .11. Surveyed once from the finished town into a picture of half metre squares (one byte each, 1 mm steps from 0).
-const X0 = -200, Z0 = -200, Q = 2, W = 1230, H = 1190; let map = null;
-export const mark = (x, z) => { if (!map) return .06; const i = (x - X0) * Q | 0, k = (z - Z0) * Q | 0; return i < 0 || k < 0 || i >= W || k >= H ? .06 : map[k * W + i] / 1000; };
+const X0 = -200, Z0 = -200, Q = 2, W = 1230, H = 1190; let map = null, over = null;
+/* another place may have its own floor (the platforms in Lund) */ export const lay = f => over = f;
+export const mark = (x, z) => { if (over && x > 3000) { const q = over(x, z); if (q) return q; } if (!map) return .06; const i = (x - X0) * Q | 0, k = (z - Z0) * Q | 0; return i < 0 || k < 0 || i >= W || k >= H ? .06 : map[k * W + i] / 1000; };
 /* only big level pieces count: no props, no kerb stones on edge, nothing see-through */
 export function survey(scene) { const m = new Uint8Array(W * H); scene.updateMatrixWorld(true); const p = new Float32Array(9);
   scene.traverseVisible(o => { const g = o.geometry; if (!o.isMesh || o.isInstancedMesh || g.isInstancedBufferGeometry || !g.attributes.position || [].concat(o.material)[0].transparent) return; const P = g.attributes.position, I = g.index, e = o.matrixWorld.elements; if (P.isInterleavedBufferAttribute) return; g.boundingBox || g.computeBoundingBox(); if (e[5] > .999 && g.boundingBox.min.y + e[13] > .2 || g.boundingBox.max.y + e[13] < -.01) return; const A = P.array, n = I ? I.count : P.count, ix = I && I.array;
