@@ -13,8 +13,8 @@ let bad = 0; const ok = (n, v, x = '') => { if (!v) bad++; console.log(v ? 'ok  
   ok('arrow to the man', /Mannen på torget/.test(s.arrow), s.arrow); ok('he stands free', !s.pos[0], JSON.stringify([s.pos, 'cars', s.cars, 'folk', s.walk])); ok('he is out of the traffic', s.cars > 2.5); await snap('0start');
   s = await ev(() => { const T = twin, me = T.me, M = T.Upp.MAN; Object.assign(me, { x: M.x + 9, z: M.z + .3, a: M.a + Math.PI, v: 4 }); T.K.KeyW = 1; run(.1); for (let i = 0; i < 100 && !T.Upp.M.on; i++) run(.05); const f = T.life.folk.find(f => f.skum); return { ...st(), key: T.K.KeyW, knocked: f.m }; });
   ok('riding up starts the talk', s.on && s.mode === 'foot' && !s.knocked && !s.key, s.text); ok('his first line', s.text.includes('Kom, jag har en sak att berätta.')); await ev(() => run(1)); await snap('1kom');
-  if (!phone) { await p.keyboard.press('Space'); s = await ev(() => st()); } else { await p.touchscreen.tap(200, 120); s = await ev(() => st()); } ok('skip a line', s.n === 3, s.text); await ev(() => run(1)); await snap('2val');
-  s = await ev(() => { run(8); return st(); }); ok('he waits for an answer', s.n === 3);
+  if (!phone) { await p.keyboard.press('Space'); s = await ev(() => st()); } else { await p.touchscreen.tap(200, 120); s = await ev(() => st()); } ok('skip the film', s.n === 4 && !(await ev(() => document.querySelector('#film video'))), s.text); await ev(() => run(1)); await snap('2val');
+  s = await ev(() => { run(8); return st(); }); ok('he waits for an answer', s.n === 4);
   s = await pick(1, 'mouse'); ok('ask what is in it', s.text.includes('Vad får jag'), s.text); await ev(() => run(.5)); await snap('3du'); s = await till('varenda krona'); ok('he answers', s.n === 3, s.text);
   s = await pick(1, 'arrow'); s = await till('Lund'); ok('and about the police', s.n === 3, s.text);
   s = await pick(2, 'key'); s = await ev(() => { run(8); return st(); }); ok('no thanks ends it', !s.on && s.step === 'mot', s.arrow);
