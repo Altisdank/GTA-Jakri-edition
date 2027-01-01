@@ -1,7 +1,7 @@
 # Lundbilder till TAF
 
-22 bilder till rum man kan gå in i. **Alla är gjorda i Gemini.** Ingen är från ChatGPT: gränsen för bilder var nådd där, så det blev inga.
-**Lund C är med** och komplett i dagens utseende.
+23 bilder till rum man kan gå in i. 22 är gjorda i Gemini och en i ChatGPT (fönsterväggen).
+**Lund C är med** i dagens utseende. Dörrväggen, golvet och taket saknas.
 
 Bilderna är AI-gjorda efter beskrivningar i ord. Inga foton har laddats upp. Skyltarna är tomma med flit, inga riktiga märken. Rum och väggar är 1248 x 832, varuarken 1024 x 1024.
 A = rummet från ena hållet, B = från andra hållet, C = platt framifrån, D = 16 saker i rutnät 4 x 4.
@@ -13,6 +13,7 @@ A = rummet från ena hållet, B = från andra hållet, C = platt framifrån, D =
 | `lund-c-b-rum.jpeg` | Hallen från andra hållet. Nästan en spegelbild av A | Gemini | Samma som A, och hur den sidan ser ut |
 | `lund-c-c-kafefasad.jpeg` | Kaféets båge och glasdörrar framifrån | Gemini | Möbler och hyllor innanför, mönstret upptill |
 | `lund-c-c-kiosk.jpeg` | Kioskens glasvägg framifrån | Gemini | Hela kiosken: plats, disk och varor |
+| `lund-c-c-fonstervagg.png` | Väggen med tre bågfönster framifrån, tom | ChatGPT | Bladmönstret, måtten och kaklets bredd |
 | `lund-c-d-saker.jpeg` | Biljettautomat, klocka, bänk, resväska och andra saker | Gemini | Alla sakers utseende |
 
 ## Saluhallen
