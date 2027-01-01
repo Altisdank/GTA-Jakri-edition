@@ -40,7 +40,7 @@ De bygger inte på någon riktig butik i Lund.
 | `kafe-a-rum.jpeg` | Kafé i korsvirkeshus från entrén, blå disk | Gemini | Allt |
 | `kafe-b-rum.jpeg` | Samma kafé från andra hållet | Gemini | Allt |
 | `kafe-c-disk.jpeg` | Den blå disken framifrån med kakmonter, espressomaskin och tomma skyltar | ChatGPT | Allt |
-| `kafe-c-vagg.jpeg` | Korsvirkesvägg med fönster och hylla. Träet är ljusare än i rumsbilderna | ChatGPT | Allt |
+| `kafe-c-vagg.jpeg` | Korsvirkesvägg med fönster och hylla. Träet är mörkat i efterhand så det liknar balkarna i rumsbilderna | ChatGPT | Allt |
 | `kafe-d-varor.jpeg` | Kaffe, bullar, tårta, smörgåsar och andra varor | ChatGPT | Allt |
 | `kladaffar-a-rum.jpeg` | Klädaffär från entrén, ställningar och provrum | Gemini | Allt |
 | `kladaffar-b-rum.jpeg` | Samma klädaffär mot dörren | Gemini | Allt |
