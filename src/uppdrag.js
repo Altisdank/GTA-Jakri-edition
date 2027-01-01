@@ -6,6 +6,7 @@ import { places } from './land.js';
 import { cheat } from './cheat.js';
 import { talk, hush } from './mun.js';
 import { ride } from './resa.js';
+import { show } from './ikon.js';
 import clip from './film/uppdrag1.mp4';
 const { sin, cos, tan, atan, atan2, hypot, min, max, PI } = Math;
 /* tuning: where he stands and looks, how close you come before he speaks (m), how fast you may pass (m/s), how far off before he speaks again */
@@ -59,7 +60,7 @@ function end(to) { M.on = false; box.hidden = true; delete document.body.dataset
 function stars() { const pl = G.pl, W = G.W; if (cheat.calm) return; if (M.step === 'lund') { const o = shop.door || { x: 0, z: 0 }; if (!away && (ride.t ? ride.t.dir < 0 && ride.t.v > 3 : hypot(pl.x - o.x, pl.z - o.z) > OUT)) away = 1;
     W.heat = away ? min(3, max(1, 1 + 2 * (hypot(pl.x - LUND[0], pl.z - LUND[1]) - TOWN) / (hypot(o.x - LUND[0], o.z - LUND[1]) - TOWN))) : 3; } else if (tail) { if (!ride.t || W.heat <= 0) tail = 0; else { W.heat = max(W.heat, 1); W.calm = 0; } } }
 
-export function tick(dt, I) { if (!man) return;
+export function tick(dt, I) { if (!man) return; /* the sign over his head while he has the job to give */ if (M.mark) show(M.mark, M.step === 'mot' && !M.on && !man.off, man.x, (man.y || 0) + 1.85 * (man.h || 1), man.z, performance.now() / 1000);
   if (M.on) { t += dt; I.steer = I.pedal = I.gas = I.brk = I.push = I.jump = I.up = I.down = I.sprint = 0; if (act === SKUM) man.a = MAN.a; act.man.gest = who === 'm' && (!act.man.q || act.man.q.said) /* his hands rest when he waits for an answer */ ? node.wide ? 1 : 8 : 0; if (reel?.paused && !reel.ended && reel.currentTime) reel.play().catch(cut); if (!node.pick && t > (reel ? 14 : 1.3 + text.length * .06)) next(); /* the stars keep to their rule while one talks */ stars(); return; }
   const pl = G.pl, W = G.W, out_ = G.dead > 0 || G.busted > 0;
   /* caught or knocked out: back to the man */
