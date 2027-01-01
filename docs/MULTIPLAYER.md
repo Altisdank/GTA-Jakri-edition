@@ -22,9 +22,10 @@ The file can also be opened from disk, `ut/jakriborg.html?rum=jakri&server=ws://
 | `--port` | port | 8787 |
 | `--host` | address to listen on; `0.0.0.0` lets others on the same network in | `127.0.0.1`, this computer only |
 | `--file` | the built game to serve at `/` | `ut/jakriborg.html` |
+| `--mobil` | the phone build to serve at `/mobil` | `mobil.html` beside the game file |
 | `--origin` | extra web addresses, comma between, whose pages may connect. Pages from this computer and from the server's own address written as numbers always may | none |
 
-A phone on the same Wi-Fi: build, start with `--host 0.0.0.0`, open `http://<the computer's address>:8787/?rum=jakri` on the phone. Windows asks about the firewall; that is for the owner to answer.
+A phone on the same Wi-Fi: build the phone build too (`bash build.sh src ut/mobil.html mobil`), start with `--host 0.0.0.0`, open `http://<the computer's address>:8787/mobil?rum=jakri` on the phone. The computer and the phone build meet in the same room. Windows asks about the firewall; that is for the owner to answer.
 
 ## In the game
 
