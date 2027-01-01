@@ -19,6 +19,9 @@ const DOMO = [[-17.7, 36.5], [-4.2, 36.5], [-4.2, 37.6], [4.2, 37.6], [4.2, 36.5
 const HOTO = [[-25.8, -16.5], [25.8, -16.5], [25.8, 4.3], [-25.8, 4.3]];
 export const outline = () => DOMO.map(([u, v]) => world(P, S, u, v)), hotelOutline = () => HOTO.map(([u, v]) => world(H, HS, u, v));
 export const HOTEL_AT = [H.x, H.z];
+/* the verandas: tables in the glazed restaurant rooms either side of the entrance (model x 7..22, z 0..4, floor 1.35 m up), two seats each, a few left empty */
+const TABLES = [9.2, 12.9, 16.6, 20].flatMap(x => [[-x, 2.9], [x, 2.9]]), FLOOR = 1.35;
+export const guests = () => TABLES.flatMap(([u, v], n) => [[u - .6, v, Math.PI / 2], [u + .6, v, -Math.PI / 2]].filter((_, k) => (n * 2 + k) % 7 !== 3).map(([a, b, al]) => { const [x, z] = world(H, HS, a, b); return [x, z, H.t + al, FLOOR * HS]; }));
 export const domTop = (X, Z) => { const [u, v] = loc(P, S, X, Z); return (abs(u) > 6 && v > 24.9 ? 55.9 : 22.7) * S; }, hotelTop = () => 21.7 * HS;
 
 /* ---- inside the cathedral: rooms are boxes [u0, u1, v0, v1, floor, ceiling, indoors] in model units; the floor may be a slope ---- */
@@ -70,7 +73,11 @@ export async function make(scene) {
   const g = new THREE.Group(); g.position.set(P.x, .05, P.z); g.rotation.y = P.t; g.scale.setScalar(S); dress(a, true); dress(b, false); g.add(a, b); scene.add(g); ute = a; inne = b;
   if (ready()) { giant = makeFinn(); giant.g.position.set(...FINN); g.add(giant.g); rest(); nun = makeNun(); nun.g.position.set(NUN[0], -4.9, NUN[1]); g.add(nun.g); }
   lamp = new THREE.PointLight('#ffb070', 8, 11 * S, 1.8); lamp.position.set(0, -3.4, -27.5); lamp.visible = false; g.add(lamp);   // a warm light in the crypt, on only down there
-  hotel = new THREE.LOD(); dress(c, true); dress(d, true); hotel.addLevel(c, 0).addLevel(d, 140); hotel.position.set(H.x, .02, H.z); hotel.rotation.y = H.t; hotel.scale.setScalar(HS); scene.add(hotel); }
+  hotel = new THREE.LOD(); dress(c, true); dress(d, true); hotel.addLevel(c, 0).addLevel(d, 140); hotel.position.set(H.x, .02, H.z); hotel.rotation.y = H.t; hotel.scale.setScalar(HS); scene.add(hotel);
+  { const wood = new THREE.MeshStandardMaterial({ color: '#4a2a1a', roughness: .7 }), cloth = new THREE.MeshStandardMaterial({ color: '#f1ece2', roughness: .9 }), top = new THREE.CylinderGeometry(.42, .42, .04, 16), leg = new THREE.CylinderGeometry(.05, .05, .72, 6), seat = new THREE.BoxGeometry(.42, .05, .42), back = new THREE.BoxGeometry(.42, .5, .04), T = new THREE.Group();
+    for (const [u, v] of TABLES) { const t = new THREE.Mesh(top, cloth), l = new THREE.Mesh(leg, wood); t.position.set(u, FLOOR + .74, v); l.position.set(u, FLOOR + .37, v); T.add(t, l);
+      for (const k of [-1, 1]) { const c = new THREE.Mesh(seat, wood), b = new THREE.Mesh(back, wood); c.position.set(u + k * .62, FLOOR + .45, v); b.position.set(u + k * .84, FLOOR + .7, v); b.rotation.y = Math.PI / 2; T.add(c, b); } }
+    T.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); c.add(T); } }   // tables and chairs in the near model only
 let last = 0, dim = 0; export const gloom = () => dim;
 export function tick(x, z, y) { if (!ute) return; const now = performance.now() / 1e3, dt = min(.1, now - last), d = hypot(x - P.cx, z - P.cz); last = now; dim += ((d < 45 && y < -1.5 ? 1 : 0) - dim) * min(1, dt * 3); if (dim < .01) dim = 0; if (lamp) lamp.intensity = 8 * (.82 + .1 * sin(now * 9.1) * sin(now * 4.3) + .08 * sin(now * 23));   // candle flicker if (giant && finn.t >= 0) { const [u, v] = loc(P, S, x, z); wake(dt, u, v); }
   if (nun && d < 45 && y < -1.5) { const [u, v] = loc(P, S, x, z), a = atan2(u - NUN[0], v - NUN[1]), k = Math.abs(a) < 2.2 ? max(-.75, min(.75, a)) : 0, T = now; nun.neck.rotation.y += (k - nun.neck.rotation.y) * (1 - Math.exp(-dt * 2.2)); nun.neck.rotation.z = .1 + .012 * sin(T * .7); nun.g.scale.y = 1 + .0025 * sin(T * 1.5); }   // she lets her head follow you, and breathes
