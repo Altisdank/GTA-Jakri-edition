@@ -15,14 +15,14 @@ node server/taf-server.js
 
 Open `http://127.0.0.1:8787/?rum=jakri&namn=Ett` in one window and the same with `namn=Tva` in another. The name of the room is up to you (letters, digits, `-`, `_`, at most 32); those who write the same name meet.
 
-The file can also be opened from disk: `ut/jakriborg.html?rum=jakri&server=ws://127.0.0.1:8787`.
+The file can also be opened from disk, `ut/jakriborg.html?rum=jakri&server=ws://127.0.0.1:8787`, if the server is started with `--origin null`. A browser says `null` for a page from disk, but also for a hidden frame on any web site, so it is off from the start.
 
 | Option | Meaning | Default |
 |---|---|---|
 | `--port` | port | 8787 |
 | `--host` | address to listen on; `0.0.0.0` lets others on the same network in | `127.0.0.1`, this computer only |
 | `--file` | the built game to serve at `/` | `ut/jakriborg.html` |
-| `--origin` | extra web addresses, comma between, whose pages may connect | none |
+| `--origin` | extra web addresses, comma between, whose pages may connect. Pages from this computer and from the server's own address written as numbers always may | none |
 
 A phone on the same Wi-Fi: build, start with `--host 0.0.0.0`, open `http://<the computer's address>:8787/?rum=jakri` on the phone. Windows asks about the firewall; that is for the owner to answer.
 
@@ -51,7 +51,7 @@ Stable numbers: a car is its index in `life.cars` and a walker its index in `lif
 
 - A lost line: the game goes on alone and tries again by itself. The seat is held for 10 seconds.
 - Reload: same player, same place, but out of the car. Id and a secret key lie in `sessionStorage`, so two tabs are two players.
-- A player who has gone is forgotten after 10 minutes, and so is an empty room. Nothing is saved on disk: a restart of the server empties all rooms.
+- A player who has gone is forgotten after 10 minutes, and so is an empty room. Nothing is saved on disk: a restart of the server empties all rooms, and every event that was under way is then told to the game once more with `phase: 0`.
 - A late player gets players, cars, seats, clock and events in the first message. Events keep the phase and the start time they have, nothing starts over.
 
 ## Shared events, for the night, the giant and whatever comes next
@@ -69,11 +69,12 @@ const t = (G.net.now() - G.net.get('natt').start) / 1000;  // seconds into the p
 - A change gets through only if the phase you name is the present one. So everybody may try, and it happens once.
 - Place things from `start`, never from when the message came: a late player then sees the same moment.
 - `G.net.hour()` is the shared hour. `G.net.host` is true for one player (and always when alone): let only that one decide random things, and put the result in `data`.
+- `event` gives false when somebody else was first, when the line is down and when the server finds the event impossible. So ask again later if it still matters, from the phase `G.net.get(id)` shows.
 - Text in `data` comes from another player. Never put it in `innerHTML`.
 
 ## Safety
 
-The server checks type, range, size (8 kB) and rate (60 messages a second) of everything and builds its own message from it. It refuses pages from other web sites, more than 8 players per room, 50 rooms and 100 connections. Names are stripped to letters, digits and `. _ -`, 16 characters, and are only drawn with `fillText` and `textContent`. There is no chat.
+The server checks type, range, size (8 kB) and rate (60 messages a second) of everything and builds its own message from it. It refuses pages from other web sites (also through a frame without an address or a name pointed at this computer), more than 8 players per room, 50 rooms and 100 connections. Names are stripped to letters, digits and `. _ -`, 16 characters, and are only drawn with `fillText` and `textContent`. There is no chat.
 
 A player's own place is trusted, so somebody with a changed client can jump around. That is acceptable among friends, not in an open game.
 
@@ -92,6 +93,6 @@ Price and supplier are not looked up here. A hosting account costs money or need
 
 - People who are knocked down, broken furniture and fences, wrecked cars and blasted walls: each sees their own.
 - Police chase each player by themselves; the other does not see the police cars.
-- Players cannot hurt each other, and shots are not seen by the other.
+- Players cannot hurt each other, and shots and the pistol out of the car window are not seen by the other. Whoever rides along cannot draw a weapon.
 - Inside a house or the shop you are seen at the door or at the same coordinates, without the room.
 - The player's figure is the ordinary one in another jacket. The picture Ref-11 with the intended figures is not among the files.

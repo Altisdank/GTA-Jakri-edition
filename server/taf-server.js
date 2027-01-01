@@ -75,8 +75,8 @@ function makeRooms() {
 
 function start({ port = 8787, host = '127.0.0.1', file, origins = [] } = {}) {
   const G = makeRooms(), open = new Set(), page = file || [path.join(__dirname, '../ut/jakriborg.html'), path.join(__dirname, '../jakriborg.html')].find(f => fs.existsSync(f));
-  /* a page on some other site must not be able to talk to a server on this computer. The page's own address counts only as a number: a name can be pointed here by a stranger */
-  const may = req => { const o = req.headers.origin; if (!o || o === 'file://' || origins.includes(o)) return true; try { const u = new URL(o); return ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) || u.host === req.headers.host && net.isIP(u.hostname.replace(/^\[|\]$/g, '')) > 0; } catch { return false; } };
+  /* a page on some other site must not be able to talk to a server on this computer. The page's own address counts only as a number: a name can be pointed here by a stranger. A page from disk says 'null', and so does a hidden frame on any site: --origin null lets both in */
+  const may = req => { const o = req.headers.origin; if (!o || origins.includes(o)) return true; try { const u = new URL(o); return ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) || u.host === req.headers.host && net.isIP(u.hostname.replace(/^\[|\]$/g, '')) > 0; } catch { return false; } };
   const srv = http.createServer((req, res) => { const p = req.url.split('?')[0]; if (req.method !== 'GET' || p !== '/' || !page) { res.writeHead(404); return res.end('Not found'); } res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }); fs.createReadStream(page).on('error', () => res.destroy()).pipe(res); });
   srv.on('upgrade', (req, sock) => { sock.on('error', () => {}); if (!may(req) || open.size >= CONNS) return sock.end('HTTP/1.1 403 Forbidden\r\n\r\n'); const ws = upgrade(req, sock, G.text, w => { open.delete(w); G.gone(w); }); if (ws && ws.send) { open.add(ws); setTimeout(() => { if (!ws.p) ws.close(1008, 'hello'); }, 5000).unref(); } });
   const t1 = setInterval(G.tick, 1000), t2 = setInterval(() => { for (const w of open) w.ping(); }, 5000);
