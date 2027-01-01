@@ -91,8 +91,8 @@ def plates(k,dx,dy):
         hf=(src-cv2.GaussianBlur(src,(0,0),3))[~hm&m].std(); body[hm]+=(cv2.GaussianBlur(np.random.default_rng(1).normal(0,1,body.shape[:2]).astype(np.float32),(0,0),.9)*2.2*min(hf,6))[hm][:,None]*.6
         for w in S.get('cover',[]):   # with 'up': plain cloth drawn upwards from below the thing
             if w[0]==k and len(w)>5: y0,y1=w[1],w[2]; c=cv2.GaussianBlur(body[y1+8:y1+70].mean(0,keepdims=True),(0,0),9); q_=hm[y0:y1]; g=(body[y0:y1]*0+c); g+=(body[y1+8:y1+70]-cv2.GaussianBlur(body[y1+8:y1+70],(0,0),6))[np.abs((np.arange(y1-y0)[::-1])%122-61).clip(0,61)]; body[y0:y1][q_]=g[q_]
-    for y0,y1,z0_,z1_,s0,s1 in S.get('patch',[]):   # a piece hidden behind the hand, repeated from beside it (rows, columns, source columns)
-        t=(np.arange(z1_-z0_)[::-1])%(2*(s1-s0)); t=np.where(t>=s1-s0,2*(s1-s0)-1-t,t); body[y0:y1,z0_:z1_]=body[y0:y1,s0+t]
+    for y0,y1,z0_,z1_,s0,s1,*rw in S.get('patch',[]):   # a piece hidden behind the hand, repeated from beside it (rows, columns, source columns, and source rows when it comes from further down)
+        t=(np.arange(z1_-z0_)[::-1])%(2*(s1-s0)); t=np.where(t>=s1-s0,2*(s1-s0)-1-t,t); yy=np.arange(y0,y1) if not rw else rw[0]+np.abs((np.arange(y0,y1)-y1)%(2*(rw[1]-rw[0]))-(rw[1]-rw[0])); body[y0:y1,z0_:z1_]=body[yy][:,s0+t]
     if 'stripe' in S: y0,y1,r0,z0_,z1_=S['stripe']; body[y0:y1,z0_:z1_]=a[np.maximum(np.arange(y0,y1),r0),z0_:z1_,:3]   # stripes hidden behind the hand go on upwards from row r0
     if 'keep' in S:   # below the armpit the side of the body is the sleeve's cloth, from this column backwards
         K=S['keep']; Y=np.arange(1680); g=np.arange(h)[None]>=np.interp(Y,*zip(*K))[:,None]; g&=((Y>=K[0][0])&(Y<=K[-1][0]))[:,None]; body[g&m]=fill(a,m)[g&m]

@@ -200,5 +200,6 @@ Användaren vill vänta med mer bygge tills användningsgränsen har återställ
 
 ## Kungabarnen, uppdragsgivaren och munnarna (version 3)
 - Prinsen, prinsessan och mannen på torget är egna figurer: `fo_prins`, `fo_prinsessa`, `fo_skum` (`.bin` i `src`, `.webp` i `src/img`, hör alltid ihop två och två). De bakas med `verktyg/folk`. Kronan görs aldrig lättare på håll, då faller den i bitar.
+- Mannen på tåget heter `hjarup` (`fo_hjarup`, `who('hjarup')` ger hans nummer). Sitter han på ett säte: `act` 9 i folkben.js och `q.seat` = sätets höjd + .17 m, delat med `h`. Han pratar med `talk()` ur mun.js som alla andra; guldtanden syns när munnen är öppen.
 - Munnarna: `src/mun.js`. `talk(f, text)` låter vem som helst med mjuk kropp säga en text, `hush(f)` stänger munnen. Bokstäverna blir form 0 till 4 i `q.mun`. Pratbubblorna (`say` i `main.js`) och uppdragens repliker går redan dit. Ny figur: läs av ögon och mun med `verktyg/folk/ansikten.py` och fyll i `EYES` (`folkkropp.js`) och `MOUTHS` (`mun.js`).
 - Barnen kan aldrig skadas. Nya faror ska läggas till i `figurer.js`. Test: `node figurer.js <fil> [phone] [pics]`.
