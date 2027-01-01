@@ -43,12 +43,14 @@ export const cell = (X, Z, y = 0) => { if (!near_(X, Z)) return null; const [u, 
 export function step(ox, oz, X, Z, y) { if (!cell(ox, oz, y)) return null; const yl = y / S, [pu, pv] = loc(P, S, ox, oz), [u, v] = loc(P, S, X, Z), W = (a, b) => world(P, S, a, b);
   if (fits(u, v, yl)) return [X, Z, 0]; if (fits(u, pv, yl)) return [...W(u, pv), 1]; if (fits(pu, v, yl)) return [...W(pu, v), 1]; return [ox, oz, 1]; }
 /* down into the crypt beside the choir steps, and up again */
-const DOWN = [[-8.2, -13.4], [7.3, -17.6]], UP = [[-4.7, -17.1], [4.7, -17.1]];
+const DOWN = [[-8.2, -13.4], [7.3, -17.6]], UP = [[-4.7, -17.1], [4.7, -17.1]], ALTAR = [0, -29.7], BELOW = [4.1, -26.7];   // and by the high altar, down to the crypt below it
 export function near(F) { if (!near_(F.x, F.z)) return null; const [u, v] = loc(P, S, F.x, F.z), yl = F.y / S, go = (q, f) => () => { const [x, z] = world(P, S, q[0], q[1]); Object.assign(F, { x, z, y: f * S, vx: 0, vz: 0, vy: 0 }); };
-  for (let i = 0; i < 2; i++) { if (abs(yl) < .6 && hypot(u - DOWN[i][0], v - DOWN[i][1]) < 1.5) return { t: 'Gå ner i kryptan', go: go(UP[i], -4.9) };
-    if (abs(yl + 4.9) < .6 && hypot(u - UP[i][0], v - UP[i][1]) < 1.5) return { t: 'Gå upp ur kryptan', go: go(DOWN[i], 0) }; }
+  for (let i = 0; i < 2; i++) { if (abs(yl) < .6 && hypot(u - DOWN[i][0], v - DOWN[i][1]) < 2.6) return { t: 'Gå ner i kryptan', go: go(UP[i], -4.9) };
+    if (abs(yl + 4.9) < .6 && hypot(u - UP[i][0], v - UP[i][1]) < 2) return { t: 'Gå upp ur kryptan', go: go(DOWN[i], 0) }; }
+  if (abs(yl - 3) < .6 && abs(u) < 4.6 && v < -28.6 && v > -31.1) return { t: 'Gå ner i kryptan', go: go(BELOW, -4.9) };
+  if (abs(yl + 4.9) < .6 && hypot(u - BELOW[0], v - BELOW[1]) < 1.6) return { t: 'Gå upp till altaret', go: go(ALTAR, 3) };
   if (abs(yl) < .6 && abs(u) < 2.2 && v > 37.6 && v < 40.5) return { t: 'Gå in i kyrkan', go: go([0, 31], 0) };   // the west doors stay shut; E takes you through
-  if (abs(yl) < .6 && abs(u) < 2 && v > 30 && v < 33.6) return { t: 'Gå ut', go: go([0, 40.2], 0) };
+  if (abs(yl) < .6 && abs(u) < 4 && v > 27.5 && v < 33.6) return { t: 'Gå ut', go: go([0, 40.2], 0) };
   if (giant && finn.t < 0 && abs(yl + 4.9) < .6 && hypot(u - FINN[0], v - FINN[2]) < 2.2) return { t: 'Peta på Finn', go: () => { finn.t = 0; } }; return null; }
 
 /* ---- the models ---- */
