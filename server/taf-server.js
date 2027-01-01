@@ -4,7 +4,7 @@
 // Whatever a client sends is checked here (size, type, range, rate) and built anew before it goes to anybody else.
 'use strict';
 const http = require('http'), net = require('net'), fs = require('fs'), path = require('path'), { createHash, randomBytes } = require('crypto');
-const VERSION = 1, MOST = 8, ROOMS = 50, CONNS = 100, GRACE = 10e3, KEEP = 600e3, BIG = 8192, RATE = 60, BURST = 120, EVENTS = 32;
+const VERSION = 1, MOST = 4 /* players in a room (the owner's number) */, ROOMS = 50, CONNS = 100, GRACE = 10e3, KEEP = 600e3, BIG = 8192, RATE = 60, BURST = 120, EVENTS = 32;
 const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi, int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, ID = /^[a-z0-9_-]{1,32}$/i;
 const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(v => num(v, -1e5, 1e5)), spot = (x, y, z, a) => num(x, -2e4, 2e4) && num(y, -60, 600) && num(z, -2e4, 2e4) && num(a, -1e5, 1e5);
 /* modes: 0 on foot, 1 bicycle, 2 driving, 3 riding along, 4 falling; how many numbers each one brings */

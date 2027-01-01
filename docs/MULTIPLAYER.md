@@ -13,6 +13,8 @@ bash build.sh src ut/jakriborg.html
 node server/taf-server.js
 ```
 
+At most four players in a room. The fifth gets the note "Rummet är fullt" and plays alone; when somebody has left, the next one gets in.
+
 Open `http://127.0.0.1:8787/?rum=jakri&namn=Ett` in one window and the same with `namn=Tva` in another. The name of the room is up to you (letters, digits, `-`, `_`, at most 32); those who write the same name meet.
 
 The file can also be opened from disk, `ut/jakriborg.html?rum=jakri&server=ws://127.0.0.1:8787`, if the server is started with `--origin null`. A browser says `null` for a page from disk, but also for a hidden frame on any web site, so it is off from the start.
