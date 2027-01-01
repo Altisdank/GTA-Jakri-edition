@@ -9,4 +9,4 @@ services:
     healthCheckPath: /
     envVars:
       - key: ORIGIN
-        value: https://altisdank.github.io
+        value: https://altisdank.com,https://altisdank.github.io
