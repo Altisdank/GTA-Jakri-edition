@@ -1,5 +1,6 @@
 // The skeleton of the town's people: reads a figure (fo_<name>.bin) and turns the old loose limbs (one matrix each, made in life.js and kunder.js) into the bones of a soft body.
 // The limbs only give directions; the lengths are the figure's own, and the lower foot is set on the ground. No three.js in here.
+import { chew } from './mun.js';
 export const BONES = 14;
 export function read(raw) { const dv = new DataView(raw.buffer, raw.byteOffset), [n, k, k2, nj] = [0, 4, 8, 12].map(o => dv.getUint32(o, true)); let o = 16; const take = (T, m) => { const a = new T(raw.slice(o, o + m * T.BYTES_PER_ELEMENT).buffer); o += m * T.BYTES_PER_ELEMENT; return a; };
   const J = take(Float32Array, nj), P = Float32Array.from(take(Int16Array, n * 3), v => v / 16000), U = Float32Array.from(take(Uint16Array, n * 2), v => v / 65535), I = take(Uint16Array, k), I2 = take(Uint16Array, k2), N = Float32Array.from(take(Int8Array, n * 3), v => v / 127), B = take(Uint8Array, n * 3), w = take(Uint8Array, n * 2), W = new Float32Array(n * 3);
@@ -44,7 +45,7 @@ export const rate = (v, h = 1) => { const run = sm(2, 3.4, v); return 2 * PI * m
 /* S: how much somebody sits (0 to 1), seat: how high the hip is then */
 export const state = () => ({ S: 0, seat: 0, x: 0, y: 0, z: 0, a: 0, h: 1, ph: 0, v: 0, now: 0, i: 0, act: 0, arm: [0, 0], pu: 0, look: 0, nod: 0, head: 1, sv: 0, A: null, L: 0, N: 0 });
 /* once per picture: the parts that take a moment to change */
-export function settle(q, dt) { const k = 1 - exp(-dt * 7), e = 1 - exp(-dt * 16), g = 1 - exp(-dt * 4.5); q.sv += (q.v - q.sv) * k; q.L += (q.look - q.L) * g; q.N += (q.nod - q.N) * g; q.S += ((q.seat && q.act === 5 ? 1 : 0) - q.S) * k; if (q.S < .002) q.S = 0; const T = arms(q), A = q.A ||= Float32Array.from(T); for (let i = 0; i < 8; i++) A[i] += (T[i] - A[i]) * e; }
+export function settle(q, dt) { chew(q, dt); const k = 1 - exp(-dt * 7), e = 1 - exp(-dt * 16), g = 1 - exp(-dt * 4.5); q.sv += (q.v - q.sv) * k; q.L += (q.look - q.L) * g; q.N += (q.nod - q.N) * g; q.S += ((q.seat && q.act === 5 ? 1 : 0) - q.S) * k; if (q.S < .002) q.S = 0; const T = arms(q), A = q.A ||= Float32Array.from(T); for (let i = 0; i < 8; i++) A[i] += (T[i] - A[i]) * e; }
 const AT = new Float32Array(8), un = (q, s) => { const u = (q.ph - PI / 2) / (2 * PI) + (s < 0 ? .5 : 0); return u - Math.floor(u); };
 /* per arm: forward swing, bend of the elbow, how far out, how closed the hand is */
 function arms(q) { const v = q.sv, run = sm(2, 3.4, v), w = sm(.05, .5, v), t = q.now, i = q.i; for (const j of [0, 1]) { const s = j ? -1 : 1, o = j * 4, c = -cos(2 * PI * un(q, s) - .25), amp = mix(.16 + .2 * min(1.6, v), .62, run) * w; let a = c * amp + mix(.03, -.12, run) + (1 - w) * sin(t * .7 + i * 2 + j) * .025, b = mix(.2 + (i % 5) * .03 + w * (.1 + .2 * max(0, c)), 1.55 + .3 * c, run), u = run * .12, g = mix(.35, 1.15, run); const m = q.arm[j], act = q.act;

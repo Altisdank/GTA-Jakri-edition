@@ -62,7 +62,7 @@ def wipe(a,*v):
     for w in S.get('wipe',[]):
         if w[0] in v: y0,y1,x0,x1=w[1:]; k=np.zeros(a.shape[:2],np.uint8); k[y0:y1,x0:x1]=1; b=a[...,:3].copy(); b[a[...,3]<128]=0; a[...,:3]=np.where((k>0)[...,None],cv2.inpaint(fill(a,a[...,3]>128,1).astype(np.uint8),k,5,cv2.INPAINT_TELEA),a[...,:3])
     return a
-A['front']=wipe(A['front'],'front'); A['back']=wipe(A['back'],'back')
+fr=A['front']=wipe(A['front'],'front'); A['back']=wipe(A['back'],'back')
 # side plates: one with the arm alone, one where the arm is painted over with the cloth next to it
 def plates(k,dx,dy):
     a=A[k]; 
@@ -119,7 +119,7 @@ def surf(V): m=np.stack([np.bincount(_i,V[:,j]) for j in range(V.shape[1])],1)/_
 # how much of each view: after the direction of the surface
 qs=surf(q); qs/=np.maximum(np.linalg.norm(qs,axis=1,keepdims=True),1e-6); qr=q; q=np.where(np.isin(lb,(TRUNK,ARM,LEG,PACK,SHOE))[:,None],qs,q); hz=np.maximum(np.hypot(q[:,0],q[:,2]),.05); up=np.abs(q[:,1])>.75; hz=np.where(up,1,hz); wf=np.clip(q[:,2]/hz,0,1); wb=np.clip(-q[:,2]/hz,0,1); ws=np.clip(np.abs(q[:,0]/hz)*np.cos(yw)+np.where(up,0,q[:,2]/hz)*np.sin(yw),0,1)*S.get('sidew',.95)
 fz=(lb==HEAD)&(py>hd['hw'][0][0])&(py<chin+4)&(p[:,2]>Z0-hd['zear']-4); li=np.interp(py,*zip(*S['lim'])); ad=np.abs(px-FX)
-if 'cheek' in S: m=fz&(py>S['cheek'])&(ad<np.interp(py,*zip(*hd['hw']))+4); x_=FX+np.sign(px[m]-FX)*np.minimum(ad[m],li[m]*.92); c_=np.clip((py[m]-S['cheek'])/40,0,1)[:,None]; Sd[m]=Sd[m]*(1-c_)+smp(fcf,*fxy(x_,py[m]))*c_
+if 'cheek' in S: m=fz&(py>S['cheek'])&(ad<np.interp(py,*zip(*hd['hw']))+4); x_=FX+np.sign(px[m]-FX)*np.minimum(ad[m],li[m]*.92); c_=np.clip((py[m]-S['cheek'])/40,0,1)[:,None]; Sd[m]=Sd[m]*(1-c_)+smp(cv2.GaussianBlur(fcf,(0,0),14),*fxy(x_,py[m]))*c_
 if S.get('seam',1):   # where the front picture ends and the side picture begins: the path down the cheek where the two agree best
     for g in(lft,~lft):
         m=fz&g; w0=int(S.get('seamw',16)); r0,r1=int(py[m].min()),int(py[m].max())+1; o=np.round(ad-li).astype(int); mm=m&(np.abs(o)<=w0); ix=((py[mm]-r0).astype(int),o[mm]+w0); E=np.zeros((r1-r0,2*w0+1)); Nn=E.copy(); np.add.at(E,ix,np.abs(Fr[mm]-Sd[mm]).sum(1)); np.add.at(Nn,ix,1); E=N.gaussian_filter(E,(1.5,1.2))/np.maximum(N.gaussian_filter(Nn,(1.5,1.2)),1e-3); E=np.where(N.gaussian_filter(Nn,(1.5,1.2))<.02,60,E)+np.abs(np.arange(-w0,w0+1))*S.get('seamk',.6)
@@ -139,11 +139,14 @@ wf=np.where(vf,wf,0); wb=np.where(vb,wb,0); wt=np.stack([wf,wb,ws],1); seen=wt.m
 C=C+surf((Fr*wl[:,:1]+B_*wl[:,1:2]+Sd*wl[:,2:])-C) if S.get('two',1) else C
 if 'blind' in S:
     for a,b,c,d in S['blind']: seen&=~((py>a)&(py<b)&(np.abs(px-FX)<c)&(pz<d)&(lb==HEAD))
+if 'crown' in S: seen&=~((lb==HAIR)&(C.min(1)>150)|np.isin(lb,(HAND,THUMB))&(C[:,2]>C[:,0]*.92))   # collar and skin printed on the hair, sleeve printed on the hand
 if (~seen).any():   # places no picture shows get the colour of the nearest ones that are shown
     pp=np.c_[p,q*22]; same=[(HEAD,),(HAIR,),(HAT,),(TAIL,),(PACK,),(DRAPE,),(TRUNK,),(ARM,),(HAND,THUMB),(LEG,),(SHOE,)]
     for g_ in same:
         m=np.isin(lb,g_); a=m&seen; b=m&~seen
-        if b.any() and a.sum()>50: d,i=cKDTree(pp[a]).query(pp[b],k=12); w=1/(d+2)**1.5; C[b]=(C[a][i]*w[...,None]).sum(1)/w.sum(1,keepdims=True)
+        if b.any() and a.sum()>50: d,i=cKDTree(pp[a]).query(pp[b],k=range(1,1+S.get('blindk',12))); w=1/(d+2)**1.5; C[b]=(C[a][i]*w[...,None]).sum(1)/w.sum(1,keepdims=True)
+if 'crown' in S:   # the painted crown is not printed on the head as well: the hair below it is mirrored up to the top
+    y_=max(S['crown']['y'])+26; m=(lb==HAIR)&(py<y_); a=(lb==HAIR)&~m; r_=p[m].copy(); r_[:,1]=1660-2*y_+py[m]; C[m]=C[a][cKDTree(p[a]).query(r_)[1]]
 print('unseen',round((~seen).mean(),3))
 im=np.zeros((W,W,3),np.float32); im[hit]=C; i=N.distance_transform_edt(~hit,return_distances=False,return_indices=True); im=np.clip(im[i[0],i[1]],0,255)
 # the game's light adds contrast: skin is evened out and lifted a little, the rest gets less contrast and colour
@@ -205,7 +208,8 @@ def light(f,want):
         dead.add(a); Q[b]+=Q[a]
         for x in nb(b): heapq.heappush(H,(cost(b,x),b,x)); heapq.heappush(H,(cost(x,b),x,b))
     return np.array([t for t in F if t])
-f2=light(f,S.get('light',1500)); K=np.load('skin.npz'); s=float(K['s']); q8=lambda a,t,k:np.clip(np.round(a*k),np.iinfo(t).min,np.iinfo(t).max).astype(t).tobytes()
+cr=(np.load('mesh.npz')['lab'][f]==HAT).all(1) if 'crown' in S else np.zeros(len(f),bool); f2=np.vstack([light(f[~cr],S.get('light',1500)),f[cr]])   # a crown is too thin to be made lighter: all of it stays
+K=np.load('skin.npz'); s=float(K['s']); q8=lambda a,t,k:np.clip(np.round(a*k),np.iinfo(t).min,np.iinfo(t).max).astype(t).tobytes()
 H=np.zeros(32,np.float32); H[:24]=K['J'].ravel(); H[24]=P[:,1].max()*s if 'hipy' not in S else 2*(1660-S['hipy'])*s; H[25]=K['ang']
 o=struct.pack('<IIII',len(P),f.size,f2.size,32)+H.astype('<f4').tobytes()+q8(P*s,np.int16,16000)+q8(uv,np.uint16,65535)+f.astype(np.uint16).tobytes()+f2.astype(np.uint16).tobytes()+q8(n,np.int8,127)+K['b'].astype(np.uint8).tobytes()+K['w'][:,:2].astype(np.uint8).tobytes()
 os.makedirs(OUT+'/img',exist_ok=True); b=OUT+'/fo_'+S['name']+'.bin'; w=OUT+'/img/fo_'+S['name']+'.webp'; open(b,'wb').write(o); Image.open('atlas.png').save(w,quality=S.get('q',80),method=6); print(S['name'],'points',len(P),'tri',len(f),'light',len(f2),'bytes',len(o),os.path.getsize(w),len(o)+os.path.getsize(w))

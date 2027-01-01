@@ -197,3 +197,8 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 ## Paus och överlämning 2026-12-29
 Användaren vill vänta med mer bygge tills användningsgränsen har återställts. Datorchatten heter nu "TAF - Bygget dator version 3". Baksätet med tidning i s026 är klart. Sidospegeln är fäst. Därefter: läs "Önskemål till version 3" och fråga användaren vem som gör vad. Kvar från kritiken: det första uppdraget och ljusa prickar runt rattens kant (inte utredda). Inte provat på riktig telefon.
 - `check.js` kan få tidsgräns på skärmbilden i molnet, även med äldre byggen. Kör det ensamt, eller använd `err.js`.
+
+## Kungabarnen, uppdragsgivaren och munnarna (version 3)
+- Prinsen, prinsessan och mannen på torget är egna figurer: `fo_prins`, `fo_prinsessa`, `fo_skum` (`.bin` i `src`, `.webp` i `src/img`, hör alltid ihop två och två). De bakas med `verktyg/folk`. Kronan görs aldrig lättare på håll, då faller den i bitar.
+- Munnarna: `src/mun.js`. `talk(f, text)` låter vem som helst med mjuk kropp säga en text, `hush(f)` stänger munnen. Bokstäverna blir form 0 till 4 i `q.mun`. Pratbubblorna (`say` i `main.js`) och uppdragens repliker går redan dit. Ny figur: läs av ögon och mun med `verktyg/folk/ansikten.py` och fyll i `EYES` (`folkkropp.js`) och `MOUTHS` (`mun.js`).
+- Barnen kan aldrig skadas. Nya faror ska läggas till i `figurer.js`. Test: `node figurer.js <fil> [phone] [pics]`.
