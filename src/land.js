@@ -29,6 +29,8 @@ const WA = LA.map((p, i) => lk[i] === 1 && { p, b: box(p) }).filter(Boolean);
 export const lines = R => RO.map((p, r) => [p, rw[r] / 2]).filter(([p]) => p.some(([x, z]) => abs(x) < R && abs(z) < R));
 export const water = (x, z) => { for (const { p, b } of WA) if (x > b[0] && x < b[2] && z > b[1] && z < b[3] && inside(p, x, z)) return road(x, z)[0] > .3; return false; };
 export const far = (x, z) => x * x + z * z > 9e4;
+/* the roads of a town far from Jakriborg (Lund), for its people and traffic: polyline, class (2 primary ... 6 residential, 7 living street, 8 pedestrian, 9 service), half width, name */
+export const roadsNear = (cx, cz, R) => RO.map((p, r) => ({ p, c: rc[r], hw: rw[r] / 4, n: H.names[rn[r]] || '' })).filter(q => q.p.length > 1 && q.p.some(([x, z]) => hypot(x - cx, z - cz) < R));
 
 /* ---- houses as shapes: outline, height, roof ---- */
 const FL = 2.85, info = i => i < NR ? B.k[i] : pk[i - NR], high = i => { const k = info(i), f = k & 15, t = k >> 4; return t === 4 ? 2.3 : t === 3 ? f * 3.6 + 1 : t === 5 ? 8 : f * FL + .35; }, slope = i => { const t = info(i) >> 4; return i >= NR || t === 3 || t === 2 ? 0 : t === 4 ? (B.d[i] > 5 ? .35 : .12) : t === 5 ? 1.3 : t === 1 ? .95 : .72; };
