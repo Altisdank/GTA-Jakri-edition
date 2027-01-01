@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: taf-server
+    runtime: node
+    plan: free
+    branch: server
+    buildCommand: "true"
+    startCommand: node server/taf-server.js
+    healthCheckPath: /
+    envVars:
+      - key: ORIGIN
+        value: https://altisdank.github.io

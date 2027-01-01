@@ -1,0 +1,7 @@
+{
+  "name": "taf-server",
+  "private": true,
+  "description": "The server players of TAF meet on. Plain Node, no packages.",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server/taf-server.js" }
+}
