@@ -6,10 +6,14 @@ import CITY from './city.json';
 import { RAIL, LANES } from './land.js';
 import { cum, onPath, rise } from './world.js';
 import { wagons, DOOR } from './tag.js';
+import * as Rum from './vagnrum.js';
+import * as KR from './folkkropp.js';
+import { light } from './latt.js';
+import { wx } from './sky.js';
 const { abs, sin, cos, min, max, hypot, sign, sqrt, floor, PI } = Math, wrap = a => Math.atan2(sin(a), cos(a));
 /* everything one may want to tune: metres, seconds, m/s */
 const TL = 18.65, RIDE = { top: 60, acc: 2, brake: 1.7 }, PASS = { top: 24, acc: 1, brake: 1.05 }, STAND = 13, SEATED = 3, SLIDE = 1.1;
-const FLOOR = 1.69, HIGH = 2.06, STEP = 1, HULL = 1.5, SIDE = 1.08, AISLE = .28, LOBBY = 1, GAP = .44, OUT = 2.5, ENDS = [[-8.9, 8.9], [-8.7, 4.6]];
+const FLOOR = 1.69, STEP = 1, HULL = 1.5, GAP = .44, OUT = 2.5, { HIGH, SIDE, ENDS, REACH, NECK, SEATS, Y0 } = Rum;
 /* Lund: middle of the platform, its two ends, edge from the track, height of the rails' bed and of the platform */
 const LUND = [3203, -3470], PZ = [-3527, -3420], EDGE = 2.42, BED = -.14, PH = BED + STEP, RAMP = 9, BASE = -4.4;
 
@@ -23,23 +27,7 @@ const edgeW = z => atZ(LINES['7.5'], z) + EDGE, edgeE = z => atZ(LINES['-7.5'], 
 /* height of the platform in Lund, 0 beside it */
 export const plat = (x, z) => z > PZ[0] && z < PZ[1] && x > 3150 && x < 3260 && x > edgeW(z) && x < edgeE(z) ? PH * slope(z) : 0;
 
-/* ---- the carriage from inside: plain shapes with their light painted on, no pictures ---- */
-const WIN = [[[133, 245], [283, 395], [604, 707], [738, 842], [875, 980], [1014, 1116], [1151, 1250], [1281, 1370], [1575, 1690], [1724, 1836]].map(q => q.map(x => 9.1 - (x - 52) * .009764)), [[413, 474], [508, 572], [757, 852], [885, 988], [1022, 1127], [1160, 1260], [1290, 1387], [1585, 1690], [1726, 1830]].map(q => q.map(x => 9.1 - (x - 19) * .009665))], WY = [-.24, .8], Y0 = FLOOR - 2.75, Y1 = Y0 + HIGH;
 const col = new THREE.Color(), part = (w, h, d, x, y, z, c, lit) => { const g = new THREE.BoxGeometry(w, h, d).translate(x, y, z), n = g.attributes.normal, p = g.attributes.position, k = new Float32Array(p.count * 3); g.deleteAttribute('uv'); for (let i = 0; i < p.count; i++) { col.set(c); if (!lit) col.multiplyScalar((n.getY(i) > .5 ? .92 : n.getY(i) < -.5 ? .5 : abs(n.getX(i)) > .5 ? .8 : .68) * (.72 + .28 * min(1, max(0, (p.getY(i) - Y0) / 1.4)))); else col.multiplyScalar(lit); col.toArray(k, i * 3); } g.setAttribute('color', new THREE.BufferAttribute(k, 3)); return g; };
-const WALL_ = '#e4e2dc', DARK = '#4b4a55', CLOTH = '#5a4a9c', POLE = '#f0b428';
-const room = k => { const [lo, hi] = ENDS[k], D = DOOR[k], o = [], b = (...a) => o.push(part(...a)), mid = (lo + hi) / 2, len = hi - lo; b(2.68, .04, len, 0, Y0 - .02, mid, '#6b6a72'); b(.5, .006, len, 0, Y0 + .003, mid, '#7d7c86'); b(2.68, .04, len, 0, Y1 + .02, mid, '#f1efe9', .72);
-  for (const s of [-1, 1]) { b(.1, .02, len - .2, s * .42, Y1 - .01, mid, '#fff7e4', 1.7);
-    /* the walls stop at doors and windows */ const holes = [...WIN[k].map(q => [min(...q), max(...q), 0]), ...[D[0], D[1]].map(z => [z - D[2], z + D[2], 1])].filter(q => q[0] > lo && q[1] < hi).sort((a, c) => a[0] - c[0]), wall = (a, c, y0, y1, w = WALL_) => c - a > .01 && b(.05, y1 - y0, c - a, s * 1.315, (y0 + y1) / 2, (a + c) / 2, w); let z = lo; for (const [a, c, door] of holes) { wall(z, a, Y0, Y1); if (!door) { wall(a, c, Y0, WY[0]); wall(a, c, WY[1], Y1); b(.09, .03, c - a, s * 1.29, WY[0], (a + c) / 2, '#a9a8b0'); } else for (const e of [a, c]) b(.03, HIGH, .03, s * 1.28, Y0 + HIGH / 2, e, POLE); z = c; } wall(z, hi, Y0, Y1);
-    for (const d of [D[0], D[1]]) b(.12, .008, D[2] * 2, s * 1.24, Y0 + .004, d, POLE); }
-  /* seats two and two, facing each other in pairs, wherever there is no door */
-  const cuts = [lo, ...[D[1], D[0]].flatMap(z => [z - LOBBY, z + LOBBY]), hi]; for (let i = 0; i < 6; i += 2) { const a = cuts[i] + .1, n = floor((cuts[i + 1] - .1 - a) / .86); for (let j = 0; j < n; j++) { const z = a + (cuts[i + 1] - .1 - a) * (j + .5) / n, f = j % 2 ? -1 : 1; for (const x of [-1.03, -.55, .55, 1.03]) { b(.45, .12, .46, x, Y0 + .43, z, CLOTH); b(.4, .3, .3, x, Y0 + .2, z - f * .04, DARK); b(.45, .62, .1, x, Y0 + .78, z - f * .25, CLOTH); b(.3, .16, .09, x, Y0 + 1.17, z - f * .26, '#7463bd'); } for (const x of [-.33, .33]) b(.04, .04, .1, x, Y0 + 1.02, z - f * .25, POLE); } }
-  for (const d of [D[0], D[1]]) for (const x of [-.36, .36]) for (const e of [-1, 1]) b(.035, HIGH, .035, x, Y0 + HIGH / 2, d + e * (LOBBY - .06), POLE);
-  /* the ends: a closed door with a dark pane */ for (const [z, e] of [[lo, 1], [hi, -1]]) { b(2.68, HIGH, .05, 0, Y0 + HIGH / 2, z, WALL_); b(.86, 1.92, .03, 0, Y0 + .96, z + e * .04, '#bdbbc4'); b(.5, .9, .02, 0, Y0 + 1.3, z + e * .06, '#23262e'); }
-  return mergeGeometries(o); };
-/* one half of the doors on one side, both doorways; h: which way it slides */
-const leaf = (k, s, h) => { const [a, c, w] = DOOR[k]; return mergeGeometries([a, c].flatMap(z => { const m = z + h * w / 2, q = (H, W, y, e, t = WALL_) => part(.03, H, W, s * 1.365, y, m + e, t); return [q(.82, w, Y0 + .41, 0), q(.3, w, Y1 - .15, 0), q(.95, .13, Y0 + 1.29, w / 2 - .065), q(.95, .13, Y0 + 1.29, .065 - w / 2)]; })); };
-/* two steps that fold out to the platform */
-const stairs = (k, s) => mergeGeometries([DOOR[k][0], DOOR[k][1]].flatMap(z => [part(.42, .05, 1.1, s * 1.6, FLOOR - 2.75 - .2, z, '#8f9298'), part(.46, .05, 1.1, s * 2.0, FLOOR - 2.75 - .43, z, '#8f9298'), part(.05, .05, 1.1, s * 1.8, FLOOR - 2.75 - .19, z, POLE), part(.05, .05, 1.1, s * 2.22, FLOOR - 2.75 - .42, z, POLE)]));
 
 /* ---- the platform in Lund ---- */
 function station(scene, W) { const o = [], slab = (z0, z1, l, r, y0, y1, c) => { const f = [], g = new THREE.BufferGeometry(), P = [[l(z0), z0, y0], [r(z0), z0, y0], [r(z1), z1, y1], [l(z1), z1, y1]].map(([x, z, y]) => [x, y, z]), D = P.map(([x, y, z]) => [x, -.1, z]), q = (a, b, c_, d) => f.push(...a, ...b, ...c_, ...a, ...c_, ...d); q(P[0], P[3], P[2], P[1]); q(P[0], D[0], D[3], P[3]); q(P[1], P[2], D[2], D[1]); g.setAttribute('position', new THREE.Float32BufferAttribute(f, 3)); g.computeVertexNormals(); const k = new Float32Array(f.length); col.set(c); for (let i = 0; i < k.length; i += 3) col.toArray(k, i); g.setAttribute('color', new THREE.BufferAttribute(k, 3)); o.push(g); };
@@ -54,29 +42,45 @@ function station(scene, W) { const o = [], slab = (z0, z1, l, r, y0, y1, c) => {
   return { posts, edges: E }; }
 
 /* ---- the trains, left-hand running: purple ones stop on the outer tracks, grey ones run through on the inner ---- */
-export const ride = { t: null, i: 0 }; let near = [], G = null;
-export const link = g => { G = g; };
+/* t: the train the player is in; sit: the seat (see near) */
+export const ride = { t: null, sit: null }; let beside = [], G = null, hero = [];
+export const link = (g, B) => { G = g; for (const o of [B.walker, B.rider]) o.traverse(m => m.isSkinnedMesh && hero.push(m.material)); };
 /* where a point is in a carriage, along and across, as the carriage itself sees it */
 const local = (q, x, z) => { const dx = x - q.x, dz = z - q.z, s = sin(q.a) * q.e, k = cos(q.a) * q.e; return [dx * k - dz * s, dx * s + dz * k]; }, world = (q, l, f) => { const s = sin(q.a) * q.e, k = cos(q.a) * q.e; return [q.x + l * k + f * s, q.z - l * s + f * k]; };
 const gate = (q, f) => { const D = DOOR[q.k]; return abs(f - D[0]) < abs(f - D[1]) ? D[0] : D[1]; }, way_ = (t, q, l, f) => t.door > .75 && sign(l) === q.s && abs(f - gate(q, f)) < GAP;
-const find = (x, z, y, pad = 0) => { for (const t of near) for (const q of t.cars) { const h = y - q.y; if (h < STEP - .4 || h > FLOOR + 2.3) continue; const [l, f] = local(q, x, z), [lo, hi] = ENDS[q.k]; if (abs(l) < 1.32 + pad && f > lo && f < hi || abs(l) < OUT && way_(t, q, l, f)) return { t, q, l, f }; } return null; };
-export const cell = (x, z, y) => { if (!near.length) return null; const h = find(x, z, y); if (!h) return null; const o = max(0, min(1, (OUT - abs(h.l)) / (OUT - 1.35))), f = h.q.y + STEP + (FLOOR - STEP) * o; return { f, top: h.q.y + FLOOR + HIGH - .02, in: true }; };
-export const step = (ox, oz, x, z, y) => { const h = find(ox, oz, y, .2); if (!h) return null; const { t, q } = h, [lo, hi] = ENDS[q.k]; let [l, f] = local(q, x, z); const l0 = l, f0 = f, g = gate(q, f);
+/* the bottom of a carriage at a point f metres along it: it leans with the slope out of the trench */
+const deck = (q, f) => q.y + f * q.g, within = (k, l, f, pad) => { const [lo, hi] = ENDS[k], [a, b] = REACH[k]; return abs(l) < (f < lo || f > hi && !k ? NECK : 1.13) + pad && f > a && f < b; };
+const find = (x, z, y, pad = 0) => { for (const t of beside) for (const q of t.cars) { const [l, f] = local(q, x, z), h = y - deck(q, f); if (h < STEP - .4 || h > FLOOR + 2.3) continue; if (within(q.k, l, f, pad) || abs(l) < OUT && way_(t, q, l, f)) return { t, q, l, f }; } return null; };
+export const cell = (x, z, y) => { if (!beside.length) return null; const h = find(x, z, y); if (!h) return null; const o = max(0, min(1, (OUT - abs(h.l)) / (OUT - 1.35))), y0 = deck(h.q, h.f); return { f: y0 + STEP + (FLOOR - STEP) * o, top: y0 + FLOOR + HIGH - .02, in: true }; };
+const ease = t => t * t * (3 - 2 * t);
+export const step = (ox, oz, x, z, y) => { const h = find(ox, oz, y, .2); if (!h) return null; const { t, q } = h, S = ride.sit; let [l, f] = local(q, x, z); const l0 = l, f0 = f, g = gate(q, f);
+  if (S) { const k = ease(S.u); return [...world(S.q, S.from[0] + (S.s.l - S.from[0]) * k, S.from[1] + (S.s.f - S.from[1]) * k), 1]; }
   if (way_(t, q, h.l, h.f) && abs(h.l) > SIDE) { if (abs(l) >= OUT) return [x, z, 0]; f = max(g - GAP + .02, min(g + GAP - .02, f)); }
-  else { const lobby = c => abs(c - gate(q, c)) < LOBBY - .2; if (abs(h.l) > AISLE + .01 && lobby(h.f) && !lobby(f)) f = g + sign(f - g) * (LOBBY - .21); const open = way_(t, q, l, f); if (!open) l = max(-1, min(1, l / (lobby(f) ? SIDE : AISLE))) * (lobby(f) ? SIDE : AISLE); f = max(lo + .4, min(hi - .4, f)); }
+  else if (!(way_(t, q, l, f) && abs(l) > SIDE - .1)) [l, f] = Rum.walk(q.k, q.i, l, f, h.l, h.f, 1);
   return [...world(q, l, f), l !== l0 || f !== f0 ? 1 : 0]; };
+/* where a place aboard (GUEST.seat, a passenger) is right now, and which way it faces. i: number of the carriage */
+export const spot = (t, i, s) => { const q = t.cars[i], [x, z] = world(q, s.l, s.f); return { x, z, y: deck(q, s.f) + FLOOR, a: q.a + (q.e < 0 ? PI : 0) + s.a }; }, GUEST = Rum.GUEST;
+/* sitting down and getting up with the action button. u: 0 standing, 1 seated */
+const taken = (i, s) => i === GUEST.car && s === GUEST.seat || Rum.GUESTS[i].includes(s);
+export const near = F => { if (ride.sit) return ride.sit.up ? null : { t: 'Res dig', go: () => { ride.sit.up = 1; } }; const h = F.on && find(F.x, F.z, F.y); if (!h || abs(h.l) > SIDE + .02) return null; const { t, q } = h, look = G.yaw - q.a - (q.e < 0 ? PI : 0); let b = 9, s = null; for (const e of SEATS[q.k]) { const l = e.l - h.l, f = e.f - h.f, d = hypot(l, f), v = d - .4 * (l * sin(look) + f * cos(look)) / (d + .1); if (d < .85 && v < b && !taken(q.i, e)) { b = v; s = e; } }
+  /* by the window if nobody sits there */ const w = s && SEATS[q.k].find(e => e.in && e.a === s.a && abs(e.f - s.f) < .01 && e.l * s.l > 0); if (w && !taken(q.i, w)) s = w;
+  return s && { t: 'Sätt dig', go: () => { ride.sit = { q, i: q.i, s, u: 0, up: 0, from: [h.l, h.f] }; G.armed = false; } }; };
+const seated = (dt, F, on) => { const S = ride.sit; if (!F) return; if (!on) ride.sit = null; if (!S || !on) { F.sit = 0; return; } const a = spot(ride.t, S.i, S.s).a; if (S.up) { if ((S.u -= dt / .45) <= 0) { S.u = 0; ride.sit = null; } } else { const k = 1 - Math.exp(-dt * 8); F.a += wrap(a - F.a) * k; if (S.u < 1) G.yaw += wrap(a - G.yaw) * k; S.u = min(1, S.u + dt / .6); } F.sit = ease(S.u); };
 /* a train that stands still is a wall, except at its open doors */
-export const wall = F => { for (const t of near) for (const q of t.cars) { if (t.v > 1 || F.y > q.y + 3.9) continue; const [l, f] = local(q, F.x, F.z), w = HULL + .27; if (abs(l) >= w || abs(f) > TL / 2 || way_(t, q, l, f)) continue; [F.x, F.z] = world(q, (sign(l) || 1) * w, f); } };
+export const wall = F => { for (const t of beside) for (const q of t.cars) { if (t.v > 1 || F.y > q.y + 3.9) continue; const [l, f] = local(q, F.x, F.z), w = HULL + .27; if (abs(l) >= w || abs(f) > TL / 2 || way_(t, q, l, f)) continue; [F.x, F.z] = world(q, (sign(l) || 1) * w, f); } };
 /* does a rolling train hit something at this spot? w: how much wider than a person. Gives the way it is thrown */
 export const struck = (x, z, y, w) => { for (const t of trains) if (t.on && t.v > 1 && t !== ride.t) for (const q of t.cars) { if (y > q.y + .7) continue; const [l, f] = local(q, x, z); if (abs(l) < 1.7 + w * .7 && abs(f) < 9.4 + w * 1.4) return [sin(q.a) * t.dir, cos(q.a) * t.dir]; } return null; };
 export let trains = [], stop = null;
-export function make(scene, W, r) { const wagon = wagons(), glass = new THREE.MeshBasicMaterial({ color: '#b9d2dc', transparent: true, opacity: .07, depthWrite: false }), inM = new THREE.MeshBasicMaterial({ vertexColors: true }), rooms = [room(0), room(1)], leaves = [0, 1].map(k => [-1, 1].map(s => [-1, 1].map(h => leaf(k, s, h)))), plates = [0, 1].map(k => [-1, 1].map(s => stairs(k, s)));
+/* the passengers of the train one is in, or stands beside: the town's own people */
+function crew(scene) { const figs = Rum.FIGS.filter(KR.ON); if (!figs.length) return () => {}; let C = null, now = 0; const men = Rum.GUESTS.flatMap((g, i) => g.map((s, j) => ({ i, s, fig: figs[(i * 3 + j) % figs.length], q: Object.assign(KR.state(), { i: i * 5 + j, sit: s.up ? 0 : .56 }) })));
+  return (dt, t, F, lit) => { if (!t && !C) return; if (!C) { C = KR.crowd(scene, men.length, figs); for (const { near, lite } of C.sets.values()) { lite.castShadow = false; near.material.emissiveMap = near.material.map; } } now += dt; C.begin(); if (t) { for (const { near } of C.sets.values()) near.material.emissive.copy(lit); for (const { i, s, fig, q } of men) { const p = spot(t, i, s), d = hypot(p.x - F.x, p.z - F.z); if (d > (light ? 14 : 40)) continue; Object.assign(q, p); q.floor = p.y; q.now = now; q.look = .5 * sin(now * .13 + q.i * 2); q.nod = .06 + .1 * sin(now * .21 + q.i); KR.settle(q, dt); C.add(fig, q, d, dt); } } C.end(); }; }
+export function make(scene, W, r) { const wagon = wagons(), [inM, glass] = Rum.paint(), rooms = [0, 1].map(Rum.room), leaves = [0, 1].map(k => [-1, 1].map(s => [-1, 1].map(h => Rum.leaf(k, s, h)))), shut = leaves.map(q => mergeGeometries(q.flat())), plates = [0, 1].map(k => [-1, 1].map(s => Rum.stairs(k, s))), people = crew(scene), glow = new THREE.Color();
   stop = station(scene, W); const STOP = W.kn + 125;
-  trains = [[-7.5, 1, 'paga', 4, 3], [7.5, -1, 'paga', 4, 24], [-2.8, 1, 'ore', 6, 14], [2.8, -1, 'ore', 6, 0]].map(([o, dir, k, n, wait]) => { const { p, J } = way(o), m = [], cars = [], cab = [], L = LINES[o] && along(p, LUND); for (let i = 0; i < n; i++) { const b = wagon(k, i ? i === n - 1 ? -1 : 0 : 1, i === 1, i === (dir > 0 ? n - 1 : 0)), e = i && i === n - 1 ? -1 : 1, kind = i && i < n - 1 ? 0 : 1; b.visible = false; scene.add(b); m.push(b); cars.push({ x: 0, z: 0, a: 0, y: BASE, e, k: kind, s: 0 });
-      if (k !== 'paga') continue; const g = new THREE.Group(), add = (q, mt = inM) => { const u = new THREE.Mesh(q, mt); g.add(u); return u; }; g.rotation.y = e < 0 ? PI : 0; g.visible = false; add(rooms[kind]); add(new THREE.PlaneGeometry(ENDS[kind][1] - ENDS[kind][0], WY[1] - WY[0]).rotateY(-PI / 2).translate(1.33, (WY[0] + WY[1]) / 2, (ENDS[kind][0] + ENDS[kind][1]) / 2), glass); add(new THREE.PlaneGeometry(ENDS[kind][1] - ENDS[kind][0], WY[1] - WY[0]).rotateY(PI / 2).translate(-1.33, (WY[0] + WY[1]) / 2, (ENDS[kind][0] + ENDS[kind][1]) / 2), glass); b.add(g); cab.push({ g, leaf: leaves[kind].map(q => q.map(w => add(w))), plate: plates[kind].map(q => add(q)), open: b.userData.open }); }
+  trains = [[-7.5, 1, 'paga', 4, 3], [7.5, -1, 'paga', 4, 24], [-2.8, 1, 'ore', 6, 14], [2.8, -1, 'ore', 6, 0]].map(([o, dir, k, n, wait]) => { const { p, J } = way(o), m = [], cars = [], cab = [], L = LINES[o] && along(p, LUND); for (let i = 0; i < n; i++) { const b = wagon(k, i ? i === n - 1 ? -1 : 0 : 1, i === 1, i === (dir > 0 ? n - 1 : 0)), e = i && i === n - 1 ? -1 : 1, kind = i && i < n - 1 ? 0 : 1; b.visible = false; scene.add(b); m.push(b); b.rotation.order = 'YXZ'; cars.push({ x: 0, z: 0, a: 0, y: BASE, g: 0, e, i, k: kind, s: 0 });
+      if (k !== 'paga') continue; const g = new THREE.Group(), add = (q, mt = inM) => { const u = new THREE.Mesh(q, mt); g.add(u); return u; }; g.rotation.y = e < 0 ? PI : 0; g.visible = false; add(rooms[kind][0]); add(rooms[kind][1], glass).renderOrder = 2; b.add(g); cab.push({ g, shut: add(shut[kind]), leaf: leaves[kind].map(q => q.map(w => add(w))), plate: plates[kind].map(q => add(q)), open: b.userData.open }); }
     return { o, dir, k, n, m, cars, cab, p, J, stop: [J + STOP, L], lo: J + W.kn - 430, hi: J + W.kn + 760, t: wait, on: 0, at: 0, d: 0, v: 0, held: 0, door: 0, told: 0 }; });
   const off = (t, w) => { t.on = 0; t.t = w; t.door = 0; for (const b of t.m) b.visible = false; };
-  return dt => { const F = G && G.F, foot = G && G.mode === 'foot' && !G.dead, pl = G ? G.pl : { x: 0, z: 0 }, here = hypot(pl.x - LUND[0], pl.z - LUND[1]) < 900 ? 1 : 0, in_ = foot && find(F.x, F.z, F.y), was = in_ && { ...in_.q }, whole = in_ && abs(in_.l) <= SIDE + .02; ride.t = in_ ? in_.t : null; near = [];
+  return dt => { Rum.day.value = 1 - wx.night; const F = G && G.F, foot = G && G.mode === 'foot' && !G.dead, pl = G ? G.pl : { x: 0, z: 0 }, here = hypot(pl.x - LUND[0], pl.z - LUND[1]) < 900 ? 1 : 0, in_ = foot && find(F.x, F.z, F.y), was = in_ && { ...in_.q }, whole = in_ && abs(in_.l) <= SIDE + .02; ride.t = in_ ? in_.t : null; /* no weapons among the passengers */ if (in_) G.armed = false; beside = [];
     for (const t of trains) { const paga = t.k === 'paga', mine = ride.t === t, V = mine ? RIDE : PASS;
       if (t.on && !mine && t.at !== here) off(t, 2 + r() * 4);
       if (!t.on) { if ((t.t -= dt) > 0 || here && !paga) continue; t.on = 1; t.at = here; t.told = 0; t.d = here ? t.dir > 0 ? 45 : t.stop[1] + 600 : t.dir > 0 ? t.lo : t.hi; t.v = paga ? 24 : 38; t.held = paga ? 0 : 1; for (const b of t.m) b.visible = true; }
@@ -86,9 +90,10 @@ export function make(scene, W, r) { const wagon = wagons(), glass = new THREE.Me
       else t.v = min(paga ? PASS.top : 38, t.v + dt * 1.1);
       if (t.door > 0 !== !!t.was) { t.was = t.door > 0; if (G && hypot(pl.x - t.cars[0].x, pl.z - t.cars[0].z) < 90) G.S.door(); }
       t.d += t.v * t.dir * dt; if (!mine && (t.at ? t.dir > 0 ? t.d > t.stop[1] + 600 : t.d < 45 : t.dir > 0 ? t.d > t.hi : t.d < t.lo)) { off(t, 4 + r() * 14); continue; }
-      const y = BASE + rise(t.d - t.J); t.cars.forEach((c, i) => { const s = t.d + ((t.n - 1) / 2 - i) * TL, [x0, z0] = onPath(t.p, s - 6.4), [x1, z1] = onPath(t.p, s + 6.4), b = t.m[i]; c.x = (x0 + x1) / 2; c.z = (z0 + z1) / 2; c.a = Math.atan2(x1 - x0, z1 - z0); c.y = BASE + rise(s - t.J); c.s = (t.at ? 1 : -1) * sign(t.o) * c.e; b.position.set(c.x, c.y + 2.75, c.z); b.rotation.y = c.a;
-        const q = t.cab[i]; if (!q) return; q.g.visible = t.door > 0 || mine && in_.q === c; q.open.set(c.s < 0 ? t.door : 0, c.s > 0 ? t.door : 0); if (q.g.visible) for (const j of [0, 1]) { const o = c.s === j * 2 - 1 ? t.door : 0; q.leaf[j].forEach((u, h) => u.position.z = (h * 2 - 1) * o * DOOR[c.k][2]); q.plate[j].visible = o > 0; q.plate[j].position.x = (1 - j * 2) * (1 - o) * 1.1; } });
-      if (mine || t.v < 1.5 && paga) near.push(t);
+      const y = BASE + rise(t.d - t.J); t.cars.forEach((c, i) => { const s = t.d + ((t.n - 1) / 2 - i) * TL, [x0, z0] = onPath(t.p, s - 6.4), [x1, z1] = onPath(t.p, s + 6.4), b = t.m[i]; c.x = (x0 + x1) / 2; c.z = (z0 + z1) / 2; c.a = Math.atan2(x1 - x0, z1 - z0); c.y = BASE + rise(s - t.J); const gr = (rise(s + 6.4 - t.J) - rise(s - 6.4 - t.J)) / 12.8; c.g = gr * c.e; c.s = (t.at ? 1 : -1) * sign(t.o) * c.e; b.position.set(c.x, c.y + 2.75, c.z); b.rotation.set(-Math.atan(gr), c.a, 0);
+        const q = t.cab[i]; if (!q) return; q.g.visible = mine || t.door > 0 && hypot(c.x - pl.x, c.z - pl.z) < 32; q.shut.visible = !t.door; q.open.set(c.s < 0 ? t.door : 0, c.s > 0 ? t.door : 0); if (q.g.visible) for (const j of [0, 1]) { const o = c.s === j * 2 - 1 ? t.door : 0; q.leaf[j].forEach((u, h) => { u.visible = t.door > 0; u.position.z = (h * 2 - 1) * o * DOOR[c.k][2]; }); q.plate[j].visible = o > 0; q.plate[j].position.x = (1 - j * 2) * (1 - o) * 1.1; } });
+      if (mine || t.v < 1.5 && paga) beside.push(t);
       /* a word on the platform the first time a train stands there */ if (foot && !in_ && paga && !t.told && t.held > 0 && t.held < .9 && !t.v && t.cars.some(c => hypot(c.x - F.x, c.z - F.z) < 9)) { t.told = 1; if (ahead) G.note(t.at ? 'Tåget till Jakriborg. Gå in genom dörren.' : 'Tåget till Lund. Gå in genom dörren.', 4); else if (!t.at) G.note('Tågen till Lund går från andra perrongen.', 3.5); } }
     /* the passenger comes along: same place in the carriage, same way to look relative to it */
-    if (in_) { const c = in_.q, da = wrap(c.a - was.a); if (c.x !== was.x || c.z !== was.z) for (const o of [F, G.pf]) { const [l, f] = local(was, o.x, o.z); [o.x, o.z] = world(c, l, f); o.y += c.y - was.y; } F.a += da; G.yaw += da; } }; }
+    if (in_) { const c = in_.q, da = wrap(c.a - was.a); if (c.x !== was.x || c.z !== was.z) for (const o of [F, G.pf]) { const [l, f] = local(was, o.x, o.z); [o.x, o.z] = world(c, l, f); o.y += deck(c, f) - deck(was, f); } F.a += da; G.yaw += da; }
+    seated(dt, F, in_); const seen = ride.t || beside.find(t => t.door > 0 && t.cars.some(c => hypot(c.x - pl.x, c.z - pl.z) < 14)); people(dt, seen, pl, glow.set('#fff1da').multiplyScalar(.1 + .45 * wx.night)); for (const m of hero) { m.emissiveMap ??= m.map; if (ride.t) m.emissive.copy(glow); else m.emissive.set(0); } }; }
