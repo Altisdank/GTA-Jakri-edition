@@ -35,7 +35,8 @@ export const link = o => { ({ G, life, drop } = o); SKUM.man = man = life.folk.f
 
 const paint = () => [...row.children].forEach((b, i) => b.classList.toggle('nu', i === sel));
 function speak(w, s, picks = []) { who = w; text = s; t = 0; w === 'm' ? talk(act.man, s) : hush(act.man); sel = 0; shot++; line.innerHTML = `<b>${w === 'm' ? act.name : 'Du'}:</b> `; line.append(s); row.replaceChildren(...picks.map(([a, to], i) => { const b = document.createElement('button'), k = document.createElement('i'); k.textContent = i + 1; b.append(k, a); b.onclick = e => { e.stopPropagation(); answer(a, to); }; return b; })); paint(); }
-const say = k => { node = act.talk[k]; speak('m', node.m, node.pick); };
+/* a question already put to this man is not offered again, in this talk or a later one; yes and no always are */
+const say = k => { node = act.talk[k]; const asked = act.asked ||= new Set(); asked.add(k); speak('m', node.m, node.pick && node.pick.filter(q => !(asked.has(q[1]) && act.talk[q[1]].pick))); };
 /* a moment's pause first, so that a tap meant for the last line does not choose for you */
 const answer = (a, to) => { if (t < .35) return; node = { go: to }; speak('d', a); };
 const next = () => { if (t < .35 || node.pick) return; cut(); if (node.go) say(node.go); else end(node.do); };
