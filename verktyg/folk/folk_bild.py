@@ -93,6 +93,7 @@ def plates(k,dx,dy):
             if w[0]==k and len(w)>5: y0,y1=w[1],w[2]; c=cv2.GaussianBlur(body[y1+8:y1+70].mean(0,keepdims=True),(0,0),9); q_=hm[y0:y1]; g=(body[y0:y1]*0+c); g+=(body[y1+8:y1+70]-cv2.GaussianBlur(body[y1+8:y1+70],(0,0),6))[np.abs((np.arange(y1-y0)[::-1])%122-61).clip(0,61)]; body[y0:y1][q_]=g[q_]
     for y0,y1,z0_,z1_,s0,s1 in S.get('patch',[]):   # a piece hidden behind the hand, repeated from beside it (rows, columns, source columns)
         t=(np.arange(z1_-z0_)[::-1])%(2*(s1-s0)); t=np.where(t>=s1-s0,2*(s1-s0)-1-t,t); body[y0:y1,z0_:z1_]=body[y0:y1,s0+t]
+    if 'stripe' in S: y0,y1,r0,z0_,z1_=S['stripe']; body[y0:y1,z0_:z1_]=a[np.maximum(np.arange(y0,y1),r0),z0_:z1_,:3]   # stripes hidden behind the hand go on upwards from row r0
     if 'keep' in S:   # below the armpit the side of the body is the sleeve's cloth, from this column backwards
         K=S['keep']; Y=np.arange(1680); g=np.arange(h)[None]>=np.interp(Y,*zip(*K))[:,None]; g&=((Y>=K[0][0])&(Y<=K[-1][0]))[:,None]; body[g&m]=fill(a,m)[g&m]
     return fill(a,m),fill(body,ok,0),fill(a,N.binary_erosion(am,iterations=5)&m,0)
@@ -146,7 +147,9 @@ if (~seen).any():   # places no picture shows get the colour of the nearest ones
         m=np.isin(lb,g_); a=m&seen; b=m&~seen
         if b.any() and a.sum()>50: d,i=cKDTree(pp[a]).query(pp[b],k=range(1,1+S.get('blindk',12))); w=1/(d+2)**1.5; C[b]=(C[a][i]*w[...,None]).sum(1)/w.sum(1,keepdims=True)
 if 'crown' in S:   # the painted crown is not printed on the head as well: the hair below it is mirrored up to the top
-    y_=max(S['crown']['y'])+26; m=(lb==HAIR)&(py<y_); a=(lb==HAIR)&~m; r_=p[m].copy(); r_[:,1]=1660-2*y_+py[m]; C[m]=C[a][cKDTree(p[a]).query(r_)[1]]
+    y_=max(S['crown']['y'])+S.get('hairtop',26); m=(lb==HAIR)&(py<y_); a=(lb==HAIR)&~m; cx_,cz_=S['crown']['c'][0]-CX,Z0-S['crown']['c'][1]; rr_=np.hypot(p[:,0]-cx_,p[:,2]-cz_); th=np.arctan2(p[:,0]-cx_,p[:,2]-cz_)
+    b=a&(py<y_+10); o=np.argsort(th[b]); R_=np.interp(th[m],th[b][o],N.uniform_filter1d(rr_[b][o],99,mode='wrap'),period=2*np.pi); s_=np.maximum(0,R_-rr_[m])+y_-py[m]   # as far down the hair as the point is in over the top
+    r_=np.c_[cx_+np.sin(th[m])*R_,1660-y_-s_,cz_+np.cos(th[m])*R_]; C[m]=C[a][cKDTree(p[a]).query(r_)[1]]
 print('unseen',round((~seen).mean(),3))
 im=np.zeros((W,W,3),np.float32); im[hit]=C; i=N.distance_transform_edt(~hit,return_distances=False,return_indices=True); im=np.clip(im[i[0],i[1]],0,255)
 # the game's light adds contrast: skin is evened out and lifted a little, the rest gets less contrast and colour
