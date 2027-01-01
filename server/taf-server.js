@@ -3,7 +3,7 @@
 // It owns what must have one answer: who sits where, the game clock, shared events, and where cars that somebody has touched stand. Everything else is described in docs/MULTIPLAYER.md.
 // Whatever a client sends is checked here (size, type, range, rate) and built anew before it goes to anybody else.
 'use strict';
-const http = require('http'), fs = require('fs'), path = require('path'), { createHash, randomBytes } = require('crypto');
+const http = require('http'), net = require('net'), fs = require('fs'), path = require('path'), { createHash, randomBytes } = require('crypto');
 const VERSION = 1, MOST = 8, ROOMS = 50, CONNS = 100, GRACE = 10e3, KEEP = 600e3, BIG = 8192, RATE = 60, BURST = 120, EVENTS = 32;
 const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi, int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, ID = /^[a-z0-9_-]{1,32}$/i;
 const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(v => num(v, -1e5, 1e5)), spot = (x, y, z, a) => num(x, -2e4, 2e4) && num(y, -60, 600) && num(z, -2e4, 2e4) && num(a, -1e5, 1e5);
@@ -21,7 +21,7 @@ function upgrade(req, sock, onText, onClose) {
   sock.on('data', d => { if (over) return; ws.seen = Date.now(); buf = buf.length ? Buffer.concat([buf, d]) : d;
     while (buf.length >= 2 && !over) { const fin = buf[0] & 128, op = buf[0] & 15; let n = buf[1] & 127, at = 2; if (buf[0] & 112 || !(buf[1] & 128)) return ws.close(1002); if (n === 126) { if (buf.length < 4) return; n = buf.readUInt16BE(2); at = 4; } else if (n === 127) return ws.close(1009); if (n > BIG || size + n > BIG) return ws.close(1009); if (buf.length < at + 4 + n) return;
       const data = Buffer.from(buf.subarray(at + 4, at + 4 + n)); for (let i = 0; i < n; i++) data[i] ^= buf[at + (i & 3)]; buf = buf.subarray(at + 4 + n);
-      if (op === 8) return ws.close(1000); if (op === 9) { if (n < 126) frame(10, data); continue; } if (op === 10) continue; if (op > 2) return ws.close(1002); if (op === 0 ? !parts.length : parts.length) return ws.close(1002);
+      if (op === 8) return ws.close(1000); if (op === 9) { if (n > 125 || sock.writableLength > 1 << 20) return ws.close(1008, 'slow'); frame(10, data); continue; } if (op === 10) continue; if (op > 2) return ws.close(1002); if (op === 0 ? !parts.length : parts.length) return ws.close(1002);
       parts.push(data); size += n; if (!fin) { if (parts.length > 64) return ws.close(1009); continue; } const text = Buffer.concat(parts).toString('utf8'); parts = []; size = 0; onText(ws, text); } });
   sock.on('error', done); sock.on('close', done); sock.on('end', done); return ws; }
 
@@ -68,15 +68,15 @@ function makeRooms() {
 
   const api = { rooms,
     text(ws, text) { const now = Date.now(); ws.tok = Math.min(BURST, (ws.tok ?? BURST) + (now - (ws.tokT ?? now)) / 1000 * RATE); ws.tokT = now; if (--ws.tok < 0) return ws.close(1008, 'rate'); let m; try { m = JSON.parse(text); } catch { return ws.close(1007); } if (!m || typeof m !== 'object' || Array.isArray(m)) return ws.close(1007);
-      if (!ws.p) return m.t === 'hello' ? hello(ws, m) : ws.close(1008, 'hello'); const f = Object.hasOwn(ON, m.t) && ON[m.t]; /* now and then something broken is thrown away, many in a row is not a player */ if (!f || f(ws.R, ws.p, m)) { if ((ws.bad = (ws.bad || 0) + 1) > 20) ws.close(1008, 'bad'); } },
+      if (!ws.p) return m.t === 'hello' ? hello(ws, m) : ws.close(1008, 'hello'); const f = Object.hasOwn(ON, m.t) && ON[m.t]; /* now and then something broken is thrown away, many in a row is not a player */ let bad = !f; if (f) try { bad = f(ws.R, ws.p, m); } catch { bad = true; } if (bad) { if (m.t === 'ev' && int(m.q, 0, 1e9)) ws.send({ t: 'evno', q: m.q, e: null }); if ((ws.bad = (ws.bad || 0) + 1) > 20) ws.close(1008, 'bad'); } },
     gone(ws) { const p = ws.p, R = ws.R; if (!p || p.ws !== ws) return; p.ws = null; p.gone = Date.now(); all(R, { t: 'away', id: p.id }); host(R); },
     tick() { const now = Date.now(); for (const R of rooms.values()) { host(R); let here = 0; for (const p of R.players.values()) { if (p.ws) { here++; if (now - p.ws.seen > 15e3) p.ws.close(1001, 'silent'); continue; } if (p.here && now - p.gone > GRACE) drop(R, p); if (now - p.gone > KEEP) R.players.delete(p.id); } if (here) R.empty = 0; else if (!R.empty) R.empty = now; else if (now - R.empty > KEEP) rooms.delete(R.id); } } };
   return api; }
 
 function start({ port = 8787, host = '127.0.0.1', file, origins = [] } = {}) {
   const G = makeRooms(), open = new Set(), page = file || [path.join(__dirname, '../ut/jakriborg.html'), path.join(__dirname, '../jakriborg.html')].find(f => fs.existsSync(f));
-  /* a page on some other site must not be able to talk to a server on this computer */
-  const may = req => { const o = req.headers.origin; if (!o || o === 'null' || o === 'file://' || origins.includes(o)) return true; try { const u = new URL(o); return ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) || u.host === req.headers.host; } catch { return false; } };
+  /* a page on some other site must not be able to talk to a server on this computer. The page's own address counts only as a number: a name can be pointed here by a stranger */
+  const may = req => { const o = req.headers.origin; if (!o || o === 'file://' || origins.includes(o)) return true; try { const u = new URL(o); return ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) || u.host === req.headers.host && net.isIP(u.hostname.replace(/^\[|\]$/g, '')) > 0; } catch { return false; } };
   const srv = http.createServer((req, res) => { const p = req.url.split('?')[0]; if (req.method !== 'GET' || p !== '/' || !page) { res.writeHead(404); return res.end('Not found'); } res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }); fs.createReadStream(page).on('error', () => res.destroy()).pipe(res); });
   srv.on('upgrade', (req, sock) => { sock.on('error', () => {}); if (!may(req) || open.size >= CONNS) return sock.end('HTTP/1.1 403 Forbidden\r\n\r\n'); const ws = upgrade(req, sock, G.text, w => { open.delete(w); G.gone(w); }); if (ws && ws.send) { open.add(ws); setTimeout(() => { if (!ws.p) ws.close(1008, 'hello'); }, 5000).unref(); } });
   const t1 = setInterval(G.tick, 1000), t2 = setInterval(() => { for (const w of open) w.ping(); }, 5000);
