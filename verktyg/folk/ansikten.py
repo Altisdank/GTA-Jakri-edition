@@ -1,8 +1,8 @@
 # The finished faces straight from the front with a ruler (metres in the figure's own picture), to read off eyes (EYES in src/folkkropp.js) and mouths (MOUTHS in src/mun.js). Run in the root of the repository: python verktyg/folk/ansikten.py <folder for the pictures>
 import numpy as np, struct, cv2, sys
 from PIL import Image
-names='rutig kappa astrid kofta dunjacka kassa varsel lila bud skinn huva lopare skum prins prinsessa'.split()
-EY=dict(kassa=1.7001,rutig=1.6463,varsel=1.7250,astrid=1.4667,bud=1.6248,dunjacka=1.5754,huva=1.6968,kappa=1.6120,kofta=1.6387,lila=1.6813,lopare=1.5946,skinn=1.5715,prins=1.214,skum=1.666,prinsessa=1.3146)
+names='rutig kappa astrid kofta dunjacka kassa varsel lila bud skinn huva lopare skum prins prinsessa hjarup'.split()
+EY=dict(kassa=1.7001,rutig=1.6463,varsel=1.7250,astrid=1.4667,bud=1.6248,dunjacka=1.5754,huva=1.6968,kappa=1.6120,kofta=1.6387,lila=1.6813,lopare=1.5946,skinn=1.5715,prins=1.214,skum=1.666,prinsessa=1.3146,hjarup=1.7394)
 def face(k,cy,half,S=700,light=0):
     b=open(f'src/fo_{k}.bin','rb').read(); n,a,a2,nj=struct.unpack('<4I',b[:16]); o=16+nj*4
     P=np.frombuffer(b,'<i2',n*3,o).reshape(-1,3)/16000; o+=n*6; U=np.frombuffer(b,'<u2',n*2,o).reshape(-1,2)/65535; o+=n*4; I=np.frombuffer(b,'<u2',a,o); o+=a*2; I2=np.frombuffer(b,'<u2',a2,o)
@@ -32,4 +32,4 @@ def sheet(ns,half,dy,f,cols=5,S=560):
     while len(im)%cols: im.append(im[0]*0)
     Image.fromarray(np.vstack([np.hstack(im[i:i+cols]) for i in range(0,len(im),cols)])).save(f)
 if __name__=='__main__':
-    sheet(names[:12],.1,.04,sys.argv[1]+'/folk.png',4,480); sheet(names[12:13],.1,.04,sys.argv[1]+'/skum.png',1,900); sheet(names[13:],.24,.06,sys.argv[1]+'/barn.png',2,800)
+    sheet(names[:12],.1,.04,sys.argv[1]+'/folk.png',4,480); sheet(names[12:13],.1,.04,sys.argv[1]+'/skum.png',1,900); sheet(names[15:],.1,.04,sys.argv[1]+'/hjarup.png',1,900); sheet(names[13:15],.24,.06,sys.argv[1]+'/barn.png',2,800)
