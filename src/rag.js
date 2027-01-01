@@ -29,7 +29,7 @@ export class Rag {
   pose() { const k = this.acc / H, d = this.d ??= this.p.slice(); for (let i = 0; i < 33; i++) d[i] = this.o[i] + (this.p[i] - this.o[i]) * k; }
   at(i) { const p = this.d || this.p; return [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]; }
   hub() { const p = this.d || this.p; return [(p[15] + p[18]) / 2, (p[16] + p[19]) / 2, (p[17] + p[20]) / 2]; }
-  /* getting up: hands and knees first, then upright. rise(k) with k 0..1 */
-  begin(g = 0) { if (this.d) { this.p.set(this.d); this.d = null; } const [x, , z] = this.hub(), p = this.p, sx = (p[3] + p[6]) / 2 - x, sz = (p[5] + p[8]) / 2 - z, s = this.front()[1] > 0 ? -1 : 1; this.from = p.slice(); this.x = x; this.z = z; this.a = Math.atan2(sx * s, sz * s); this.g = g; this.c = place(CROUCH, x, z, this.a, this.h, g).flat(); this.s = place(STAND, x, z, this.a, this.h, g).flat(); }
+  /* getting up: hands and knees first, then upright; `at` = beside whatever one lies on. rise(k) with k 0..1 */
+  begin(g = 0, at) { if (this.d) { this.p.set(this.d); this.d = null; } const [x, , z] = this.hub(), p = this.p, sx = (p[3] + p[6]) / 2 - x, sz = (p[5] + p[8]) / 2 - z, s = this.front()[1] > 0 ? -1 : 1; this.from = p.slice(); [this.x, this.z] = at || [x, z]; this.a = Math.atan2(sx * s, sz * s); this.g = g; this.c = place(CROUCH, this.x, this.z, this.a, this.h, g).flat(); this.s = place(STAND, this.x, this.z, this.a, this.h, g).flat(); }
   rise(k) { const e = t => t * t * (3 - 2 * t), A = k < .5 ? this.from : this.c, B = k < .5 ? this.c : this.s, t = e(k < .5 ? k * 2 : k * 2 - 1); for (let i = 0; i < 33; i++) this.p[i] = A[i] + (B[i] - A[i]) * t; if (k < .98) this.relax(4); for (let i = 0; i < 11; i++) this.p[i * 3 + 1] = Math.max(this.p[i * 3 + 1], this.g + RAD[i] * this.h * .9); this.q.set(this.p); this.d = null; }
 }

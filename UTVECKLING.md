@@ -91,7 +91,8 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - `src/butik.js` (kassan, gröna rummet, varor, dörren in och ut) och `src/butik_rum.js` (vindfång, entré, svartvita rummet, skyltar, glasdörrar och grindar). Rummen är en slinga och större än huset: inne ritas bara lager 1, staden står still och man kan inte skjuta.
 - `shelf` och `fridge` räknas från framkanten, ryggen hamnar bakom. Alla varor och människor är påhittade.
 - Test: `node butik.js [fil] [pics] [mobil]` går hela rundan, in och ut.
-- Dörren: `through` i `butik.js` går in/ut av sig själv när man går rakt mot dörren; lyktor (`lamp`) flyttas från dörrar.
+- Dörren är en kort film i spelet, `src/dorr.js`: två promenader med ett mörkt klipp emellan, alla mått överst i filen. `through` i `butik.js` säger när den börjar, `film` i `game.js` kör den, `G.film` är satt under tiden (då går man inte att skada, gripa eller styra). Bakom glaset ligger ett riktigt vindfång, sett genom ett hål i husväggen (`uDoor` i `blast.js`). Test: `node dorr.js [fil] [mobil] [tall] [night]`.
+- Dörren öppnas av sig själv när man går rakt mot den; lyktor (`lamp`) flyttas från dörrar.
 - Snö: material med `defines.TORR` får ingen snö (folk, spelaren, krukväxter). `UPP` = växtplan som lyses uppifrån på båda sidor.
 - Skuggor: `sun` är skarp nära, `sun2` grov över hela stan; `sky.js` tonar mellan dem så att ingen kant syns.
 
@@ -108,7 +109,7 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Bildkvalitet: steg 0 i `LV` är bara för datorer (skarpare bild och skuggor), mobiler börjar på steg 1. Går det för långsamt sänks den av sig själv.
 - Långsamma fordon: två epor (`c.kat` 26 blå, 27 röd, 30 km/h, back 10) i `bilar.js`, och åkgräsklipparen i `src/klipp.js` (8 km/h, back 3, föraren syns när man kör). `c.max`/`c.back` begränsar farten i `drive`.
 
-- Matöppet: glasdörren öppnas av sig själv och `through` i `butik.js` släpper in och ut utan knapp. `pass` i `game.js` vänder kameran rakt fram och `G.hold` låter den hållna knappen fortsätta leda framåt, annars studsar man i dörren. `shop.lock` spärrar dörren en stund.
+- Matöppet: glasdörren öppnas av sig själv och `through` i `butik.js` släpper in och ut utan knapp. Filmen (`dorr.js`) slutar med kameran rakt bakom spelaren och `G.hold` låter den hållna knappen fortsätta leda framåt, annars studsar man i dörren. `shop.lock` spärrar dörren en stund.
 - `src/kunder.js`: kunderna kommer in då och då, går rundan `N`, betalar och går ut. De kan knuffas, skjutas och skrämmas. Rånet: `start`, cirka 5,5 sekunder vid kassan, sedan väntar polisen utanför. `warm` i `butik.js` laddar butiken i bakgrunden. Test: `node ran.js`.
 - Folk på gatan flyttar sig bara för ringklocka och tuta, i gångtakt. Kommer man sakta stannar de, annars blir de påkörda.
 - Väder: knappar i pausmenyn, utan kod (`S.pick` i `sky.js`). Byter på ett par sekunder. Regn tinar snön tills det snöar igen.
@@ -131,7 +132,7 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Flygfusk: man lyfter bara med Upp (X/mellanslag på dator). I luften styr blicken höjden, `G.pitch` till fots och `G.fp` i bil och på cykel (`X.air` i `fun.js`). Nära marken sjunker man ner, och landad är landad (`F.air`, `X.up`). Upp-knappen syns bara nära mark eller tak (`data-luft`). Test: `node landa.js`.
 - "Byt väder" finns bara i pausmenyn, öppet för alla. Fusklistan kräver koden.
 - Pilen (`GOALS`) går bara till Jakriborg, torget där spelet börjar.
-- Plan, första uppdraget: vid torget står en man som ber spelaren göra ett rån. Pilen leder till honom, sedan vidare till uppdraget. Inte byggt.
+- Uppdragen: `src/uppdrag.js`. `M.step`: `mot` (mannen på torget, `MAN`), `ran` (råna Matöppet, räknas med `rob.n` i `kunder.js`), `lund` (minst en stjärna tills man är inom `TOWN` meter från Lunds mitt, bil eller tåg spelar ingen roll), `klar`. Gripen eller utslagen: tillbaka till `mot`. Replikerna står i `TALK`, kameran i `film`, pilen i `goal`. Inget sparas mellan besöken. Test: `node uppdrag_prov.js <fil> [mobil]`.
 
 ## Spåret och förarplatsen (mobilen 2026-12-29)
 - Allt kommer ner på spåret: `deep` i `main.js` ger marken i spårdiket (även under bron när man är under -1), `X.under` i `fun.js` använder den. Bil, cykel och pansarvagn har då negativ `fy`; `X.sides` är dikets kanter. Upp går bara med flygfusk eller trapporna till fots. Tåg kör på spelaren även i fordon, men förstör aldrig bilar. Test: `node sparet.js <fil>`.
@@ -144,9 +145,10 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Plan, bara datorn: en egen insida per bilsort och en för pansarvagnen, från en bild var (utan ratt, genomskinliga rutor, inga märken). Även polisbil och epa får egna. Ratt och händer finns redan i `forarplats.js`. Mobilen behåller den enkla förarplatsen.
 
 ## Önskemål till version 3 (får börja nu, sagt av användaren 2026-12-29; inte byggt, gäller både mobil och dator)
-- Tvärstopp kastar av en. På cykel krävs ingen hög fart: kör man rakt in i en lyktstolpe eller liknande flyger man av. I bil krävs tillräckligt hög fart, då flyger man ut genom framrutan. `fall(vx, vz, vy)` i `src/game.js` gör redan spelaren till trasdocka och kan lämna en bil: bygg på den.
+- KLART: tvärstopp kastar av en. Gränserna står i `CRASH` i `src/game.js`: cykel 2,8 m/s (10 km/h) rakt in i något fast, bil 12 m/s (43 km/h) om minst 45 % av farten försvinner i en enda smäll. Sådant som går att köra ner stoppar inte bilen. Inte pansarvagnen eller gräsklipparen. Test: `node krasch.js [fil]`.
+- KLART: ägaren till en stulen bil (`src/agare.js`, siffrorna i `OWNER`). Föraren man drog ut, eller ägaren till en parkerad bil, springer efter och slänger ut en om bilen står still eller kryper. Samma figur som bakom rutan (`c.fig` från `forare.js`). En gång per bil. Test: `node agare.js [fil]`.
 - Dörren till Matöppet ska se snyggare ut, både när man går in och när man går ut (öppna dörren, kliva igenom). Går det inte att göra snyggt i spelet: en kort filmsekvens. Det som finns i dag: `through` i `src/butik.js`, `pass` i `src/game.js`.
-- Dubbelkolla alla bilar, en i taget, och deras backspeglar: man ska kunna se bakåt i dem från förarplatsen.
+- Dubbelkolla alla bilar, en i taget, och deras backspeglar: man ska kunna se bakåt i dem från förarplatsen. Byggt, se nedan.
 - Föraren i bilen (användaren har bett om det mer än en gång, senast 2026-12-29): när föraren har hoppat eller kastats ut ska ingen längre synas inne i bilen. Den som kommer ut ska vara samma person som satt vid ratten: samma ansikte, hår och kläder. Prova i alla bilar, även polisbilen, med kameran både utanför och inne, och när man själv kliver ur igen.
 - Folk som cyklar, så att man kan ta deras cykel också (användaren vill vänta med det, 2026-12-29). Bara vuxna, inga fler barn. Ett oprovat utkast mot `src/cyklar.js` ligger i `verktyg/cyklister.patch`.
 - Senare, efter cyklarna: mopeder och motorcyklar.
@@ -156,10 +158,23 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - `src/cyklar.js`: cyklarna i ställen (`look` på `props`: färg och korg), omkullvälta cyklar och de man själv har lämnat går att ta. Det finns bara en cykel att köra (`bike.js`), den byter färg och korg; den gamla ritas kvar där den stod (högst åtta). Stället fylls på igen när man är långt borta. Formen delas i `src/cykelform.js`.
 - Prov: `node cykelstold.js <fil> <bild.jpg | alla> [tel]`. `alla` tar varje cykel i stan; någon enstaka kan bli "fast" om en person råkar gå i vägen.
 
+## Speglar, folk i bilarna och hela insidan (version 3)
+- `src/speglar.js`: en enda liten bild av det som syns bakåt (1024 x 292, telefon 512 x 146), ritad varannan bild (telefon var tredje) och bara från förarplatsen. Mittspegeln är det målade glaset (`MID`), sidospeglarna hängs upp (`hang`), avklippta målade tas bort (`GONE`). En telefon som kraschat två gånger får målat glas. Ny bild i `in_<x>.webp` kräver rader i `MID` och kanske `GONE`. Test: `node speglar.js <fil> <ut> all [right] [phone]`, `GPU=d3d11` framför går mycket fortare på Windows.
+- `src/kupe.js`: dörrar, fönster, tak, golv, säten och spelarens ben runt den målade bilden. Färgerna tas ur bildens kanter, så varje sort får sina egna. Test: `node inuti.js <fil> <ut> all [phone|desk]`.
+- `src/forare.js`: stans figurer och spelaren fotograferas en gång från sju håll till en liten bild, som bilrutorna i `hd.js` visar. Inga extra ritanrop. `c.fig` är förarens figur (samma nummer som `f.fig`), `c.pas` den som sitter bredvid. `life.spawn(x, z, a, fig)` gör att just den föraren kommer ut. Tom bil visar ingen. Test: `node folkbil.js <fil> <bild.jpg> [phone]`.
+
 ## Mobilbygget (samma kod som datorn sedan 2026-12-29)
 - `bash build.sh src mobil.html mobil` gör telefonsidan: stora bilder krymps vid bygget (`SMALL` i `build.sh`), 15 MB i stället för 21. Utan `mobil` blir det datorsidan.
 - Kraschskydd: `weak` i `src/latt.js`. Dog sidan medan den syntes startar nästa besök enklare (steg 4, sedan 6, och mindre bilder i `canv.js`). Glöms efter två veckor.
 - Mät: `node matt.js <absolut fil>` (grafikminne, minne, ritanrop på låtsastelefon).
+
+## Tågen till Lund (version 3)
+- `src/resa.js`: tågen (flyttade från `life.js`), banan till Lund, perrongen där och resenären. Lila tåg mot Lund tar passagerare i Jakriborg (spåret `o` 7.5, närmast Jakriborg), lila tåg mot Jakriborg tar passagerare i Lund. Ingen knapp: man går in och ut genom de öppna dörrarna. Tåget väntar vid slutstationen tills man klivit av.
+- Fart, broms, väntetid och mått står överst (`RIDE`, `STAND`, `SEATED`). Resan tar ungefär två minuter. Banan byggs av spåren i `land.bin` (`LINES` är vilka bitar som hör ihop). `rise` i `world.js` lyfter spåret ur diket.
+- Vagnen är ett rum som rör sig: `cell` och `step` anropas från `inside.js`, `rail` flyttar med spelaren. Ögonkameran används alltid ombord. `lux.still` stänger av rörelseoskärpan och låter snön ligga kvar utanför fönstren. Inga nya bilder till inredningen.
+- Dörrarna på utsidan är hål i skuggaren (`dO`, `dZ` i `tag.js`). Tåg stannar bara i Lund när spelaren är inom 900 m.
+- Gissat: perrongen i Lund (läge, tak, bänkar, plankövergångarna) och inredningen. Norr om stationen går banan genom ett hus från kartan, där åker bara tomma tåg.
+- Test: `node tagresa.js <fil> [phone]` (dit, av, ut på gatan, hem, påkörd). Tappar testwebbläsaren grafiken blir bilderna svarta: det händer även med version 2 i mjukvarurendering.
 
 ## Rättat efter spelkritikerna (gäller mobil och dator)
 - Speglarna fungerar redan: `mirror` i `forarplats.js` ritar en liten bild bakåt var tredje ruta (320 x 80) till innerspegeln och en sidospegel. `GLAS` = var glaset sitter i varje kupébild, `SIDO` = speglar i bildkanten som skärs bort. Prov: `spegel.js`.
@@ -193,3 +208,20 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 ## Paus och överlämning 2026-12-29
 Användaren vill vänta med mer bygge tills användningsgränsen har återställts. Datorchatten heter nu "TAF - Bygget dator version 3". Baksätet med tidning i s026 är klart. Sidospegeln är fäst. Därefter: läs "Önskemål till version 3" och fråga användaren vem som gör vad. Kvar från kritiken: det första uppdraget och ljusa prickar runt rattens kant (inte utredda). Inte provat på riktig telefon.
 - `check.js` kan få tidsgräns på skärmbilden i molnet, även med äldre byggen. Kör det ensamt, eller använd `err.js`.
+
+## Kungabarnen, uppdragsgivaren och munnarna (version 3)
+- Prinsen, prinsessan och mannen på torget är egna figurer: `fo_prins`, `fo_prinsessa`, `fo_skum` (`.bin` i `src`, `.webp` i `src/img`, hör alltid ihop två och två). De bakas med `verktyg/folk`. Kronan görs aldrig lättare på håll, då faller den i bitar.
+- Mannen på tåget heter `hjarup` (`fo_hjarup`, `who('hjarup')` ger hans nummer). Sitter han på ett säte: `act` 9 i folkben.js och `q.seat` = sätets höjd + .17 m, delat med `h`. Han pratar med `talk()` ur mun.js som alla andra; guldtanden syns när munnen är öppen.
+- Munnarna: `src/mun.js`. `talk(f, text)` låter vem som helst med mjuk kropp säga en text, `hush(f)` stänger munnen. Bokstäverna blir form 0 till 4 i `q.mun`. Pratbubblorna (`say` i `main.js`) och uppdragens repliker går redan dit. Ny figur: läs av ögon och mun med `verktyg/folk/ansikten.py` och fyll i `EYES` (`folkkropp.js`) och `MOUTHS` (`mun.js`).
+- Barnen kan aldrig skadas. Nya faror ska läggas till i `figurer.js`. Test: `node figurer.js <fil> [phone] [pics]`.
+
+## Natten (version 3)
+- `src/natt.js`. Kl 21.00 ringer klockan (sju slag) och texten "Tre timmar kvar till midnatt. Ta skydd!" kommer en gång per kväll. Rutan `#natt` räknar ner till midnatt och sedan till gryningen. Kl 00.00 blir de som är kvar ute zombier, kl 06.00 är allt som vanligt. En timme i spelet är 150 sekunder.
+- Ingen person skapas eller tas bort. En zombie är samma person i `life.folk` med `zom` = 1, den som hunnit in har `off` och `hem`. Därför kan ingen komma tillbaka dubbelt.
+- **Så återställs de kl 06.00:** `dawn()` tar bort `zom`, sår och fall, och personen går hem till sin vanliga runda från platsen där den stod (`back`). De extra zombierna (`extra`) försvinner och blir lediga igen. De som var inne kommer ut en efter en till ungefär 06.50.
+- `f.kept` = blir aldrig zombie: barnen (`royal`) och mannen med uppdraget (`skum`). De går in direkt kl 21 och är inne hela natten. `turn()` vägrar dem även om en annan dator säger något annat. Zombier letar bara efter dem som står i `N.players()`, och bara `me` skadas här.
+- Skydd (`N.safe`): i Matöppet, i trapphuset, på förskolans område och ombord på tåget. Zombier går aldrig in där. Pilen pekar på närmaste skydd, utom under ett pågående uppdrag och långt från Jakriborg. Ingen hoppar över natten: klockan går likadant för alla.
+- Horderna: tre mötesplatser som byts varje halvtimme i spelet, samma på alla datorer (`dice` räknar ut dem ur kvällens tal). De ser 32 m framåt, hör steg, motorer och skott, och väcker varandra. Sju skott fäller en, en bil välter den men den reser sig. Högst 40 på datorn och 26 på mobilen.
+- Två spelare: allt som behövs ligger i `N.st`. `N.set(kopia)` tar över en annan dators natt och kan köras flera gånger utan att något blir dubbelt. Inkopplingen i nätspelet är inte gjord.
+- Utseendet: `DEAD` i `folkkropp.js` målar om den vanliga figuren (hud, sår, trasiga kläder, ögon), munnen är den ur mun.js. Gång och armar: `act` 11 (jagar) och 12 (går) i `folkben.js`.
+- Test: `node natt.js <fil> [phone] kvall`, samma med `natt` och `bild`. Zombierna och barnen prövas där, inte i `figurer.js`.

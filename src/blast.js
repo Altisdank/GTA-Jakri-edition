@@ -3,10 +3,12 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { wallsOf } from './land.js';
 const { sin, cos, abs, min, max, hypot, PI, random: R, ceil } = Math, rr = (a, b) => a + R() * (b - a);
-const HOLES = 10, U = { uHole: { value: [...Array(HOLES)].map(() => new THREE.Vector4()) }, uN: { value: 0 } };
+/* uDoor: where the shop's glass door is (x, z, the way along the wall), there the wall is always open */
+const HOLES = 10; export const U = { uDoor: { value: new THREE.Vector4(1e6, 0, 1, 0) }, uHole: { value: [...Array(HOLES)].map(() => new THREE.Vector4()) }, uN: { value: 0 } };
 /* lets every baked wall and roof have holes: pixels inside a ragged ball are left out, and there is soot around it */
 export function breakable(m, own) { if (m.userData.holes) return; m.userData.holes = 1; const old = own && m.onBeforeCompile, HERE = own ? '#include <roughnessmap_fragment>' : '#include <map_fragment>'; if (own) m.customProgramCacheKey = () => own; m.onBeforeCompile = s => { old && old(s); Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBw = (modelMatrix * vec4(position, 1.)).xyz;');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vBw; uniform vec4 uHole[${HOLES}]; uniform int uN;`).replace(HERE, `${HERE}
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vBw; uniform vec4 uDoor, uHole[${HOLES}]; uniform int uN;`).replace(HERE, `${HERE}
+  { vec2 q = vBw.xz - uDoor.xy; if (vBw.y < 2.3 && dot(q, q) < 2. && abs(dot(q, uDoor.zw)) < .84) discard; }
   for (int i = 0; i < ${HOLES}; i++) { if (i >= uN) break; vec4 h = uHole[i]; vec3 d = vBw - h.xyz; float l = length(d); if (l > h.w * 2.4) continue; vec3 b = floor(vBw / vec3(.2, .13, .2)); float n = fract(sin(dot(b, vec3(12.99, 78.23, 37.72))) * 43758.5); if (vBw.y > .12 && l < h.w * (.76 + .3 * n)) discard; diffuseColor.rgb *= mix(.12, 1., smoothstep(h.w * .9, h.w * (1.7 + .6 * n), l)); }`); }; m.needsUpdate = true; }
 
 export function makeBlast({ G, scene, life, props, note, S, tone, hiss, puff, blocked, noGun, mine }) {
@@ -46,7 +48,7 @@ export function makeBlast({ G, scene, life, props, note, S, tone, hiss, puff, bl
   let renderShadow = () => {};
   /* ---- cars ---- */
   const wrecks = []; 
-  function wreck(q, vx, vz) { if (q.wreck || q.full || q.x === undefined || q.off) return; const drive = !q.st || q.out > 0; if (q === G.car) { G.fall(vx * .5, vz * .5, 5); G.hurt(45); } Object.assign(q, { wreck: 1, wt: 0, st: 1, mine: 0, ai: 0, crew: 0, out: 0, fuse: 0, alarm: 0, p0: q.p || q.p0, p: null, v: 0, set: 0, hy: .01, vy: rr(4.2, 6.5), sp: rr(-1, 1) < 0 ? -1 : 1, flip: R() < .4 ? PI : 0, rol: 0, pit: 0 }); life.shove(q, vx, vz, rr(-3, 3)); q.out = 0; life.tint(q, '#171311'); if (q.s) q.s.t = q.s.T; q.s = burn({ f: q, car: 1, r: 1.15, T: 45 }); wrecks.push(q); if (drive && !q.cop) { const f = life.spawn(q.x + cos(q.a) * 1.6, q.z - sin(q.a) * 1.6, q.a); if (f) { life.knock(f, vx * .7 + cos(q.a) * 5, vz * .7 - sin(q.a) * 5, 6, 'gun'); burn({ f, r: .34, T: 4 }); } } }
+  function wreck(q, vx, vz) { if (q.wreck || q.full || q.x === undefined || q.off) return; const drive = !q.st || q.out > 0; if (q === G.car) { G.fall(vx * .5, vz * .5, 5); G.hurt(45); } Object.assign(q, { wreck: 1, wt: 0, st: 1, mine: 0, ai: 0, crew: 0, out: 0, fuse: 0, alarm: 0, p0: q.p || q.p0, p: null, v: 0, set: 0, hy: .01, vy: rr(4.2, 6.5), sp: rr(-1, 1) < 0 ? -1 : 1, flip: R() < .4 ? PI : 0, rol: 0, pit: 0 }); life.shove(q, vx, vz, rr(-3, 3)); q.out = 0; life.tint(q, '#171311'); if (q.s) q.s.t = q.s.T; q.s = burn({ f: q, car: 1, r: 1.15, T: 45 }); wrecks.push(q); if (drive && !q.cop) { const f = life.spawn(q.x + cos(q.a) * 1.6, q.z - sin(q.a) * 1.6, q.a, q.fig); if (f) { life.knock(f, vx * .7 + cos(q.a) * 5, vz * .7 - sin(q.a) * 5, 6, 'gun'); burn({ f, r: .34, T: 4 }); } } }
   const heal = (q, i) => { wrecks.splice(i, 1); life.tint(q, null); Object.assign(q, { wreck: 0, hy: 0, rol: 0, pit: 0, flip: 0, set: 0, bx: 0, bz: 0, bw: 0 }); if (q.cop) { if (!q.off) { q.off = 1; q.x = q.z = q.a = undefined; } return; } if (q.p0) Object.assign(q, { p: q.p0, st: 0, v: 4, rear: null, jam: 0, pass: 0 }); else Object.assign(q, { x: q.o.x, z: q.o.z, a: q.o.a }); };
   for (const q of life.cars) q.o = { x: q.x, z: q.z, a: q.a };
   const light = q => { if (q.wreck || q.full || q.fuse > 0 || q.off || noGun(q.x, q.z)) return; q.fuse = rr(2.6, 5.5); q.s = burn({ f: q, car: 1, r: .7, T: 8 }); };
