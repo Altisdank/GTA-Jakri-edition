@@ -4,7 +4,7 @@
 // Whatever a client sends is checked here (size, type, range, rate) and built anew before it goes to anybody else.
 'use strict';
 const http = require('http'), net = require('net'), fs = require('fs'), path = require('path'), { createHash, randomBytes } = require('crypto');
-const VERSION = 1, MOST = 4 /* players in a room (the owner's number) */, ROOMS = 50, CONNS = 100, GRACE = 10e3, KEEP = 600e3, BIG = 8192, RATE = 60, BURST = 120, EVENTS = 32;
+const VERSION = 1, MOST = 4 /* players in a room (the owner's number) */, ROOMS = 50, CONNS = 100, GRACE = 10e3, KEEP = 600e3, EMPTY = 60e3 /* a game everybody has left is over */, BIG = 8192, RATE = 60, BURST = 120, EVENTS = 32;
 const num = (v, lo, hi) => typeof v === 'number' && v >= lo && v <= hi, int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi, ID = /^[a-z0-9_-]{1,32}$/i;
 const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(v => num(v, -1e5, 1e5)), spot = (x, y, z, a) => num(x, -2e4, 2e4) && num(y, -60, 600) && num(z, -2e4, 2e4) && num(a, -1e5, 1e5);
 /* modes: 0 on foot, 1 bicycle, 2 driving, 3 riding along, 4 falling; how many numbers each one brings */
@@ -39,16 +39,21 @@ function makeRooms() {
   function hello(ws, m) {
     const no = why => { ws.send({ t: 'no', why }); ws.close(4000, why); };
     if (m.v !== VERSION) return no('version'); if (typeof m.rum !== 'string' || !ID.test(m.rum)) return no('room'); if (!int(m.nc, 1, 2000) || !int(m.nf, 1, 5000)) return no('hello');
-    let R = rooms.get(m.rum); if (!R) { if (rooms.size >= ROOMS) return no('full'); R = { id: m.rum, nc: m.nc, nf: m.nf, t0: Date.now(), h0: num(m.h, 0, 24) ? m.h : 12, players: new Map(), cars: new Map(), events: new Map(), world: null, host: null, empty: 0 }; rooms.set(m.rum, R); }
+    let R = rooms.get(m.rum); if (!R) { /* a mistyped code must not open a room of its own */ if (m.join) return no('none'); if (rooms.size >= ROOMS) return no('full'); R = { id: m.rum, nc: m.nc, nf: m.nf, t0: Date.now(), h0: num(m.h, 0, 24) ? m.h : 12, players: new Map(), cars: new Map(), events: new Map(), world: null, host: null, empty: 0, on: false /* false: the lobby, true: the game has started */ }; rooms.set(m.rum, R); }
     /* the numbers of cars and people are the same only in the same build of the game */ if (R.nc !== m.nc || R.nf !== m.nf) return no('build');
     let p = typeof m.id === 'string' ? R.players.get(m.id) : null, back = false; if (p && p.token !== m.token) p = null;
     if (p) { back = true; if (p.ws) { const old = p.ws; p.ws = null; old.p = null; old.close(4001, 'replaced'); } if (m.fresh) stand(R, p); }
-    else { if (R.players.size >= MOST) { const o = [...R.players.values()].filter(q => !q.ws).sort((a, b) => a.gone - b.gone)[0]; if (!o) return no('full'); drop(R, o); R.players.delete(o.id); }
+    else { /* nobody new in the middle of a game; whoever lost the line has his key and comes back above */ if (R.on) return no('started'); if (R.players.size >= MOST) return no('full');
       const used = new Set([...R.players.values()].map(q => q.slot)); let slot = 0; while (used.has(slot)) slot++; p = { id: randomBytes(4).toString('hex'), token: randomBytes(16).toString('hex'), slot, state: null }; R.players.set(p.id, p); }
-    p.name = clean(m.namn) || p.name || 'Spelare ' + (p.slot + 1); p.ws = ws; p.heard = Date.now(); p.here = true; ws.R = R; ws.p = p; R.empty = 0; host(R);
-    ws.send({ t: 'welcome', id: p.id, token: p.token, slot: p.slot, now: Date.now(), h0: R.h0, t0: R.t0, host: R.host, back: back && m.fresh ? p.state : null, players: [...R.players.values()].filter(q => q !== p && q.here).map(q => ({ ...face(q), s: q.state })), cars: [...R.cars.values()].map(carOut), events: [...R.events.values()], world: R.world });
-    all(R, { t: 'join', p: face(p) }, p); }
+    p.name = clean(m.namn) || p.name || 'Spelare ' + (p.slot + 1); p.ws = ws; p.heard = Date.now(); p.here = true; ws.R = R; ws.p = p; R.empty = 0; if (!R.on) return lobby(R); host(R);
+    welcome(R, p, back && m.fresh); all(R, { t: 'join', p: face(p) }, p); }
+  const welcome = (R, p, back) => p.ws.send({ t: 'welcome', id: p.id, token: p.token, slot: p.slot, now: Date.now(), h0: R.h0, t0: R.t0, host: R.host, back: back ? p.state : null, players: [...R.players.values()].filter(q => q !== p && q.here).map(q => ({ ...face(q), s: q.state })), cars: [...R.cars.values()].map(carOut), events: [...R.events.values()], world: R.world });
+  /* the lobby: everybody in it gets the whole list each time it changes. The one who has been there longest starts the game */
+  const boss = R => R.players.values().next().value, lobby = R => { for (const p of R.players.values()) p.ws.send({ t: 'lobby', id: p.id, token: p.token, boss: boss(R).id, most: MOST, players: [...R.players.values()].map(face) }); };
 
+  const LOBBY = {
+    ping: () => {}, namn(R, p, m) { const n = clean(m.namn); if (n) { p.name = n; lobby(R); } },
+    go(R, p) { if (p !== boss(R)) return; R.on = true; R.t0 = Date.now(); for (const q of R.players.values()) q.heard = R.t0; host(R); for (const q of R.players.values()) welcome(R, q, false); } };
   const ON = {
     ping: (R, p, m) => { if (num(m.c, 0, 1e15)) p.ws.send({ t: 'pong', c: m.c, now: Date.now() }); },
     /* where somebody is. Only the one who has the wheel can move a car */
@@ -68,20 +73,20 @@ function makeRooms() {
 
   const api = { rooms,
     text(ws, text) { const now = Date.now(); ws.tok = Math.min(BURST, (ws.tok ?? BURST) + (now - (ws.tokT ?? now)) / 1000 * RATE); ws.tokT = now; if (--ws.tok < 0) return ws.close(1008, 'rate'); let m; try { m = JSON.parse(text); } catch { return ws.close(1007); } if (!m || typeof m !== 'object' || Array.isArray(m)) return ws.close(1007);
-      if (!ws.p) return m.t === 'hello' ? hello(ws, m) : ws.close(1008, 'hello'); const f = Object.hasOwn(ON, m.t) && ON[m.t]; /* now and then something broken is thrown away, many in a row is not a player */ let bad = !f; if (f) try { bad = f(ws.R, ws.p, m); } catch { bad = true; } if (bad) { if (m.t === 'ev' && int(m.q, 0, 1e9)) ws.send({ t: 'evno', q: m.q, e: null }); if ((ws.bad = (ws.bad || 0) + 1) > 20) ws.close(1008, 'bad'); } },
-    gone(ws) { const p = ws.p, R = ws.R; if (!p || p.ws !== ws) return; p.ws = null; p.gone = Date.now(); all(R, { t: 'away', id: p.id }); host(R); },
-    tick() { const now = Date.now(); for (const R of rooms.values()) { host(R); let here = 0; for (const p of R.players.values()) { if (p.ws) { here++; if (now - p.ws.seen > 15e3) p.ws.close(1001, 'silent'); continue; } if (p.here && now - p.gone > GRACE) drop(R, p); if (now - p.gone > KEEP) R.players.delete(p.id); } if (here) R.empty = 0; else if (!R.empty) R.empty = now; else if (now - R.empty > KEEP) rooms.delete(R.id); } } };
+      if (!ws.p) return m.t === 'hello' ? hello(ws, m) : ws.close(1008, 'hello'); const T = ws.R.on ? ON : LOBBY, f = Object.hasOwn(T, m.t) && T[m.t]; /* now and then something broken is thrown away, many in a row is not a player */ let bad = !f; if (f) try { bad = f(ws.R, ws.p, m); } catch { bad = true; } if (bad) { if (m.t === 'ev' && int(m.q, 0, 1e9)) ws.send({ t: 'evno', q: m.q, e: null }); if ((ws.bad = (ws.bad || 0) + 1) > 20) ws.close(1008, 'bad'); } },
+    gone(ws) { const p = ws.p, R = ws.R; if (!p || p.ws !== ws) return; if (!R.on) { R.players.delete(p.id); return R.players.size ? lobby(R) : rooms.delete(R.id); } p.ws = null; p.gone = Date.now(); all(R, { t: 'away', id: p.id }); host(R); },
+    tick() { const now = Date.now(); for (const R of rooms.values()) { if (R.on) host(R); let here = 0; for (const p of R.players.values()) { if (p.ws) { here++; if (now - p.ws.seen > 15e3) p.ws.close(1001, 'silent'); continue; } if (p.here && now - p.gone > GRACE) drop(R, p); if (now - p.gone > KEEP) R.players.delete(p.id); } if (here) R.empty = 0; else if (!R.empty) R.empty = now; else if (now - R.empty > EMPTY) rooms.delete(R.id); } } };
   return api; }
 
 function start({ port = 8787, host = '127.0.0.1', file, mobil, origins = [] } = {}) {
   const G = makeRooms(), open = new Set(), page = file || [path.join(__dirname, '../ut/jakriborg.html'), path.join(__dirname, '../jakriborg.html')].find(f => fs.existsSync(f)), phone = mobil || (page && [path.join(path.dirname(page), 'mobil.html')].find(f => fs.existsSync(f)));
   /* a page on some other site must not be able to talk to a server on this computer. The page's own address counts only as a number: a name can be pointed here by a stranger. A page from disk says 'null', and so does a hidden frame on any site: --origin null lets both in */
   const may = req => { const o = req.headers.origin; if (!o || origins.includes(o)) return true; try { const u = new URL(o); return ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) || u.host === req.headers.host && net.isIP(u.hostname.replace(/^\[|\]$/g, '')) > 0; } catch { return false; } };
-  const srv = http.createServer((req, res) => { const p = req.url.split('?')[0], f = p === '/' ? page : p === '/mobil' ? phone : null; if (req.method !== 'GET' || !f) { res.writeHead(404); return res.end('Not found'); } res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }); fs.createReadStream(f).on('error', () => res.destroy()).pipe(res); });
+  const srv = http.createServer((req, res) => { const p = req.url.split('?')[0], f = p === '/' ? page : p === '/mobil' || p === '/mobil.html' ? phone : null; if (req.method !== 'GET' || !f) { res.writeHead(404); return res.end('Not found'); } res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }); fs.createReadStream(f).on('error', () => res.destroy()).pipe(res); });
   srv.on('upgrade', (req, sock) => { sock.on('error', () => {}); if (!may(req) || open.size >= CONNS) return sock.end('HTTP/1.1 403 Forbidden\r\n\r\n'); const ws = upgrade(req, sock, G.text, w => { open.delete(w); G.gone(w); }); if (ws && ws.send) { open.add(ws); setTimeout(() => { if (!ws.p) ws.close(1008, 'hello'); }, 5000).unref(); } });
   const t1 = setInterval(G.tick, 1000), t2 = setInterval(() => { for (const w of open) w.ping(); }, 5000);
   return new Promise((ok, no) => { srv.on('error', no); srv.listen(port, host, () => ok({ port: srv.address().port, page, phone, rooms: G.rooms, stop() { clearInterval(t1); clearInterval(t2); for (const w of [...open]) w.close(1001); srv.close(); srv.closeAllConnections?.(); } })); }); }
 module.exports = { start };
 
-if (require.main === module) { const A = process.argv.slice(2), arg = n => { const i = A.indexOf('--' + n); return i < 0 ? undefined : A[i + 1]; }, host = arg('host') || '127.0.0.1';
-  start({ port: +(arg('port') || 8787), host, file: arg('file'), mobil: arg('mobil'), origins: (arg('origin') || '').split(',').filter(Boolean) }).then(s => { const at = `${host}:${s.port}`; console.log(`TAF server on ${at}` + (host === '127.0.0.1' ? ' (this computer only)' : ' (open to others)') + (s.page ? `\nPlay: http://${host === '0.0.0.0' ? 'localhost:' + s.port : at}/?rum=jakri&namn=Ett  and the same address with namn=Tva in another window` + (s.phone ? '\nPhone build: the same address with /mobil before the ?' : '') : `\nNo built game found. Build it, or open your file with ?rum=jakri&server=ws://${at}`)); }, e => { console.error(e.message); process.exit(1); }); }
+if (require.main === module) { const A = process.argv.slice(2), arg = n => { const i = A.indexOf('--' + n); return i < 0 ? undefined : A[i + 1]; }, host = arg('host') || (process.env.PORT ? '0.0.0.0' /* a hosting service gives the port */ : '127.0.0.1');
+  start({ port: +(arg('port') || process.env.PORT || 8787), host, file: arg('file'), mobil: arg('mobil'), origins: (arg('origin') || '').split(',').filter(Boolean) }).then(s => { const at = `${host}:${s.port}`; console.log(`TAF server on ${at}` + (host === '127.0.0.1' ? ' (this computer only)' : ' (open to others)') + (s.page ? `\nPlay: http://${host === '0.0.0.0' ? 'localhost:' + s.port : at}/?rum=jakri&namn=Ett  and the same address with namn=Tva in another window` + (s.phone ? '\nPhone build: the same address with /mobil before the ?' : '') : `\nNo built game found. Build it, or open your file with ?rum=jakri&server=ws://${at}`)); }, e => { console.error(e.message); process.exit(1); }); }

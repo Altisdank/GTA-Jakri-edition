@@ -13,7 +13,9 @@ bash build.sh src ut/jakriborg.html
 node server/taf-server.js
 ```
 
-At most four players in a room. The fifth gets the note "Rummet är fullt" and plays alone; when somebody has left, the next one gets in.
+At most four players in a room. Everybody first meets in the lobby (the game stands still meanwhile); the one who opened the room presses Starta, or the next in line if that player leaves. After that nobody new gets in ("Spelet har redan börjat"): start a new room, or leave all of you for a minute. Whoever loses the line or reloads the page comes back to the same game. A fifth player in the lobby reads "Rummet är fullt".
+
+Pause menu, "Spela tillsammans": open a room (a code of five signs) or join with a code. "Kopiera länk" in the lobby copies an address that joins at once; `&ga=1` in it means join only, so a mistyped code does not open an empty room.
 
 Open `http://127.0.0.1:8787/?rum=jakri&namn=Ett` in one window and the same with `namn=Tva` in another. The name of the room is up to you (letters, digits, `-`, `_`, at most 32); those who write the same name meet.
 
@@ -54,8 +56,8 @@ Stable numbers: a car is its index in `life.cars` and a walker its index in `lif
 
 - A lost line: the game goes on alone and tries again by itself. The seat is held for 10 seconds.
 - Reload: same player, same place, but out of the car. Id and a secret key lie in `sessionStorage`, so two tabs are two players.
-- A player who has gone is forgotten after 10 minutes, and so is an empty room. Nothing is saved on disk: a restart of the server empties all rooms, and every event that was under way is then told to the game once more with `phase: 0`.
-- A late player gets players, cars, seats, clock and events in the first message. Events keep the phase and the start time they have, nothing starts over.
+- A player who has gone is forgotten after 10 minutes, a game everybody has left after one minute, a lobby at once. Nothing is saved on disk: a restart of the server empties all rooms, and every event that was under way is then told to the game once more with `phase: 0`.
+- A player who comes back gets players, cars, seats, clock and events in the first message. Events keep the phase and the start time they have, nothing starts over.
 
 ## Shared events, for the night, the giant and whatever comes next
 
@@ -77,7 +79,7 @@ const t = (G.net.now() - G.net.get('natt').start) / 1000;  // seconds into the p
 
 ## Safety
 
-The server checks type, range, size (8 kB) and rate (60 messages a second) of everything and builds its own message from it. It refuses pages from other web sites (also through a frame without an address or a name pointed at this computer), more than 8 players per room, 50 rooms and 100 connections. Names are stripped to letters, digits and `. _ -`, 16 characters, and are only drawn with `fillText` and `textContent`. There is no chat.
+The server checks type, range, size (8 kB) and rate (60 messages a second) of everything and builds its own message from it. It refuses pages from other web sites (also through a frame without an address or a name pointed at this computer), more than 4 players per room, 50 rooms and 100 connections. Names are stripped to letters, digits and `. _ -`, 16 characters, and are only drawn with `fillText` and `textContent`. There is no chat.
 
 A player's own place is trusted, so somebody with a changed client can jump around. That is acceptable among friends, not in an open game.
 
