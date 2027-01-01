@@ -1,7 +1,7 @@
 # Lundbilder till TAF
 
 35 bilder till rum man kan gå in i. 23 är gjorda i Gemini och tolv i ChatGPT (fönsterväggen, dörrväggen, golvet och butikernas C- och D-bilder).
-**Lund C är med** i dagens utseende. Alla delar är klara.
+**Lund C är med** i dagens utseende. Alla delar är klara. Kiosken ska ligga inne i hallen, det har ägaren bestämt.
 
 Bilderna är AI-gjorda efter beskrivningar i ord. Inga foton har laddats upp. Skyltarna är tomma med flit, inga riktiga märken. Rum och väggar är 1248 x 832, varuarken, golvet och taket 1024 x 1024.
 A = rummet från ena hållet, B = från andra hållet, C = platt framifrån, D = 16 saker i rutnät 4 x 4.
@@ -9,10 +9,10 @@ A = rummet från ena hållet, B = från andra hållet, C = platt framifrån, D =
 ## Lund C, dagens utseende
 | Bild | Visar | Från | Gissat |
 |---|---|---|---|
-| `lund-c-a-rum.jpeg` | Hallen med stor båge till kaféet, grönt kakel, stengolv | Gemini | Var kiosken och dörrarna sitter, mönstret upptill |
+| `lund-c-a-rum.jpeg` | Hallen med stor båge till kaféet, grönt kakel, stengolv | Gemini | Var i hallen kiosken och dörrarna sitter, mönstret upptill |
 | `lund-c-b-rum.jpeg` | Hallen från andra hållet. Nästan en spegelbild av A | Gemini | Samma som A, och hur den sidan ser ut |
 | `lund-c-c-kafefasad.jpeg` | Kaféets båge och glasdörrar framifrån | Gemini | Möbler och hyllor innanför, mönstret upptill |
-| `lund-c-c-kiosk.jpeg` | Kioskens glasvägg framifrån | Gemini | Hela kiosken: plats, disk och varor |
+| `lund-c-c-kiosk.jpeg` | Kioskens glasvägg framifrån | Gemini | Kioskens exakta plats i hallen, disk och varor |
 | `lund-c-c-fonstervagg.png` | Väggen med tre bågfönster framifrån, tom | ChatGPT | Bladmönstret, måtten och kaklets bredd |
 | `lund-c-c-dorrvagg.jpeg` | Väggen med glasdörrarna mot spåren framifrån, tom svart skylt och två tomma affischramar | ChatGPT | Bladmönstret, måtten och ramarnas plats |
 | `lund-c-c-golv.jpeg` | Stengolvet rakt uppifrån, går att lägga sida vid sida utan skarv | ChatGPT | Plattornas storlek och ordning. De mörka ränderna i hallen är inte med |
@@ -30,7 +30,7 @@ A = rummet från ena hållet, B = från andra hållet, C = platt framifrån, D =
 | `saluhallen-d-varor.jpeg` | Ost, fisk, bröd, frukt och andra varor | Gemini | Urvalet |
 
 ## Butiker som är helt påhittade
-De bygger inte på någon riktig butik i Lund.
+De bygger inte på någon riktig butik i Lund. Ägaren har godkänt dem.
 | Bild | Visar | Från | Gissat |
 |---|---|---|---|
 | `bokhandel-a-rum.jpeg` | Bokhandel från entrén, mörka hyllor och bokbord | Gemini | Allt |
