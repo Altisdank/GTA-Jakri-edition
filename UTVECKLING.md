@@ -149,7 +149,14 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - KLART: ägaren till en stulen bil (`src/agare.js`, siffrorna i `OWNER`). Föraren man drog ut, eller ägaren till en parkerad bil, springer efter och slänger ut en om bilen står still eller kryper. Samma figur som bakom rutan (`c.fig` från `forare.js`). En gång per bil. Test: `node agare.js [fil]`.
 - Dörren till Matöppet ska se snyggare ut, både när man går in och när man går ut (öppna dörren, kliva igenom). Går det inte att göra snyggt i spelet: en kort filmsekvens. Det som finns i dag: `through` i `src/butik.js`, `pass` i `src/game.js`.
 - Dubbelkolla alla bilar, en i taget, och deras backspeglar: man ska kunna se bakåt i dem från förarplatsen. Byggt, se nedan.
+- Föraren i bilen (användaren har bett om det mer än en gång, senast 2026-12-29): när föraren har hoppat eller kastats ut ska ingen längre synas inne i bilen. Den som kommer ut ska vara samma person som satt vid ratten: samma ansikte, hår och kläder. Prova i alla bilar, även polisbilen, med kameran både utanför och inne, och när man själv kliver ur igen.
+- Folk som cyklar, så att man kan ta deras cykel också (användaren vill vänta med det, 2026-12-29). Bara vuxna, inga fler barn. Ett oprovat utkast mot `src/cyklar.js` ligger i `verktyg/cyklister.patch`.
+- Senare, efter cyklarna: mopeder och motorcyklar.
 - Multiplayer (önskat 2026-12-29): bjuda in en vän med en länk. Datorn först, mobilen om den orkar. Första steget: se varandra gå, cykla, köra och flyga, med namn ovanför huvudet, och kunna åka i samma bil. Därefter krockar, och uppdrag tillsammans (bygg därför det första uppdraget så att två kan göra det). Bara den som har länken kommer in, ingen chatt. Samma trafik, polis och trasiga väggar hos båda är ett senare, mycket större steg.
+
+## Sno parkerade cyklar (gäller mobil och dator)
+- `src/cyklar.js`: cyklarna i ställen (`look` på `props`: färg och korg), omkullvälta cyklar och de man själv har lämnat går att ta. Det finns bara en cykel att köra (`bike.js`), den byter färg och korg; den gamla ritas kvar där den stod (högst åtta). Stället fylls på igen när man är långt borta. Formen delas i `src/cykelform.js`.
+- Prov: `node cykelstold.js <fil> <bild.jpg | alla> [tel]`. `alla` tar varje cykel i stan; någon enstaka kan bli "fast" om en person råkar gå i vägen.
 
 ## Speglar, folk i bilarna och hela insidan (version 3)
 - `src/speglar.js`: en enda liten bild av det som syns bakåt (1024 x 292, telefon 512 x 146), ritad varannan bild (telefon var tredje) och bara från förarplatsen. Mittspegeln är det målade glaset (`MID`), sidospeglarna hängs upp (`hang`), avklippta målade tas bort (`GONE`). En telefon som kraschat två gånger får målat glas. Ny bild i `in_<x>.webp` kräver rader i `MID` och kanske `GONE`. Test: `node speglar.js <fil> <ut> all [right] [phone]`, `GPU=d3d11` framför går mycket fortare på Windows.
@@ -193,6 +200,10 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 - Tidningen på baksätet är borttagen ur `kupe_gammal.webp`. Den ligger bara i 740:n, den röda herrgårdsvagnen (s026): `tidning.webp` (`bilkupe.py <bild> <ut> 740`), ett eget lager på sätet (`tidn` och `TIDN` i `src/forarplats.js`). Epan har inget baksäte. Råbilderna ligger inte i repot.
 - Sidospegeln (`ute`) har en fot som går in bakom stolpen vid rutans framkant, annars ser den lös ut. `UT` flyttar den utåt i bilar med tjock stolpe.
 - Prov: `node kupe.js <html> <ut> s020,s034` visar insidan runt om.
+
+## Pistolen i förstapersonsvyn (gäller mobil och dator)
+- `makeArms` i `src/forarplats.js` håller den med båda händerna (`pist` i `set`): den följer siktet, rekylerar och sänks när man laddar. Svaret är pipans mynning (`G.nos`), därifrån ritas flamma och skottlinje. Bakifrån används figurens egen pistol som förut.
+- Prov: `node pist.js <html> <bild.jpg> [tel]`.
 
 ## Paus och överlämning 2026-12-29
 Användaren vill vänta med mer bygge tills användningsgränsen har återställts. Datorchatten heter nu "TAF - Bygget dator version 3". Baksätet med tidning i s026 är klart. Sidospegeln är fäst. Därefter: läs "Önskemål till version 3" och fråga användaren vem som gör vad. Kvar från kritiken: det första uppdraget och ljusa prickar runt rattens kant (inte utredda). Inte provat på riktig telefon.
