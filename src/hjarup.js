@@ -54,7 +54,7 @@ export function link(o) { ({ G, say, body } = o); yard = makeDoor(o.scene); bag 
 const close = (F, x, z, y, r) => hypot(F.x - x, F.z - z) < r && Math.abs(F.y - y) < 1.2;
 /* the action button: talk to him, leave the bag at the door */
 export function near(F) { if (!G || M.on || shop.on) return null;
-  if (H.step === 'mot') { const p = place(F); if (!p || p.i !== GUEST.car || ride.sit && (ride.sit.up || no === p.t) || hypot(F.x - host.x, F.z - host.z) > TALK_AT) return null; return { t: 'Prata', go: () => { if (ride.sit?.s !== GUEST.other) seat(GUEST.car, GUEST.other); lines(p.t.dir); meet(act, H.first); } }; }
+  if (H.step === 'mot') { const p = place(F); /* not while he lies on the floor: he gets up and the offer stands */ if (!p || host.down || p.i !== GUEST.car || ride.sit && (ride.sit.up || no === p.t) || hypot(F.x - host.x, F.z - host.z) > TALK_AT) return null; return { t: 'Prata', go: () => { if (ride.sit?.s !== GUEST.other) seat(GUEST.car, GUEST.other); lines(p.t.dir); meet(act, H.first); } }; }
   return H.step === 'hem' && !ride.t && close(F, YARD[0], YARD[1], 0, DOOR_AT) ? { t: 'Lämna väskan', go: () => { H.step = 'klar'; left = false; G.loot += PAY; G.note(`Väskan lämnad. Du fick ${PAY} kr`, 5); } } : null; }
 
 export function tick(dt) { if (!G) return; clock += dt; /* a job to give: his sign, while his train is drawn */ show(mark, H.step === 'mot' && !M.on && host.on && host.seen-- > 0, host.x, host.y + .95, host.z, clock); const F = G.F, foot = G.mode === 'foot', pl = G.pl, d = hypot(pl.x - YARD[0], pl.z - YARD[1]);
