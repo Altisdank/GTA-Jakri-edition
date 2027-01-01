@@ -1,0 +1,97 @@
+# Playing together
+
+The smallest complete version: join the same world, see each other walk, cycle and drive, ride in the same car, leave and come back. Without `?rum=` in the address nothing of this touches the network; the offline file works as before.
+
+- `server/taf-server.js`: the server. Plain Node (20 or later), no packages to install.
+- `src/natverk.js`: everything on the client. `G.net` exists in every game, also alone.
+- `tva.js`: the test with two pages against the real server.
+
+## Start it on your own computer
+
+```
+bash build.sh src ut/jakriborg.html
+node server/taf-server.js
+```
+
+Open `http://127.0.0.1:8787/?rum=jakri&namn=Ett` in one window and the same with `namn=Tva` in another. The name of the room is up to you (letters, digits, `-`, `_`, at most 32); those who write the same name meet.
+
+The file can also be opened from disk: `ut/jakriborg.html?rum=jakri&server=ws://127.0.0.1:8787`.
+
+| Option | Meaning | Default |
+|---|---|---|
+| `--port` | port | 8787 |
+| `--host` | address to listen on; `0.0.0.0` lets others on the same network in | `127.0.0.1`, this computer only |
+| `--file` | the built game to serve at `/` | `ut/jakriborg.html` |
+| `--origin` | extra web addresses, comma between, whose pages may connect | none |
+
+A phone on the same Wi-Fi: build, start with `--host 0.0.0.0`, open `http://<the computer's address>:8787/?rum=jakri` on the phone. Windows asks about the firewall; that is for the owner to answer.
+
+## In the game
+
+Walk up to a car and press the usual button. Nobody at the wheel: you drive. Another player at the wheel: you ride along ("Åk med"). Tanks and the mower have one seat. If two press at once the server gives the seat to the first and the other reads "Platsen är tagen" or can ride along.
+
+## Who owns what
+
+| State | Owner | Notes |
+|---|---|---|
+| Who sits where | server | the client asks, the server answers |
+| Clock (hour of the day) | server | one day in the game is one hour, same for all |
+| Shared events | server | see below |
+| Last place of every car somebody has touched, and whether it is a tank | server | |
+| Player number, name, jacket colour | server | number 0 keeps the original blue |
+| Place and movement of a player | that player | sent 15 times a second |
+| Place and movement of a car | its driver | messages from anybody else are ignored |
+| A pushed or rolling empty car | whoever pushed it | until it lies still |
+| Traffic, walkers, weather | the host, one of the players | once a second; the others follow. If the host is silent for 3 s the next one takes over |
+| Health, stamina, weapons, wanted level, police, missions, loot, camera, cheats | each player | not sent |
+
+Stable numbers: a car is its index in `life.cars` and a walker its index in `life.folk`. Both are made from the same seed, so they agree in the same build. The server refuses a client whose counts differ from the room's. Players get a random id from the server.
+
+## Leave and come back
+
+- A lost line: the game goes on alone and tries again by itself. The seat is held for 10 seconds.
+- Reload: same player, same place, but out of the car. Id and a secret key lie in `sessionStorage`, so two tabs are two players.
+- A player who has gone is forgotten after 10 minutes, and so is an empty room. Nothing is saved on disk: a restart of the server empties all rooms.
+- A late player gets players, cars, seats, clock and events in the first message. Events keep the phase and the start time they have, nothing starts over.
+
+## Shared events, for the night, the giant and whatever comes next
+
+Write it once against `G.net`; alone it is answered on the spot, together by the server.
+
+```js
+G.net.listen(e => { /* e = { id, phase, start, out, by, data } : every change, and at once everything that already is */ });
+const mine = await G.net.event('natt', 0, 1, { data: { shelter: 2 } });  // from phase 0 to 1; true only for the one who did it
+await G.net.event('natt', 1, 2, { out: 'klarad' });
+const t = (G.net.now() - G.net.get('natt').start) / 1000;  // seconds into the phase, the same for all
+```
+
+- `id`: letters, digits, `-`, `_`, at most 32. `phase`: a whole number 0 to 99, 0 = has not happened. `out`: the outcome, same signs as an id, or null. `data`: anything JSON up to 2000 characters. At most 32 events per room.
+- A change gets through only if the phase you name is the present one. So everybody may try, and it happens once.
+- Place things from `start`, never from when the message came: a late player then sees the same moment.
+- `G.net.hour()` is the shared hour. `G.net.host` is true for one player (and always when alone): let only that one decide random things, and put the result in `data`.
+- Text in `data` comes from another player. Never put it in `innerHTML`.
+
+## Safety
+
+The server checks type, range, size (8 kB) and rate (60 messages a second) of everything and builds its own message from it. It refuses pages from other web sites, more than 8 players per room, 50 rooms and 100 connections. Names are stripped to letters, digits and `. _ -`, 16 characters, and are only drawn with `fillText` and `textContent`. There is no chat.
+
+A player's own place is trusted, so somebody with a changed client can jump around. That is acceptable among friends, not in an open game.
+
+## What real hosting needs (the owner's decision)
+
+Nothing is hosted and nothing has been signed up for. To play over the internet:
+
+1. A computer that is always on and runs Node. A static host such as GitHub Pages can hold the game file but not the server.
+2. `wss://`, that is HTTPS with a certificate: a page on `https` may not talk to `ws://`. Usually a proxy in front (Caddy, nginx) or the host's own.
+3. Start with `--origin https://<the page's address>`, and the link `https://<page>/?rum=<hard to guess>&server=wss://<server>`. Whoever has the link gets in; there is no other lock.
+4. Traffic: roughly 5 kB/s out from the server per pair of players who see each other, by calculation, not measured.
+
+Price and supplier are not looked up here. A hosting account costs money or needs a sign-up.
+
+## Not shared yet
+
+- People who are knocked down, broken furniture and fences, wrecked cars and blasted walls: each sees their own.
+- Police chase each player by themselves; the other does not see the police cars.
+- Players cannot hurt each other, and shots are not seen by the other.
+- Inside a house or the shop you are seen at the door or at the same coordinates, without the room.
+- The player's figure is the ordinary one in another jacket. The picture Ref-11 with the intended figures is not among the files.
