@@ -1,14 +1,14 @@
 // The ride-on mower: front wheels that steer, a handwheel that turns, and the player sitting on it while it is driven. The shape is in hd_vagn.js. +z is forward, y = 0 is the ground.
 import * as THREE from 'three';
 import { mower, handwheel, mowerWheel, mats, coarse, NEAR, MW } from './hd_vagn.js';
-import { makeHero, ON, SHO } from './hjalte.js';
+import { makeHero, ON, SHO, mine } from './hjalte.js';
 import { lampU } from './hd.js';
 import { pic, sheet } from './canv.js';
 const { PI, sin, cos, abs, sign } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 /* where they stand: x, z, angle */
 export const SPOTS = [[131, 89.6, .6], [84.6, 90.3, 2.2]];
 /* the player's own body on bones of its own, sitting; made the first time somebody drives */
-function driver(to) { if (!ON()) return null; const g = new THREE.Group(), mk = () => { const o = new THREE.Mesh(); g.add(o); return o; }, torso = new THREE.Group(), skull = new THREE.Group(), LEG = .42, legs = [1, -1].map(s => ({ s, a: mk(), b: mk(), f: mk() })), arms = [1, -1].map(s => ({ s, a: mk(), b: mk(), h: mk() })); g.add(torso, skull); to.add(g); const hero = makeHero(g, { torso, skull, legs, arms, LEG }, true); hero.mesh.material.defines.TORR = ''; hero.grip(.95);
+function driver(to) { if (!ON()) return null; const g = new THREE.Group(), mk = () => { const o = new THREE.Mesh(); g.add(o); return o; }, torso = new THREE.Group(), skull = new THREE.Group(), LEG = .42, legs = [1, -1].map(s => ({ s, a: mk(), b: mk(), f: mk() })), arms = [1, -1].map(s => ({ s, a: mk(), b: mk(), h: mk() })); g.add(torso, skull); to.add(g); const hero = makeHero(g, { torso, skull, legs, arms, LEG }, true, mine()); hero.mesh.material.defines.TORR = ''; hero.grip(.95);
   const seg = (m, a, b) => { m.position.copy(a).lerp(b, .5); m.quaternion.setFromUnitVectors(UP, b.clone().sub(a).normalize()); }, ik = (A, B, l, k, pole) => { const d = B.clone().sub(A), L = Math.min(d.length(), l + k - .002), u = d.normalize(), x = (L * L + l * l - k * k) / (2 * L), h = Math.sqrt(Math.max(0, l * l - x * x)), p = pole.clone().addScaledVector(u, -pole.dot(u)).normalize(); return [A.clone().addScaledVector(u, x).addScaledVector(p, h), A.clone().addScaledVector(u, L)]; };
   const hip = V(0, .945, -.43); let was = 9; return { g, pose: st => { if (abs(st - was) < .002) return; was = st; torso.position.copy(hip); torso.rotation.set(.1, st * .08, -st * .05); const on = v => v.applyQuaternion(torso.quaternion).add(hip); skull.position.copy(on(V(0, .63, .015))); skull.rotation.set(.1, st * .5, 0, 'YXZ');
     for (const l of legs) { const hp = hip.clone().add(V(l.s * .085, -.03, .01)), [kn, an] = ik(hp, V(l.s * .275, .545, -.01), LEG, LEG, V(l.s * .35, 1, .35)); seg(l.a, kn, hp); seg(l.b, an, kn); l.f.position.copy(an); l.f.rotation.set(.05, l.s * .16, 0); }

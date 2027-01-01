@@ -29,7 +29,8 @@ function upgrade(req, sock, onText, onClose) {
 const clean = s => typeof s === 'string' ? [...s.normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu, '').trim()].slice(0, 16).join('') : '';
 function makeRooms() {
   const rooms = new Map();
-  const face = p => ({ id: p.id, slot: p.slot, name: p.name, away: p.ws ? 0 : 1 }), all = (R, o, but) => { const t = JSON.stringify(o); for (const p of R.players.values()) if (p.ws && p !== but) p.ws.send(t); };
+  /* the four figures a player can be (FIGS in src/hjalte.js); anything else is no choice */ const FIGS = ['bla', 'rod', 'gron', 'gul'], fig = f => FIGS.includes(f) ? f : '';
+  const face = p => ({ id: p.id, slot: p.slot, name: p.name, fig: p.fig || '', away: p.ws ? 0 : 1 }), all = (R, o, but) => { const t = JSON.stringify(o); for (const p of R.players.values()) if (p.ws && p !== but) p.ws.send(t); };
   const carOut = r => ({ c: r.c, s: r.s, x: r.x, y: r.y, z: r.z, a: r.a, tk: r.tk }), tell = (R, r, but) => all(R, { t: 'car', r: carOut(r) }, but);
   const seatOf = (R, id) => { for (const r of R.cars.values()) { const k = r.s.indexOf(id); if (k >= 0) return [r, k]; } return [null, -1]; };
   const stand = (R, p) => { const [r, k] = seatOf(R, p.id); if (r) { r.s[k] = null; tell(R, r); } };
@@ -45,14 +46,14 @@ function makeRooms() {
     if (p) { back = true; if (p.ws) { const old = p.ws; p.ws = null; old.p = null; old.close(4001, 'replaced'); } if (m.fresh) stand(R, p); }
     else { /* nobody new in the middle of a game; whoever lost the line has his key and comes back above */ if (R.on) return no('started'); if (R.players.size >= MOST) return no('full');
       const used = new Set([...R.players.values()].map(q => q.slot)); let slot = 0; while (used.has(slot)) slot++; p = { id: randomBytes(4).toString('hex'), token: randomBytes(16).toString('hex'), slot, state: null }; R.players.set(p.id, p); }
-    p.name = clean(m.namn) || p.name || 'Spelare ' + (p.slot + 1); p.ws = ws; p.heard = Date.now(); p.here = true; ws.R = R; ws.p = p; R.empty = 0; if (!R.on) return lobby(R); host(R);
+    p.name = clean(m.namn) || p.name || 'Spelare ' + (p.slot + 1); p.fig = fig(m.figur) || p.fig || ''; p.ws = ws; p.heard = Date.now(); p.here = true; ws.R = R; ws.p = p; R.empty = 0; if (!R.on) return lobby(R); host(R);
     welcome(R, p, back && m.fresh); all(R, { t: 'join', p: face(p) }, p); }
   const welcome = (R, p, back) => p.ws.send({ t: 'welcome', id: p.id, token: p.token, slot: p.slot, now: Date.now(), h0: R.h0, t0: R.t0, host: R.host, back: back ? p.state : null, players: [...R.players.values()].filter(q => q !== p && q.here).map(q => ({ ...face(q), s: q.state })), cars: [...R.cars.values()].map(carOut), events: [...R.events.values()], world: R.world });
   /* the lobby: everybody in it gets the whole list each time it changes. The one who has been there longest starts the game */
   const boss = R => R.players.values().next().value, lobby = R => { for (const p of R.players.values()) p.ws.send({ t: 'lobby', id: p.id, token: p.token, boss: boss(R).id, most: MOST, players: [...R.players.values()].map(face) }); };
 
   const LOBBY = {
-    ping: () => {}, namn(R, p, m) { const n = clean(m.namn); if (n) { p.name = n; lobby(R); } },
+    ping: () => {}, namn(R, p, m) { const n = clean(m.namn); if (n) { p.name = n; lobby(R); } }, figur(R, p, m) { const f = fig(m.figur); if (f) { p.fig = f; lobby(R); } },
     go(R, p) { if (p !== boss(R)) return; R.on = true; R.t0 = Date.now(); for (const q of R.players.values()) q.heard = R.t0; host(R); for (const q of R.players.values()) welcome(R, q, false); } };
   const ON = {
     ping: (R, p, m) => { if (num(m.c, 0, 1e15)) p.ws.send({ t: 'pong', c: m.c, now: Date.now() }); },
