@@ -1,6 +1,6 @@
 # Lund C: prompter till det som saknas i vänthallen
 
-Nytt samtal för varje prompt. Lägg in referensbilden ur `skicka_lund_c/`, klistra in texten, spara som `LC1.png` och så vidare. LC1 är gjord (`lund-c-c-fonstervagg.png`, ChatGPT 2027-01-01). LC2-LC4 är kvar.
+Nytt samtal för varje prompt. Lägg in referensbilden ur `skicka_lund_c/`, klistra in texten, spara som `LC1.png` och så vidare. LC1 är gjord (`lund-c-c-fonstervagg.png`, ChatGPT 2027-01-01). LC2 är gjord (`lund-c-c-dorrvagg.jpeg`, ChatGPT). LC3-LC4 är kvar.
 Klart sedan förut: kaféväggen, kioskväggen, saker. Utsidan är E1 och perrongen E2 i `underlag/PROMPTER_LUND.md`.
 
 ## LC1 Fönsterväggen
