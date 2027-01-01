@@ -1,6 +1,6 @@
 # Lundbilder till TAF
 
-25 bilder till rum man kan gå in i. 22 är gjorda i Gemini och tre i ChatGPT (fönsterväggen, dörrväggen och golvet).
+34 bilder till rum man kan gå in i. 22 är gjorda i Gemini och tolv i ChatGPT (fönsterväggen, dörrväggen, golvet och butikernas C- och D-bilder).
 **Lund C är med** i dagens utseende. Taket saknas.
 
 Bilderna är AI-gjorda efter beskrivningar i ord. Inga foton har laddats upp. Skyltarna är tomma med flit, inga riktiga märken. Rum och väggar är 1248 x 832, varuarken och golvet 1024 x 1024.
@@ -29,15 +29,24 @@ A = rummet från ena hållet, B = från andra hållet, C = platt framifrån, D =
 | `saluhallen-d-varor.jpeg` | Ost, fisk, bröd, frukt och andra varor | Gemini | Urvalet |
 
 ## Butiker som är helt påhittade
-De bygger inte på någon riktig butik i Lund. C- och D-bilderna till de tre saknas, nio stycken.
+De bygger inte på någon riktig butik i Lund.
 | Bild | Visar | Från | Gissat |
 |---|---|---|---|
 | `bokhandel-a-rum.jpeg` | Bokhandel från entrén, mörka hyllor och bokbord | Gemini | Allt |
 | `bokhandel-b-rum.jpeg` | Samma bokhandel mot dörren | Gemini | Allt |
+| `bokhandel-c-vagg.jpeg` | Bokhylla över hela väggen framifrån, böcker utan text | ChatGPT | Allt |
+| `bokhandel-c-disk.jpeg` | Kassadisken framifrån med gammal kassaapparat, böcker och lampa | ChatGPT | Allt |
+| `bokhandel-d-varor.jpeg` | Böcker, pennor, jordglob och andra varor | ChatGPT | Allt |
 | `kafe-a-rum.jpeg` | Kafé i korsvirkeshus från entrén, blå disk | Gemini | Allt |
 | `kafe-b-rum.jpeg` | Samma kafé från andra hållet | Gemini | Allt |
+| `kafe-c-disk.jpeg` | Den blå disken framifrån med kakmonter, espressomaskin och tomma skyltar | ChatGPT | Allt |
+| `kafe-c-vagg.jpeg` | Korsvirkesvägg med fönster och hylla. Träet är ljusare än i rumsbilderna | ChatGPT | Allt |
+| `kafe-d-varor.jpeg` | Kaffe, bullar, tårta, smörgåsar och andra varor | ChatGPT | Allt |
 | `kladaffar-a-rum.jpeg` | Klädaffär från entrén, ställningar och provrum | Gemini | Allt |
 | `kladaffar-b-rum.jpeg` | Samma klädaffär mot dörren | Gemini | Allt |
+| `kladaffar-c-vagg.jpeg` | Vägg med klädstång och ekhylla framifrån | ChatGPT | Allt |
+| `kladaffar-c-disk.jpeg` | Kassadisken framifrån med skärm, kortläsare och påsar | ChatGPT | Allt |
+| `kladaffar-d-varor.jpeg` | Tröjor, byxor, jackor, skor och andra varor | ChatGPT | Allt |
 
 ## Äldre varianter, använd helst inte
 | Bild | Visar | Från | Gissat |
