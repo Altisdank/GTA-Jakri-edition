@@ -5,10 +5,11 @@ import { shop, out } from './butik.js';
 import { places } from './land.js';
 import { cheat } from './cheat.js';
 import { talk, hush } from './mun.js';
+import { ride } from './resa.js';
 import clip from './film/uppdrag1.mp4';
 const { sin, cos, tan, atan, atan2, hypot, min, max, PI } = Math;
 /* tuning: where he stands and looks, how close you come before he speaks (m), how fast you may pass (m/s), how far off before he speaks again */
-export const MAN = { x: -5, z: 6, a: 1.89 }; const NEAR = { foot: 3, bike: 3.6, car: 5 }, FAST = 9, AWAY = 8, APART = 1.55, LUND = places.Lund, TOWN = 2000; /* m from the middle: further out it is still fields */
+export const MAN = { x: -5, z: 6, a: 1.89 }; const NEAR = { foot: 3, bike: 3.6, car: 5 }, FAST = 9, AWAY = 8, APART = 1.55, LUND = places.Lund, TOWN = 2000, OUT = 700 /* this far from the shop the village is left */; /* m from the middle: further out it is still fields */
 /* what is said. m = the man, d = the player; go = next line; pick = [answer, next line]; do = what it leads to */
 const NO = ['Inte nu.', 'nej'], POL = ['Och polisen då?', 'polis'];
 const TALK = {
@@ -25,7 +26,7 @@ const TALK = {
 /* whom the player talks to: name, lines, man (a body that can talk, or nobody), at() = where he is right now, which way he faces, how far off the player is (d), and the side the camera stands on; end(what the last line leads to) */
 const SKUM = { name: 'Skum typ', talk: TALK, at: () => ({ ...MAN, y: 0, d: APART, side: 1 }) }; let act = SKUM;
 const PASS = { ran: 'Matöppet, sa jag. Skynda dig!', lund: 'Stå inte här! Stick till Lund!', klar: 'Snyggt jobbat. Jag hör av mig.' };
-let G, life, man, drop; export const M = { step: 'mot', first: 'hej', on: false }; /* his first line is a real film: at which second he says each word */ const SAID = [5.7, 6.05, 6.22, 6.4, 6.55, 6.82, 6.98]; let reel = null, node, who, text, t = 0, shot = 0, sel = 0, done = 0, near = 0, sum = 0, fell = 0;
+let G, life, man, drop; export const M = { step: 'mot', first: 'hej', on: false }; /* his first line is a real film: at which second he says each word */ const SAID = [5.7, 6.05, 6.22, 6.4, 6.55, 6.82, 6.98]; let reel = null, node, who, text, t = 0, shot = 0, sel = 0, done = 0, near = 0, sum = 0, fell = 0, away = 0 /* on the way to Lund: the stars may fall */, tail = 0 /* the last star, held for the rest of the train ride */;
 
 const css = document.createElement('style'); css.textContent = `[data-film]>:not(canvas:not(#map),#film,#paus,#osm){visibility:hidden!important}[data-film]>#osm{z-index:9}#film{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;touch-action:manipulation;cursor:pointer;padding:0 max(16px,env(safe-area-inset-left)) calc(30px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(#000 0 7%,#0000 7.2% 55%,#000c)}#film[hidden]{display:none}#film video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:-1}#film p{margin:0;max-width:760px;font-size:clamp(17px,2.4vw,24px);font-weight:700;line-height:1.35;text-shadow:0 2px 6px #000}#film p b{color:#ffc93c}#film div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}#film div:empty{display:none}#film button{min-height:48px;padding:0 18px;border:3px solid #0000;border-radius:16px;background:#fffdf6;color:#23282b;font:700 16px system-ui,sans-serif;touch-action:manipulation}#film button.nu{border-color:#ffb52e}#film i{font-style:normal;background:#23282b;color:#fff;border-radius:6px;padding:1px 8px;margin-right:9px}@media(pointer:coarse){#film i{display:none}}`;
 const box = document.createElement('div'), line = document.createElement('p'), row = document.createElement('div'); box.id = 'film'; box.hidden = true; box.append(line, row); document.head.append(css); document.body.append(box);
@@ -52,13 +53,18 @@ export const meet = (a, k) => { open(); act = a; say(k); };
 function begin() { const c = G.car; if (c) c.vx = c.vz = c.r = c.u = c.v = 0; G.me.v = G.mode === 'bike' ? 0 : G.me.v; if (G.mode !== 'foot') G.act(); if (G.mode !== 'foot') return; open(); for (const f of life.folk) if (f.m === 'chase') life.mood(f, 'mad', 1); act = SKUM; Object.assign(G.F, { x: MAN.x + sin(MAN.a) * APART, z: MAN.z + cos(MAN.a) * APART, a: MAN.a + PI, vx: 0, vz: 0 }); say(M.first); if (M.first === 'hej') roll(); }
 function end(to) { M.on = false; box.hidden = true; delete document.body.dataset.film; hush(act.man); G.yaw = G.F.a; G.pitch = 0; G.cut = 1; drop(); if (act.end) return act.end(to); man.gest = 0; near = 1; M.step = to; if (to === 'mot') { M.first = 'igen'; return; } M.first = 'fast'; rob.wait = 0; sum = rob.n; G.note('Uppdrag: råna Matöppet', 4); }
 
+/* the stars of the first mission: all three until the train to Lund rolls, or the village is left by road; then they fall with the way there, down to one.
+   Getting off in Lund is not enough: that one is held for the rest of the train ride and shaken off on foot there, by the ordinary rules */
+function stars() { const pl = G.pl, W = G.W; if (cheat.calm) return; if (M.step === 'lund') { const o = shop.door || { x: 0, z: 0 }; if (!away && (ride.t ? ride.t.dir < 0 && ride.t.v > 3 : hypot(pl.x - o.x, pl.z - o.z) > OUT)) away = 1;
+    W.heat = away ? min(3, max(1, 1 + 2 * (hypot(pl.x - LUND[0], pl.z - LUND[1]) - TOWN) / (hypot(o.x - LUND[0], o.z - LUND[1]) - TOWN))) : 3; } else if (tail) { if (!ride.t || W.heat <= 0) tail = 0; else { W.heat = max(W.heat, 1); W.calm = 0; } } }
+
 export function tick(dt, I) { if (!man) return;
-  if (M.on) { t += dt; I.steer = I.pedal = I.gas = I.brk = I.push = I.jump = I.up = I.down = I.sprint = 0; if (act === SKUM) man.a = MAN.a; act.man.gest = who === 'm' && (!act.man.q || act.man.q.said) /* his hands rest when he waits for an answer */ ? node.wide ? 1 : 8 : 0; if (reel?.paused && !reel.ended && reel.currentTime) reel.play().catch(cut); if (!node.pick && t > (reel ? 14 : 1.3 + text.length * .06)) next(); return; }
+  if (M.on) { t += dt; I.steer = I.pedal = I.gas = I.brk = I.push = I.jump = I.up = I.down = I.sprint = 0; if (act === SKUM) man.a = MAN.a; act.man.gest = who === 'm' && (!act.man.q || act.man.q.said) /* his hands rest when he waits for an answer */ ? node.wide ? 1 : 8 : 0; if (reel?.paused && !reel.ended && reel.currentTime) reel.play().catch(cut); if (!node.pick && t > (reel ? 14 : 1.3 + text.length * .06)) next(); /* the stars keep to their rule while one talks */ stars(); return; }
   const pl = G.pl, W = G.W, out_ = G.dead > 0 || G.busted > 0;
   /* caught or knocked out: back to the man */
-  if (out_) { if (M.step === 'ran' || M.step === 'lund') { M.step = 'mot'; fell = 1; } return; } if (fell) { fell = 0; G.note('Uppdraget misslyckades. Prata med mannen igen', 4); }
-  if (M.step === 'ran' && rob.n > sum) { M.step = 'lund'; done = 4; }
-  if (M.step === 'lund') { if (done > 0 && (done -= dt) <= 0) G.note('Skaka av dig polisen: ta tåget eller kör till Lund', 5); if (!cheat.calm && W.heat < 1) W.heat = 1; if (!shop.on && hypot(pl.x - LUND[0], pl.z - LUND[1]) < TOWN) { M.step = 'klar'; W.clear(); G.note('Du är i Lund. Polisen har tappat bort dig!', 5); } }
+  if (out_) { away = tail = 0; if (M.step === 'ran' || M.step === 'lund') { M.step = 'mot'; fell = 1; } return; } if (fell) { fell = 0; G.note('Uppdraget misslyckades. Prata med mannen igen', 4); }
+  if (M.step === 'ran' && rob.n > sum) { M.step = 'lund'; done = 4; /* the alarm has gone: the first car is sent at once */ W.call = 0; } stars();
+  if (M.step === 'lund') { if (done > 0 && (done -= dt) <= 0) G.note('Skaka av dig polisen: ta tåget eller kör till Lund', 5); if (!shop.on && hypot(pl.x - LUND[0], pl.z - LUND[1]) < TOWN) { M.step = 'klar'; away = 0; tail = 1; G.note('Du är i Lund. Men polisen letar fortfarande efter dig', 5); } }
   const d = hypot(pl.x - man.x, pl.z - man.z); if (d > AWAY) near = 0; if (near || shop.on || man.m || man.off || G.mode === 'fall' || G.frozen > 0 || Math.abs(pl.v) > FAST || d > (NEAR[G.mode] || 0) || Math.abs(G.mode === 'foot' ? G.F.y : (G.car || G.me).fy || 0) > .6) return;
   near = 1; if (M.step !== 'mot') life.on.say(man, PASS[M.step], 1); else if (W.heat > 0) life.on.say(man, 'Inte nu, snuten är efter dig!', 1); else begin(); }
 
