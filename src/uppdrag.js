@@ -60,7 +60,7 @@ function end(to) { M.on = false; box.hidden = true; delete document.body.dataset
 function stars() { const pl = G.pl, W = G.W; if (cheat.calm) return; if (M.step === 'lund') { const o = shop.door || { x: 0, z: 0 }; if (!away && (ride.t ? ride.t.dir < 0 && ride.t.v > 3 : hypot(pl.x - o.x, pl.z - o.z) > OUT)) away = 1;
     W.heat = away ? min(3, max(1, 1 + 2 * (hypot(pl.x - LUND[0], pl.z - LUND[1]) - TOWN) / (hypot(o.x - LUND[0], o.z - LUND[1]) - TOWN))) : 3; } else if (tail) { if (!ride.t || W.heat <= 0) tail = 0; else { W.heat = max(W.heat, 1); W.calm = 0; } } }
 
-export function tick(dt, I) { if (!man) return; /* the sign over his head while he has the job to give */ if (M.mark) show(M.mark, M.step === 'mot' && !M.on && !man.off, man.x, (man.y || 0) + 1.85 * (man.h || 1), man.z, performance.now() / 1000);
+export function tick(dt, I) { if (!man) return; share(); /* the sign over his head while he has the job to give */ if (M.mark) show(M.mark, M.step === 'mot' && !M.on && !man.off, man.x, (man.y || 0) + 1.85 * (man.h || 1), man.z, performance.now() / 1000);
   if (M.on) { t += dt; I.steer = I.pedal = I.gas = I.brk = I.push = I.jump = I.up = I.down = I.sprint = 0; if (act === SKUM) man.a = MAN.a; act.man.gest = who === 'm' && (!act.man.q || act.man.q.said) /* his hands rest when he waits for an answer */ ? node.wide ? 1 : 8 : 0; if (reel?.paused && !reel.ended && reel.currentTime) reel.play().catch(cut); if (!node.pick && t > (reel ? 14 : 1.3 + text.length * .06)) next(); /* the stars keep to their rule while one talks */ stars(); return; }
   const pl = G.pl, W = G.W, out_ = G.dead > 0 || G.busted > 0;
   /* caught or knocked out: back to the man */
@@ -71,6 +71,10 @@ export function tick(dt, I) { if (!man) return; /* the sign over his head while 
   near = 1; if (M.step !== 'mot') life.on.say(man, PASS[M.step], 1); else if (W.heat > 0) life.on.say(man, 'Inte nu, snuten är efter dig!', 1); else begin(); }
 
 /* three shots: both from the side, over your shoulder, over his. All from the same side of the two, so nobody changes place in the picture */
+/* playing together: the job is the room's. Whoever takes it, robs or gets to Lund moves it on for everybody, and one who comes in later finds it where it is (natverk.js events) */
+let seen = 0, sent = 'mot', busy = 0; const NEWS = { ran: 'Din kompis tog jobbet: råna Matöppet', lund: 'Matöppet är rånat. Ta dig till Lund', klar: 'Ni klarade uppdraget', mot: 'Uppdraget misslyckades. Prata med mannen igen' };
+function share() { const N = G.net; if (!N || !N.on) return; const e = N.get('uppdrag'); if (e && e.phase !== seen) { seen = e.phase; const to = e.data && e.data.step; if (to && to !== M.step) { M.step = to; M.first = to === 'mot' ? 'igen' : 'fast'; if (to === 'ran') { rob.wait = 0; sum = rob.n; } G.note(NEWS[to], 4); } sent = M.step; }
+  if (M.step !== sent && !busy) { busy = 1; const to = M.step, ph = seen; N.event('uppdrag', ph, ph % 99 + 1, { data: { step: to } }).then(ok => { busy = 0; if (ok) { seen = ph % 99 + 1; sent = to; } }, () => { busy = 0; }); } }
 export function film(cam) { if (!M.on) return; const A = act.at(), D = A.d, s = sin(A.a), c = cos(A.a), k = min(1, t / 6), wide = who === 'm' && node.wide, at = (f, l, h) => [A.x + s * f + c * l * A.side, A.y + .06 + h, A.z + c * f - s * l * A.side];
   /* seated on the train: lower, closer, and the long shot from across the aisle */ const [from, to, f] = A.sit ? wide ? [at(D / 2 + .5 - k * .3, 1.72, 1.3), at(D / 2 - .1, 0, .86), 56] : who === 'm' ? [at(D + .42 - k * .1, .5, 1.3), at(0, .02, 1.05), 44] : [at(-.42, .5, 1.3), at(D, .02, 1.05), 44]
     : wide ? [at(D / 2 + .5 - k * .5, 3.5 - k * .7, 1.45), at(D / 2, 0, 1.3), 44] : who === 'm' ? [at(D + .85 - k * .15, .62, 1.68), at(0, -.05, 1.5), 40] : [at(-.85, .62, 1.7), at(D, -.05, 1.5), 40];
