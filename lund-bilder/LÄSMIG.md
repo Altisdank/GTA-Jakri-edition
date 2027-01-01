@@ -1,9 +1,9 @@
 # Lundbilder till TAF
 
-34 bilder till rum man kan gå in i. 22 är gjorda i Gemini och tolv i ChatGPT (fönsterväggen, dörrväggen, golvet och butikernas C- och D-bilder).
-**Lund C är med** i dagens utseende. Taket saknas.
+35 bilder till rum man kan gå in i. 23 är gjorda i Gemini och tolv i ChatGPT (fönsterväggen, dörrväggen, golvet och butikernas C- och D-bilder).
+**Lund C är med** i dagens utseende. Alla delar är klara.
 
-Bilderna är AI-gjorda efter beskrivningar i ord. Inga foton har laddats upp. Skyltarna är tomma med flit, inga riktiga märken. Rum och väggar är 1248 x 832, varuarken och golvet 1024 x 1024.
+Bilderna är AI-gjorda efter beskrivningar i ord. Inga foton har laddats upp. Skyltarna är tomma med flit, inga riktiga märken. Rum och väggar är 1248 x 832, varuarken, golvet och taket 1024 x 1024.
 A = rummet från ena hållet, B = från andra hållet, C = platt framifrån, D = 16 saker i rutnät 4 x 4.
 
 ## Lund C, dagens utseende
@@ -16,6 +16,7 @@ A = rummet från ena hållet, B = från andra hållet, C = platt framifrån, D =
 | `lund-c-c-fonstervagg.png` | Väggen med tre bågfönster framifrån, tom | ChatGPT | Bladmönstret, måtten och kaklets bredd |
 | `lund-c-c-dorrvagg.jpeg` | Väggen med glasdörrarna mot spåren framifrån, tom svart skylt och två tomma affischramar | ChatGPT | Bladmönstret, måtten och ramarnas plats |
 | `lund-c-c-golv.jpeg` | Stengolvet rakt uppifrån, går att lägga sida vid sida utan skarv | ChatGPT | Plattornas storlek och ordning. De mörka ränderna i hallen är inte med |
+| `lund-c-c-tak.jpeg` | Gräddvitt tak med 4 x 4 rutor rakt underifrån, går att lägga sida vid sida. Ljuset är utjämnat i efterhand | Gemini | Rutorna. I rumsbilderna är taket slätare med större fält |
 | `lund-c-d-saker.jpeg` | Biljettautomat, klocka, bänk, resväska och andra saker | Gemini | Alla sakers utseende |
 
 ## Saluhallen
