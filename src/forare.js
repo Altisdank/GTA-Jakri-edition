@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { light } from './latt.js';
 import * as KR from './folkkropp.js';
-export const N = KR.NAMES.length, COLS = N + 1, VIEWS = 7, WIDE = .96, HIGH = .66, AHEAD = .16;   // columns: figures and last the player, rows: from straight ahead to straight behind, metres of a cell, how far in front of the neck its middle lies
+import { KINDS } from './figurer.js';
+export const N = KINDS, COLS = N + 1, VIEWS = 7, WIDE = .96, HIGH = .66, AHEAD = .16;   // columns: figures and last the player, rows: from straight ahead to straight behind, metres of a cell, how far in front of the neck its middle lies
 export const crew = { value: new THREE.DataTexture(new Uint8Array(4), 1, 1) }; crew.value.needsUpdate = true;   // empty until bake
 const w = light ? 96 : 224, h = light ? 66 : 154, ARM = [.78, .74, -.02, 1.2];
 /* B: the bicycle and its rider (bike.js). The player sits as on the bicycle, only straighter */

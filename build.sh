@@ -5,7 +5,8 @@ set -euo pipefail
 src=$(cd "$1" && pwd); out=$(realpath -m "$2"); cd "$src"
 [ -f package.json ] || npm init -y >/dev/null
 [ -d node_modules/three ] && [ -d node_modules/esbuild ] || npm i three@0.170.0 esbuild@0.24.0 --silent
-npx esbuild main.js --bundle --minify --format=esm --loader:.json=json --loader:.glb=dataurl --loader:.bin=binary --outfile=.bundle.js --log-level=warning
+sky=2k; [ "${3:-}" = mobil ] && sky=1k
+npx esbuild main.js --bundle --minify --format=esm --loader:.json=json --loader:.glb=dataurl --loader:.bin=binary --loader:.hdr=binary --loader:.mp4=binary --alias:himmel.hdr=./img/himmel_$sky.hdr --outfile=.bundle.js --log-level=warning
 python3 - "$out" "${3:-}" <<'P'
 import sys,json,base64,glob,os,io
 mini=sys.argv[2]=='mobil'; SMALL={'hd_s':.5,'hd_p':.5,'fo_':.5,'hjalte':.5,'tag':.5,'in_':2/3,'kupe':.6,'ratt_':.625,'bilar':.25,'bilmask':.25}
