@@ -8,7 +8,10 @@ export const SW = new Float32Array(2), FINE = new Float32Array(2);   // FINE[0]:
 const NL = 6, W = new Float32Array(4), LP = new Float32Array(NL * 4), HL = new Float32Array(8);
 { const L = THREE.ShaderLib.standard, add = { wxW: { value: W }, wxL: { value: LP }, wxH: { value: HL }, wxS: { value: SW }, wxQ: { value: FINE } }; Object.assign(L.uniforms, add); Object.assign(THREE.ShaderLib.physical.uniforms, add);
   L.vertexShader = L.vertexShader.replace('#include <common>', '#include <common>\n#ifdef GLASV\nattribute float aL;varying float vL;\n#endif').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef GLASV\nvL=aL;\n#endif'); THREE.ShaderLib.physical.vertexShader = L.vertexShader;
-  const head = `#ifndef RELIEF
+  const head = `#ifndef GLAS_MASK
+#define GLAS_MASK 1.
+#endif
+#ifndef RELIEF
 #define RELIEF .05
 #endif
 float wxK=1.,wxHt=.5;
@@ -45,7 +48,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,sn_,min(c,1.)*.95);roughnessFactor=mix(rou
       if(wxH[1].w>0.){vec3 d=wp-wxH[0].xyz;float l=length(d);if(l<60.){float k=smoothstep(.86,.985,dot(d/l,wxH[1].xyz));add_+=vec3(1.,.93,.78)*k*wxH[1].w*(.3+.7*max(dot(wn,-d/l),0.))/(1.+l*l*.012)*(1.-l/60.);}}
       totalEmissiveRadiance+=diffuseColor.rgb*add_*wxW.z;
       #ifdef GLAS
-        float on_=step(GLAS_RND,.42),lum_=dot(base,vec3(.3,.59,.11));totalEmissiveRadiance+=mix(vec3(1.,.55,.2),vec3(1.,.78,.5),fract(GLAS_RND*37.))*on_*(1.-smoothstep(.03,.26,lum_))*wxW.z*.8+base*vec3(1.,.66,.34)*on_*wxW.z*.22;
+        float on_=step(GLAS_RND,.42)*GLAS_MASK,lum_=dot(base,vec3(.3,.59,.11));totalEmissiveRadiance+=mix(vec3(1.,.55,.2),vec3(1.,.78,.5),fract(GLAS_RND*37.))*on_*(1.-smoothstep(.03,.26,lum_))*wxW.z*.8+base*vec3(1.,.66,.34)*on_*wxW.z*.22;
       #endif
     } }`); THREE.ShaderLib.physical.fragmentShader = L.fragmentShader; }
 /* a broken number (not a number, endless) in one pixel must never leave the material: glow and motion blur would smear it into black streaks. Read as bits, because compilers may throw a comparison away */

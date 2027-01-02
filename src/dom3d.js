@@ -57,7 +57,7 @@ const ALTAR = [0, -29.7], BELOW = [4.1, -26.7];   // and by the high altar, down
 export function near(F) { if (!near_(F.x, F.z)) return null; const [u, v] = loc(P, S, F.x, F.z), yl = F.y / S, go = (q, f) => () => { const [x, z] = world(P, S, q[0], q[1]); Object.assign(F, { x, z, y: f * S, vx: 0, vz: 0, vy: 0 }); };
   if (abs(yl - 3) < .6 && abs(u) < 4.6 && v < -28.6 && v > -31.1) return { t: 'Gå ner i kryptan', go: go(BELOW, -4.9) };
   if (abs(yl + 4.9) < .6 && hypot(u - BELOW[0], v - BELOW[1]) < 1.6) return { t: 'Gå upp till altaret', go: go(ALTAR, 3) };
-  if (giant && finn.t < 0 && abs(yl + 4.9) < .6 && hypot(u - FINN[0], v - FINN[2]) < 2.2) return { t: 'Peta på Finn', go: () => { finn.t = 0; } }; return null; }
+  if (giant && finn.t < 0 && abs(yl + 4.9) < .6 && hypot(u - FINN[0], v - FINN[2]) < 2.2) return { t: 'Peta på Finn', go: () => woken.poke ? woken.poke() : poke(0, 1) }; return null; }
 
 /* ---- the models ---- */
 /* a warm light in the crypt, 0 elsewhere. main.js puts it in the scene before the first picture and it is never hidden: three rebuilds every lit shader when the number of lights changes (20 s on a slow phone) */ export const lamp = new THREE.PointLight('#ffb070', 0, 11 * S, 1.8);
@@ -68,19 +68,22 @@ const FINN = [-2.15, -4.9, -23.75], finn = { t: -1, a: Math.PI, to: 0, cd: 0, hi
 /* a blow from Finn since the last look: the way it throws you, in the world (main.js) */
 /* what Finn shouts, once each time, for the game to show */
 const LINES = ['VEM VÄCKER FINN?!', 'Du hörde mig inte komma, va?', 'GISSA MITT NAMN!', 'Ingen slipper undan jätten Finn!'];
+/* by(): what his roar sets off (natt.js), at the one who poked him. Playing together (main.js): poke() tells the others, others() is where they stand, [x, z, y] each */ export const woken = { by: null, poke: null, others: null };
+/* t: for how long he has been awake already */ export const poke = (t = 0, mine = 0) => { if (!giant || finn.t >= 0) return; finn.t = t; finn.mine = mine; };
+const inCrypt = (x, z, y) => { const [u, v] = loc(P, S, x, z); return hypot(x - P.cx, z - P.cz) < 45 && y < -1.5 && abs(u) < 6.6 && v < -15.5 && v > -33 ? [u, v] : null; };
 export const shout = () => { const w = finn.say; finn.say = null; return w; };
 export const blow = () => { const h = finn.hit; finn.hit = null; return h; };
 const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
 function rest() { giant.g.position.set(...FINN); finn.t = -1; finn.a = Math.PI; giant.face(false); giant.hot.uHot.value = giant.hot.uFar.value = 0; giant.arms(POSE.hug, POSE.hug, 0); giant.legs(0, 0, 0); giant.g.scale.set(1, 1, 1); giant.g.rotation.y = finn.a; }
 /* poked, he wakes (3 s), turns (1.5 s), roars (1.5 s), then goes after you round the crypt and strikes when he reaches you; when you are gone or after a while he walks back to his pillar, shrinks and turns to stone again */
-function wake(dt, u, v, here) { const H = giant.hot, p = giant.g.position; let t = finn.t += dt; if (t > 6 && t < 14 && !here) t = finn.t = 14;
+function wake(dt, u, v, here, me) { const H = giant.hot, p = giant.g.position; let t = finn.t += dt; if (t > 6 && t < 14 && !here) t = finn.t = 14;
   const k = t < 14 ? ease(t / 3) : 1 - ease((t - 14) / 3); H.uT.value = t; giant.g.scale.set(1 + .3 * k, 1 + .25 * k, 1 + .3 * k); H.uHot.value = t < 14 ? .6 + .6 * k : 1.2 * k; H.uFar.value = .4 + 3.6 * k;   // bigger, wider and longer, the cracks glowing further and further
   const face = (x, z, r) => { const d = ((atan2(x - p.x, z - p.z) - finn.a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI; finn.a += max(-dt * r, min(dt * r, d)); }, walk = (x, z, sp, stop) => { const d = hypot(x - p.x, z - p.z); if (d <= stop) { giant.legs(0, 0, 0); return d; } const s_ = min(d - stop, dt * sp); p.x = max(-5.4, min(5.4, p.x + sin(finn.a) * s_)); p.z = max(-32.2, min(-16.6, p.z + cos(finn.a) * s_)); giant.legs(t * 6, .6, 0); return d; };
   if (t < 3) { const j = ease(t / 3) * .03; p.set(FINN[0] + sin(t * 61) * j, FINN[1], FINN[2] + sin(t * 53) * j); giant.arms(POSE.hug, POSE.stand, ease(t / 3)); }
   else if (t < 4.5) { face(u, v, 2.6); giant.legs(t * 7, .5, 0); }   // turns round to face you
-  else if (t < 6) { if (!finn.said) { finn.said = 1; finn.say = LINES[0]; } giant.face(true); giant.arms(POSE.stand, POSE.rage, ease((t - 4.5) * 2)); giant.legs(0, 0, .08 * ease((t - 4.5) * 2)); giant.neck.rotation.x = -.25 * ease((t - 4.5) * 2); }   // raaaaawr
+  else if (t < 6) { if (!finn.said) { finn.said = 1; finn.say = LINES[0]; if (finn.mine) woken.by?.(); } giant.face(true); giant.arms(POSE.stand, POSE.rage, ease((t - 4.5) * 2)); giant.legs(0, 0, .08 * ease((t - 4.5) * 2)); giant.neck.rotation.x = -.25 * ease((t - 4.5) * 2); }   // raaaaawr
   else if (t < 14) { giant.face(true); giant.neck.rotation.x = 0; face(u, v, 3.2); const d = walk(u, v, 1.9, 1.2); finn.cd -= dt; const sw = max(0, finn.cd - 1.1) / .7;   // after you; a blow when he is close, one every two seconds
-    giant.arms(POSE.stand, POSE.rage, sw > 0 ? 1 - sw : 1); if (finn.cd <= 0 && d < 2) { finn.cd = 1.8; finn.say = LINES[1 + (finn.said++ - 1) % 3]; const a = P.t + finn.a; finn.hit = [sin(a), cos(a)]; } }
+    giant.arms(POSE.stand, POSE.rage, sw > 0 ? 1 - sw : 1); if (finn.cd <= 0 && d < 2) { finn.cd = 1.8; finn.say = LINES[1 + (finn.said++ - 1) % 3]; const a = P.t + finn.a; if (me) finn.hit = [sin(a), cos(a)]; } }
   else { giant.face(false); giant.arms(POSE.hug, POSE.rage, k); face(FINN[0], FINN[2], 2.6); if (walk(FINN[0], FINN[2], 1.4, .05) <= .05) finn.a += (Math.PI - finn.a) * min(1, dt * 2); if (t > 17) { if (hypot(p.x - FINN[0], p.z - FINN[2]) > .1) finn.t = 16.9; else return rest(); } }   // back to his pillar
   giant.g.rotation.y = finn.a; }
 /* what the cut-out holes need: the steps down, the walls of the shaft and the passage, and the two west doors standing open. Materials from the models themselves */
@@ -121,6 +124,6 @@ async function models() {
   return [g, hotel]; }
 let last = 0, dim = 0; export const gloom = () => dim;
 export function tick(x, z, y) { const d = away = hypot(x - P.cx, z - P.cz); if (stage < 2) return; const now = performance.now() / 1e3, dt = min(.1, now - last); last = now; const low = d < 45 && y < -1.5 && abs(loc(P, S, x, z)[0]) < .5 - WELL[1];   /* dark down in the crypt and its passage, not on the stairs */ dim += ((low ? 1 : 0) - dim) * min(1, dt * 3); if (dim < .01) dim = 0; lamp.intensity = d < 45 && y < -1.5 ? 8 * (.82 + .1 * sin(now * 9.1) * sin(now * 4.3) + .08 * sin(now * 23)) : 0;   // candle flicker
-  if (giant && finn.t >= 0) { const [u, v] = loc(P, S, x, z); wake(dt, u, v, d < 45 && y < -1.5 && abs(u) < 6.6 && v < -15.5 && v > -33); }
+  /* there is one Finn: he goes after whoever is nearest to him, the same one on every computer */ if (giant && finn.t >= 0) { const g = giant.g.position, me = inCrypt(x, z, y), to = [me, ...(woken.others?.() || []).map(q => inCrypt(...q))].filter(Boolean).sort((a, b) => hypot(a[0] - g.x, a[1] - g.z) - hypot(b[0] - g.x, b[1] - g.z))[0]; wake(dt, ...(to || loc(P, S, x, z)), !!to, to === me); }
   if (nun && d < 45 && y < -1.5) { const [u, v] = loc(P, S, x, z), a = atan2(u - NUN[0], v - NUN[1]), k = Math.abs(a) < 2.2 ? max(-.75, min(.75, a)) : 0, T = now; nun.neck.rotation.y += (k - nun.neck.rotation.y) * (1 - Math.exp(-dt * 2.2)); nun.neck.rotation.z = .1 + .012 * sin(T * .7); nun.g.scale.y = 1 + .0025 * sin(T * 1.5); }   // she lets her head follow you, and breathes
   ute.visible = steps.visible = d < 2600; inne.visible = d < 75; /* they are never outside the picture as far as three knows, so they were drawn in the whole game */ for (const q of [giant, nun]) if (q) q.g.visible = d < 75; hotel.visible = hypot(x - H.x, z - H.z) < 2600; }

@@ -11,10 +11,10 @@ const SPEED = 2.4, DARK = .2, HOLD = .06, BLEND = [.55, .8], MAT = { Z: 4.5, fre
   in: [{ to: -.25, eye: [-3.7, 1.7, 1.5], at: [-.1, 1.25, 0, .6] }, { from: -.2, to: 1.5, eye: [2.5, 1.72, -1.5], at: [.3, 1.15, 0, .3] }],
   out: [{ to: .05, eye: [2.5, 1.7, -1.3], at: [.2, 1.2, 0, .5] }, { from: -.1, to: -2.6, eye: [-3.9, 1.6, 1.8], at: [-.1, 1.2, 0, .3] }] };
 /* q comes from through() */
-export const begin = (q, F) => { const at = q.pz ? PIZZA : MAT, [x, z] = at.loc(F.x, F.z); if (shop.on && !q.pz) shop.swish?.(); return { at, pz: !!q.pz, shots: at[q.shop ? 'in' : 'out'], n: 0, t: 0, dir: q.shop ? 1 : -1, a: q.a, x, z, v: max(1, min(4, hypot(F.vx, F.vz))), dark: 0 }; };
+export const begin = (q, F) => { const at = q.at /* a shelter brings its own (skydd.js) */ || (q.pz ? PIZZA : MAT), [x, z] = at.loc(F.x, F.z); if (shop.on && !q.pz) shop.swish?.(); return { at, sk: q.sk, pz: !!q.pz, shots: at[q.shop ? 'in' : 'out'], n: 0, t: 0, dir: q.shop ? 1 : -1, a: q.a, x, z, v: max(1, min(4, hypot(F.vx, F.vz))), dark: 0 }; };
 /* one physics step of the walk. cut() is called in the dark; clear(x, z) says if the street is free there. True when the film is over */
 export function walk(f, F, dt, cut, clear) { const { Z, world: out, free } = f.at, s = f.shots[f.n], x0 = F.x, z0 = F.z; f.t += dt; f.v += (SPEED - f.v) * (1 - exp(-5 * dt)); f.x += f.dir * f.v * dt; f.z += (Z - f.z) * (1 - exp(-5 * dt)); f.left = (s.to - f.x) * f.dir / f.v;
-  if (f.n) f.dark = 1 - ease((f.t - HOLD) / DARK); else { f.dark = ease(1 - (f.left - HOLD) / DARK); if (f.left <= 0) { cut(); swing(); f.n = 1; f.t = 0; f.x = f.shots[1].from; f.z = Z; f.left = 9; } }
+  if (f.n) f.dark = 1 - ease((f.t - HOLD) / DARK); else { f.dark = ease(1 - (f.left - HOLD) / DARK); if (f.left <= 0) { cut(); f.sk || swing(); f.n = 1; f.t = 0; f.x = f.shots[1].from; f.z = Z; f.left = 9; } }
   [F.x, F.z] = out(f.x, f.z); F.vx = Math.sin(f.a) * f.v; F.vz = Math.cos(f.a) * f.v; F.a += wrap(f.a - F.a) * (1 - exp(-10 * dt)); if (shop.on && !shop.pz) Folk.part(f.x, f.z, dt);
   if (!f.n || f.left > 0 && (shop.on || f.x > free || clear(F.x, F.z))) return false; if (f.left > 0) { F.x = x0; F.z = z0; } return true; }
 /* moves the camera cam, which already stands where it stands in play, into the film: all the way in the middle, softly in the beginning and at the end */
