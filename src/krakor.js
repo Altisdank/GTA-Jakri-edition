@@ -49,7 +49,7 @@ export function makeCrows({ scene, G }) {
         if (b.s && C.state === 'sit' && (b.wait -= dt) < 0) { const d = hypot(b.s[0] - b.x, b.s[1] - b.y, b.s[2] - b.z); if (d < 23 + sp[3] * .7) { b.m = 'down'; b.u = 0; b.T = max(1.6, d / 6.5); b.p0 = [b.x, b.y, b.z]; b.v0 = [b.vx * .8, b.vy, b.vz * .8]; } } }
       const j = i * 4; aA.array[j] = b.x; aA.array[j + 1] = b.y; aA.array[j + 2] = b.z; aA.array[j + 3] = b.size; aB.array[j] = b.yaw; aB.array[j + 1] = b.pit; aB.array[j + 2] = b.rol; aB.array[j + 3] = b.ph; aC.array[i * 3] = b.amp; aC.array[i * 3 + 1] = b.fold; aC.array[i * 3 + 2] = b.head; });
     g.instanceCount = N; mesh.visible = true; aA.needsUpdate = aB.needsUpdate = aC.needsUpdate = true; };
-  C.sweep = sweep; if (!matchMedia('(prefers-reduced-motion:reduce)').matches) { const step = () => { if (work()) setTimeout(step, 150); }; setTimeout(step, 12000); } return C; }
+  C.sweep = sweep; C.busy = () => !!run; if (!matchMedia('(prefers-reduced-motion:reduce)').matches) { const step = () => { if (work()) setTimeout(step, 150); }; setTimeout(step, 12000); } return C; }
 
 /* ---- the sweep over the whole picture ---- */
 const IN = 1.55, DARK = .5, OUT = 1.45; let art = null, run = null;

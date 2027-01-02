@@ -10,7 +10,7 @@ const { sin, cos, atan2, hypot, abs, min, max, ceil, PI } = Math;
 /* tuning, in metres, seconds and kronor: where the EPA is to stand in Hjärup and how near is there; the three doors and how near and how slow (m/s) one must be; how long Finn needs to let go of his pillar */
 const PIN = [318, 684], THERE = 7, DOORS = [[-41, -94], [99, -25], [-12, 284]], AT_DOOR = 4, SLOW = 3, PIZZA = 180, LETS_GO = 4.5;
 let G, life, say, B, body, box, pies, poked = 0, still = 0, again = 0;
-const now = () => G.net ? G.net.now() : 0, left = s => s - (now() - M.at) / 1000, NO = ['Inte nu.', 'nej'], YES = ['Jag är med.', 'ja'], PAY = ['Vad får jag för det?', 'lön'];
+const now = () => G.net ? G.net.now() : 0, left = s => s - (M.at ? now() - M.at : 0) / 1000, NO = ['Inte nu.', 'nej'], YES = ['Jag är med.', 'ja'], PAY = ['Vad får jag för det?', 'lön'];
 
 /* ---- 2. the EPA tractor: the slow pick-ups of life.js ---- */
 const epa = c => c.max && !c.klipp && c.x !== undefined && !c.off && !c.wreck, nearest = () => life.cars.filter(epa).sort((a, b) => hypot(a.x - G.pl.x, a.z - G.pl.z) - hypot(b.x - G.pl.x, b.z - G.pl.z))[0], mine = () => life.cars[M.car];
@@ -42,7 +42,7 @@ JOBS.push({ first: 'hamta', pay: 1500, won: 'Tre varma pizzor levererade. Du fic
     nej: { m: 'Då får folk laga mat själva. Det slutar aldrig väl.', do: 'mot' },
     igen: { m: 'Degen jäser fortfarande. Har du ändrat dig?', pick: [YES, ['Varför cykeln?', 'cykel'], PAY, NO], wide: 1 },
     fast: { m: 'De fick äta den kall. En av dem sa tack ändå. Ett försök till?', pick: [YES, PAY, NO], wide: 1 } },
-  tick() { if (M.step !== 'lever') return; if (left(PIZZA) <= 0) return lose('Pizzorna hann bli kalla. Prata med mannen igen'); const d = DOORS[M.n], me = B.me, pl = G.pl; if (shop.on || hypot(pl.x - d[0], pl.z - d[1]) > AT_DOOR || abs(pl.v) > SLOW || abs(G.F.y) > 1 && G.mode === 'foot') return;
+  tick() { if (M.step !== 'lever') return; /* the clock starts when somebody gets on the bicycle */ if (!M.at && G.mode === 'bike') M.at = Math.round(now()) || 1; if (left(PIZZA) <= 0) return lose('Pizzorna hann bli kalla. Prata med mannen igen'); const d = DOORS[M.n], me = B.me, pl = G.pl; if (shop.on || hypot(pl.x - d[0], pl.z - d[1]) > AT_DOOR || abs(pl.v) > SLOW || abs(G.F.y) > 1 && G.mode === 'foot') return;
     if (hypot(me.x - d[0], me.z - d[1]) > 12 || G.mode === 'car') { if (!still) G.note('Pizzorna ligger kvar på cykeln', 4); still = 1; return; } still = 0; G.S.door(); if (M.n === 2) return win(); M.n++; G.note(M.n === 1 ? 'Den första är framme. Två kvar' : 'Den andra är framme. En kvar', 3); },
   goal() { if (M.step === 'hamta') return shop.on && shop.pz ? ['Disken', Pizza.out(2.7, -2.2), 1.2] : Pizza.P.door && ['Pizzerian', [Pizza.P.door.x, Pizza.P.door.z], 3]; const me = B.me; return G.mode !== 'bike' && hypot(G.pl.x - me.x, G.pl.z - me.z) > 4 && hypot(me.x - DOORS[M.n][0], me.z - DOORS[M.n][1]) > 12 ? ['Cykeln', [me.x, me.z], 2] : [`Pizza ${M.n + 1} av 3`, DOORS[M.n], AT_DOOR]; },
   mark: () => shop.on ? null : M.step === 'lever' ? [DOORS[M.n][0], 2.1, DOORS[M.n][1]] : Pizza.P.door && [Pizza.P.door.x, 2.3, Pizza.P.door.z],
@@ -88,7 +88,7 @@ export function link(o) { ({ G, life, say, B, body } = o); box = makeBox(); pies
 /* in front of the baker */ const counter = F => { if (!shop.on || !shop.pz) return false; const [x, z] = Pizza.loc(F.x, F.z); return x > 1.4 && x < 3.5 && z > -4.6 && z < .2 && !Pizza.people[0]?.m; };
 /* the action button */
 export function near(F) { if (M.on) return null;
-  if (M.step === 'hamta' && counter(F)) return { t: 'Ta pizzorna', go() { const me = B.me, d = Pizza.P.door, p = Pizza.people[0]; /* too far to run for it: somebody has put it by the door */ if (hypot(me.x - d.x, me.z - d.z) > 40) { const [x, z] = Pizza.out(-3.2, 2.4); Object.assign(me, { x, z, a: d.a + PI / 2, v: 0, fy: 0, lean: 0, down: 0 }); B.hold(); } if (p) say(p, 'Tre kartonger. Osten väntar inte!', 1); go('lever', { at: Math.round(now()), n: 0 }); } };
+  if (M.step === 'hamta' && counter(F)) return { t: 'Ta pizzorna', go() { const me = B.me, d = Pizza.P.door, p = Pizza.people[0]; /* too far to run for it: somebody has put it by the door */ if (hypot(me.x - d.x, me.z - d.z) > 40) { const [x, z] = Pizza.out(-3.2, 2.4); Object.assign(me, { x, z, a: d.a + PI / 2, v: 0, fy: 0, lean: 0, down: 0 }); B.hold(); } if (p) say(p, 'Tre kartonger. Osten väntar inte!', 1); go('lever', { at: 0, n: 0 }); } };
   if (M.step !== 'finn') return null; if (poked > LETS_GO && abs(F.y - FLOOR) < 1 && hypot(F.x - CASE[0], F.z - CASE[1]) < 1.9) return { t: 'Ta kassan', go() { G.S.door(); go('ut', { who: me_() }); } }; return poke(F); }
 export function tick() { show();
   const q = M.step === 'lever'; pies.visible = q; if (q) pies.children.forEach((o, i) => o.visible = i < 3 - M.n);
