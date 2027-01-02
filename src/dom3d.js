@@ -51,7 +51,7 @@ const fits = (u, v, y) => { for (const [a, b] of [[0, 0], ...DIR]) { const c = a
   for (const [u0, u1, v0, v1, f] of BOXES) if (abs(f - y) < 2 && u > u0 - R && u < u1 + R && v > v0 - R && v < v1 + R) return false; return true; };
 const near_ = (X, Z) => P && abs(X - P.cx) < 60 && abs(Z - P.cz) < 60;
 export const cell = (X, Z, y = 0) => { if (!near_(X, Z)) return null; const [u, v] = loc(P, S, X, Z), c = at(u, v, y / S); return c && { f: c.fl * S, top: c.r.top * S, in: c.r.inn(u, v) }; };
-/* for the camera: down in the crypt the floor of the church above is no room to back into */ export const wall = (X, Z, y) => { if (y > -1.5 || y < -20 || !near_(X, Z)) return false; const c = at(...loc(P, S, X, Z), y / S); return !c || c.fl > y / S + 2.5; };
+/* for the camera: down in the crypt the floor of the church above is no room to back into */ export const wall = (X, Z, y, low) => { if (y > -1.5 || y < -20 || !near_(X, Z)) return false; const [u, v] = loc(P, S, X, Z), c = at(u, v, y / S); return !c || c.fl > y / S + 2.5 || low && /* lying down: a pillar hides everything */ COLS.some(([a, b, r, f]) => f < -4 && hypot(u - a, v - b) < r + .15); };
 export function step(ox, oz, X, Z, y) { if (!cell(ox, oz, y)) return null; const yl = y / S, [pu, pv] = loc(P, S, ox, oz), [u, v] = loc(P, S, X, Z), W = (a, b) => world(P, S, a, b);
   if (fits(u, v, yl)) return [X, Z, 0]; if (fits(u, pv, yl)) return [...W(u, pv), 1]; if (fits(pu, v, yl)) return [...W(pu, v), 1]; return [ox, oz, 1]; }
 /* by the high altar a short way down to the crypt, and up again */

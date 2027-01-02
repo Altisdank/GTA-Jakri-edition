@@ -92,7 +92,7 @@ const blocked = (x, z) => { if (Land.far(x, z) && Land.blocked(x, z)) return tru
 let inH = null; const wall = blocked, pit = (x, z) => inside(CITY.trench, x, z) && !inside(CITY.bridge, x, z) && Land.road(x, z)[0] > 0, stop = (x, z) => blocked(x, z) || pit(x, z),
   /* the ground in the railway trench for somebody at height y; below -1 it goes on under the bridges */
   deep = (x, z, y) => pit(x, z) || y < -1 && inside(CITY.trench, x, z) ? World.floorAt(CITY, x, z, 1) : 0;
-const hole = (x, z, y) => inH ? Dom3.wall(x, z, y) || !Inn.cell(x, z, y) && (inH.shop || inH.sk || Resa.ride.t || inH.in && Hansa.loc(x, z)[1] < -2.4 || blocked(x, z)) : blocked(x, z) && !(y > 1.2 && top(x, z) < y + 1.1) || Torso.solid(x, z, y) || (y < -1 ? !pit(x, z) : false);
+const hole = (x, z, y) => inH ? Dom3.wall(x, z, y, G.mode === 'fall') || !Inn.cell(x, z, y) && (inH.shop || inH.sk || Resa.ride.t || inH.in && Hansa.loc(x, z)[1] < -2.4 || blocked(x, z)) : blocked(x, z) && !(y > 1.2 && top(x, z) < y + 1.1) || Torso.solid(x, z, y) || (y < -1 ? !pit(x, z) : false);
 const near = (x, z, f = () => true) => { let best = { d: 1e9 }; for (const r of CITY.roads) if (f(r)) for (let i = 1; i < r.p.length; i++) { const [ax, az] = r.p[i - 1], [bx, bz] = r.p[i], dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz); if (d < best.d) best = { d, r, x: px, z: pz, a: Math.atan2(dx, dz) }; } return best; };
 
 // ---- trees: mapped ones first, then parks filled
