@@ -1,4 +1,4 @@
-// The night. Nothing happens before somebody has woken Finn in the crypt: then the clock jumps to 21.00 for everybody, and from that evening every night belongs to the dead.
+// The night. Nothing happens before the nun in the crypt has said her curse behind somebody's back (dom3d.js): then the clock jumps to 21.00 for everybody, and from that evening every night belongs to the dead.
 // 21.00 a bell warns and the towns' people hurry home, 00.00 those still outdoors turn into zombies, 06.00 everyone is back to normal.
 // Nobody is made or removed: a zombie is the same person in life.folk with `zom` set, somebody who is indoors has `off` and `hem`. So nobody can come back twice.
 // Playing together (see "Natten" in UTVECKLING.md) the shared events are: natt (the clock and the seed), zombier (who turned, decided by the host), zhit0-3 (what each player has shot).
@@ -108,7 +108,7 @@ export function makeNight({ G, life, nav, note, tone, hiss, ear, snd, puff, bloc
   const dawn = () => { for (const t of T) t.toHome.stop(); for (const f of town) { if (!f.zom) continue; if (f.rag) { const [x, , z] = f.rag.hub(); f.x = x; f.z = z; } if (hypot(f.x - pl.x, f.z - pl.z) < 60) puff(f.x, 1, f.z, '#c9c4b6', 7, 2); if (f.extra) gone(f); else { f.dx = f.x; f.dz = f.z; back(f); } } N.mob = []; clear(); note(DAWN[(st.n + 2) % 3], 6); };
   /* the cars that nobody sees go home too, and come back where they left off */ let ct = 0; const Q = [0, 0, 0], traffic = night => { for (const c of life.cars) { if (night && c.p && !c.st && !c.off && !c.mine && !c.ai && !c.cop && near(c.x, c.z) > 85) Object.assign(c, { off: 1, natt: 1, set: 0, v: 0, rear: null, x: undefined, z: undefined, a: undefined }); else if (!night && c.natt && (onPath(c.p, c.d, Q), near(Q[0], Q[1]) > 85)) { c.off = 0; c.natt = 0; } } };
 
-  /* ---- the clock that Finn sets, and the others' news ---- */
+  /* ---- the clock that the nun's curse sets, and the others' news ---- */
   N.wake = (h = 21) => { const S = net(), e = S.get('natt'), d = e?.data; if (h === 21 && st.on && st.phase !== 'day') return; const from = e?.phase || 0; S.event('natt', from, from % 99 + 1, { data: { h, s: d?.s || 1 + floor(R() * 1e6), o: round(((d?.o || 0) + (h - S.hour() + 24) % 24) * 1e4) / 1e4 } }); };
   const jump = d => { st.on = 1; st.world = d.s; if (net().on) net().skip = d.o; else G.sky.h = d.h; }, hear = e => { const d = e.data; if (e.id === 'natt') { if (!e.phase || !d) { st.on = 0; net().skip = 0; } else if (net().now() - e.start < 8000) N.sweep(() => jump(d), d.h); else jump(d); }
     const k = /^zhit([0-3])$/.exec(e.id); if (k && d && +k[1] !== slot()) { const was = harm[+k[1]]; harm[+k[1]] = d; if (d.n === st.n) for (const i in d.h) { const f = folk[i]; if (!f || !f.zom || was.n === d.n && was.h[i] === d.h[i]) continue; f.zh = left(f.i); f.al = 14; f.slow = .7; if (f.m === 'zom' && f.zh <= 0) life.knock(f, 0, 0, 1, 'npc'); } } };
@@ -116,7 +116,7 @@ export function makeNight({ G, life, nav, note, tone, hiss, ear, snd, puff, bloc
   /* the shops are locked at night; who is in there when it strikes twelve may stay */ N.locked = () => st.phase === 'night';
 
   /* where the arrow points from the bell to the morning */
-  /* really indoors, for the text and the arrow: not the seconds after one has been down, and not the crypt, where Finn is */ const hid = () => G.mode !== 'fall' && !G.dead && !G.busted && (shop.on || !!ride.t || noGun(pl.x, pl.z) || G.mode === 'foot' && !!(Inn.cell(G.F.x, G.F.z, G.F.y) || {}).in && (G.F.y > -1.5 || !!Skydd.S.at));
+  /* really indoors, for the text and the arrow: not the seconds after one has been down, and not the crypt, where the nun and Finn are */ const hid = () => G.mode !== 'fall' && !G.dead && !G.busted && (shop.on || !!ride.t || noGun(pl.x, pl.z) || G.mode === 'foot' && !!(Inn.cell(G.F.x, G.F.z, G.F.y) || {}).in && (G.F.y > -1.5 || !!Skydd.S.at));
   N.goal = () => { if (st.phase === 'day') return null; if (Skydd.S.at) return ['Vila i sängen', Skydd.beds(), 1]; if (hid()) return null; const d = Skydd.best(pl, N); return d && [`Skydd: ${d.name}`, [d.x, d.z], 2.5]; };
   const box = document.getElementById('natt'), show = () => { const in_ = hid(), d = st.phase === 'day' ? 0 : (st.phase === 'dusk' ? 24 : 6) - st.h, m = max(1, Math.ceil(d * 60)), t = d ? `${st.phase === 'dusk' ? 'Midnatt' : 'Gryning'} om ${m >= 60 ? (m / 60 | 0) + ' h ' : ''}${m % 60} min${in_ ? ', du är i skydd' : ''}` : ''; if (box.textContent !== t) box.textContent = t; const k = !t ? '' : in_ ? 'skydd' : st.phase; if (box.dataset.f !== k) box.dataset.f = k; };
 

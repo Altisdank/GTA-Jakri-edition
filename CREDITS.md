@@ -4,7 +4,7 @@ Map: © OpenStreetMap contributors. Engine: three.js (MIT).
 
 ## Sounds of the zombie nights (`src/ljud/`)
 
-Every source is CC0 1.0 (public domain). No credit is required; these lines are thanks. All clips are cut, pitched and mixed.
+Every recorded source is CC0 1.0 (public domain). No credit is required; these lines are thanks. The nun's voice is made with a speech model, see the last line. All clips are cut, pitched and mixed.
 
 Night sounds: The Motion Monkey, Ben Burnes (abstractionmusic.com), CaptSubtle, rubberduck (OpenGameArt), Sam Gossner / Versilian Studios, Karoryfer Samples, garsipal, Membeth (Wikimedia Commons), Team Forbidden (Warfork). All CC0.
 
@@ -20,3 +20,5 @@ Night sounds: The Motion Monkey, Ben Burnes (abstractionmusic.com), CaptSubtle, 
 | Membeth, File:Bienenkorbglocke.1133.Hz.ogg | sound-cc0/bell1.wav | bell | sounds.csv: CC0, Wikimedia Commons |
 | Team Forbidden (Warfork) | lavender-cc0-sounds/warfork-cc0 | door_open | warfork_assets_cc0.txt: CC0 |
 | unknown | lavender-cc0-sounds/beast_or_animal | groan1, groan2, groan5 | only the collection's LICENSE: CC0. No author named |
+| rubberduck (OpenGameArt, 80 CC0 creature SFX), from alvana-audio | alvana-sfx/creature (scream-01, scream-02), layered | nun_scream1, nun_scream2 | the collection's CREDITS.md: CC0 1.0 |
+| Kokoro-82M (hexgrad), voice if_sara | made on this computer, then pitched and layered | nun | the model: Apache 2.0 |

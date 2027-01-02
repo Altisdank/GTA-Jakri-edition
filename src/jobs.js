@@ -63,7 +63,7 @@ JOBS.push({ first: 'finn', pay: 10000, won: 'Kassan är ute. Du fick 10 000 kr',
     igen: { m: 'Kassan står kvar. Det gör stenkarlen också. Har du ändrat dig?', pick: [YES, PAY, NO], wide: 1 },
     fast: { m: 'Jaha. Han var visst inte av sten hela vägen igenom. Ett försök till?', pick: [YES, PAY, NO], wide: 1 } },
   on: { finn() { poked = 0; } },
-  /* Finn has made it evening and the man has gone home, so a blow does not lose this job: the box stands there again */ safe() { if (own() && (M.n || M.step === 'ut')) { again = 1; go('finn', { n: 0, who: '' }); } return true; },
+  /* the nun has made it evening and the man has gone home, so a blow does not lose this job: the box stands there again */ safe() { if (own() && (M.n || M.step === 'ut')) { again = 1; go('finn', { n: 0, who: '' }); } return true; },
   tick(dt) { if (again) { again = 0; G.note('Kassan står kvar i kryptan. Väck Finn igen', 5); } if (M.step === 'finn') { poked = awake() ? poked + dt : 0; return; } if (!own()) { /* a friend carries it: if that friend is gone it stands there again */ if (!G.net.players.has(M.who)) go('finn', { who: '' }); return; } if (!crypt(G.F)) win(); },
   goal() { const F = G.F; if (G.mode !== 'foot' || !Dom3.cell(F.x, F.z, F.y)) return ['Domkyrkan i Lund', WEST, 3]; if (!crypt(F)) return ['Ner i kryptan', ALTAR, 2]; return M.step === 'ut' ? ['Ut ur kryptan', UP, 1] : poked ? ['Kassan', CASE, 1] : ['Stenkarlen', FINN, 2]; },
   mark: () => M.step === 'finn' && poked > LETS_GO && crypt(G.F) ? [CASE[0], FLOOR + .35, CASE[1]] : null });
