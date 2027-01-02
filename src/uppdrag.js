@@ -75,7 +75,7 @@ export function tick(dt, I) { if (!man) return; share(); /* the sign over his he
   if (M.on) { t += dt; I.steer = I.pedal = I.gas = I.brk = I.push = I.jump = I.up = I.down = I.sprint = 0; if (act.man === man) man.a = MAN.a; act.man.gest = who === 'm' && (!act.man.q || act.man.q.said) /* his hands rest when he waits for an answer */ ? 8 : 0; if (reel?.paused && !reel.ended && reel.currentTime) reel.play().catch(cut); if (!node.pick && t > (reel ? 14 : 1.3 + text.length * .06)) next(); /* the stars keep to their rule while one talks */ stars(); return; }
   const pl = G.pl, W = G.W, out_ = G.dead > 0 || G.busted > 0;
   /* caught or knocked out: back to the man */
-  if (out_) { away = tail = 0; if (busy() && !job().safe?.()) { lose(); fell = 1; } return; } if (fell) { fell = 0; G.note('Uppdraget misslyckades. Prata med mannen igen', 4); }
+  if (out_) { away = tail = 0; if (busy() && !job().safe?.()) { lose(); fell = 1; } return; } if (fell && !(G.msgT > 0) /* the gang's own note is read first */) { fell = 0; G.note('Uppdraget misslyckades. Prata med mannen igen', 4); }
   if (busy()) job().tick(dt, I); else stars();
   const d = hypot(pl.x - man.x, pl.z - man.z); if (d > AWAY) near = 0; if (near || shop.on || man.m || man.off || G.mode === 'fall' || G.frozen > 0 || Math.abs(pl.v) > FAST || d > (NEAR[G.mode] || 0) || Math.abs(G.mode === 'foot' ? G.F.y : (G.car || G.me).fy || 0) > .6) return;
   near = 1; if (M.step !== 'mot') life.on.say(man, job().pass[M.step], 1); else if (W.heat > 0) life.on.say(man, 'Inte nu, snuten är efter dig!', 1); else begin(); }

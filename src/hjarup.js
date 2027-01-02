@@ -68,7 +68,7 @@ export function tick(dt) { if (!G) return; Gang.tick(dt); Jobs.tick(Gang.clockOf
 
 /* something goes on that the arrow must not leave for a shelter (main.js) */ export const busy = () => works() || H.step === 'hem' || Gang.busy();
 /* for the arrow, before goal in uppdrag.js: the player's own trial, then the job they all have, then the bag, then somebody in this town who has something to say. After that the man on the square, and when he has nothing either the others and the way to the train, which waits for the first job to be done. Aboard: where the man with the bag sits */
-export const goal = () => { if (!G) return null; const own = Gang.goal(); if (own || works()) return own; const pl = G.pl, lund = hypot(pl.x - places.Lund[0], pl.z - places.Lund[1]) < 2500, ask = H.step === 'mot';
+export const goal = () => { if (!G) return null; const own = Gang.goal(); if (works() && !Gang.clockOf() && Jobs.clock()) return null; /* the arrow goes with the clock that runs */ if (own || works()) return own; const pl = G.pl, lund = hypot(pl.x - places.Lund[0], pl.z - places.Lund[1]) < 2500, ask = H.step === 'mot';
   if (H.step === 'hem') return lund || ride.t ? ['Bakgården i Lund', [YARD[0], YARD[1]], 2.5] : ['Tåget till Lund', track, 6]; if (ask && ride.t && host.x && no !== ride.t) return ['Mannen på tåget', [host.x, host.z], 1.5];
   return Gang.call(1) || (job() ? null : Gang.call() || (ask && M.job > 1 && !lund && !ride.t ? ['Tåget till Lund', track, 6] : null)); };
 /* for the tests */ export const man = () => host.q, at = () => ({ x: YARD[0], z: YARD[1], a: YARD[2] }); export { Gang }; export { MARKS } from './tatuering.js';
