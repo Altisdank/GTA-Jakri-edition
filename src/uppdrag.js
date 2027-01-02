@@ -75,7 +75,7 @@ export function tick(dt, I) { if (!man) return; share(); /* the sign over his he
   if (M.on) { t += dt; I.steer = I.pedal = I.gas = I.brk = I.push = I.jump = I.up = I.down = I.sprint = 0; if (act.man === man) man.a = MAN.a; act.man.gest = who === 'm' && (!act.man.q || act.man.q.said) /* his hands rest when he waits for an answer */ ? 8 : 0; if (reel?.paused && !reel.ended && reel.currentTime) reel.play().catch(cut); if (!node.pick && t > (reel ? 14 : 1.3 + text.length * .06)) next(); /* the stars keep to their rule while one talks */ stars(); return; }
   const pl = G.pl, W = G.W, out_ = G.dead > 0 || G.busted > 0;
   /* caught or knocked out: back to the man */
-  if (out_) { away = tail = 0; if (busy() && !job().safe?.()) { lose(); fell = 1; } return; } if (fell) { fell = 0; G.note('Uppdraget misslyckades. Prata med mannen igen', 4); }
+  if (out_) { away = tail = 0; if (busy()) { lose(); fell = 1; } return; } if (fell) { fell = 0; G.note('Uppdraget misslyckades. Prata med mannen igen', 4); }
   if (busy()) job().tick(dt, I); else stars();
   const d = hypot(pl.x - man.x, pl.z - man.z); if (d > AWAY) near = 0; if (near || shop.on || man.m || man.off || G.mode === 'fall' || G.frozen > 0 || Math.abs(pl.v) > FAST || d > (NEAR[G.mode] || 0) || Math.abs(G.mode === 'foot' ? G.F.y : (G.car || G.me).fy || 0) > .6) return;
   near = 1; if (M.step !== 'mot') life.on.say(man, job().pass[M.step], 1); else if (W.heat > 0) life.on.say(man, 'Inte nu, snuten är efter dig!', 1); else begin(); }
@@ -87,10 +87,10 @@ function news({ job: k = M.job, step: to, ...more }) { if (k === M.job + 1 && bu
   if (k !== M.job) { /* comes in later, or was away */ Object.assign(M, more, { job: k, step: to, first: 'hej' }); if (busy()) go(to, more); } else if (to === M.step) Object.assign(M, more); else if (to === 'mot') lose('Uppdraget misslyckades. Prata med mannen igen'); else go(to, more); }
 function share() { const N = G.net; if (!N) return; /* a clock that runs goes on when the game goes from alone to together and back: then now() is another clock */ const now = N.now(); if (N.on !== net) { net = N.on; if (M.at) M.at += now - last; } last = now; if (!N.on) return;
   const e = N.get('uppdrag'); if (e && e.phase !== seen) { seen = e.phase; if (e.data?.step) news(e.data); sent = pack(); }
-  const to = pack(); if (to !== sent && !asking && !job().quiet?.()) { asking = 1; const ph = seen; N.event('uppdrag', ph, ph % 99 + 1, { data: JSON.parse(to) }).then(ok => { asking = 0; if (ok) { seen = ph % 99 + 1; sent = to; } }, () => { asking = 0; }); } }
+  const to = pack(); if (to !== sent && !asking) { asking = 1; const ph = seen; N.event('uppdrag', ph, ph % 99 + 1, { data: JSON.parse(to) }).then(ok => { asking = 0; if (ok) { seen = ph % 99 + 1; sent = to; } }, () => { asking = 0; }); } }
 export function film(cam) { if (!M.on) return; if (act.shoot) return act.shoot(cam, who, t); const A = act.at(), D = A.d, s = sin(A.a), c = cos(A.a), k = min(1, t / 6), wide = who === 'm' && node.wide, at = (f, l, h) => [A.x + s * f + c * l * A.side, A.y + .06 + h, A.z + c * f - s * l * A.side];
   /* seated on the train: lower, closer, and the long shot from across the aisle */ const [from, to, f] = A.sit ? wide ? [at(D / 2 + .5 - k * .3, 1.72, 1.3), at(D / 2 - .1, 0, .86), 56] : who === 'm' ? [at(D + .42 - k * .1, .5, 1.3), at(0, .02, 1.05), 44] : [at(-.42, .5, 1.3), at(D, .02, 1.05), 44]
-    : wide ? [at(D / 2 + .5 - k * .5, 3.5 - k * .7, 1.45), at(D / 2, 0, 1.3), 44] : who === 'm' ? [at(D + .85 - k * .15, .62, 1.68), at(0, -.05, 1.5), 40] : [at(-.85, .62, 1.7), at(D, -.05, 1.5), 40];
+    : node.back && who === 'm' ? /* the mark on the player's neck and back */ [at(D + 1.45 - k * .2, .62, 1.66), at(D, -.02, 1.32), 36] : wide ? [at(D / 2 + .5 - k * .5, 3.5 - k * .7, 1.45), at(D / 2, 0, 1.3), 44] : who === 'm' ? [at(D + .85 - k * .15, .62, 1.68), at(0, -.05, 1.5), 40] : [at(-.85, .62, 1.7), at(D, -.05, 1.5), 40];
   cam.position.set(...from); cam.lookAt(...to); cam.fov = max(f, 2 * atan(tan((wide ? 24 : 17) * PI / 180) / cam.aspect) * 180 / PI); }
 /* for the arrow: [name, place, how close counts as there], or nothing when the missions are over */
 export const goal = () => !man || M.step === 'klar' || M.step === 'mot' && man.off /* gone home for the night */ ? null : M.step === 'mot' ? ['Mannen på torget', [man.x, man.z], 3] : job().goal();
