@@ -1,7 +1,21 @@
 // The marks of the gangs, on the players' necks and backs. A mark is drawn once and laid into the picture of one player's body (hjalte.js) along the body's own triangles, so it bends with the back and the neck, costs no draw call and is there in the cars' windows too.
 const { sin, cos, PI, min, max, hypot } = Math, W = 320, H = 512, INK = '#15100e', SKIN = '#23292e', EDGE = '#f7ecd2', FAT = 10;
+const cut = (g, f) => { g.globalCompositeOperation = 'destination-out'; f(); g.globalCompositeOperation = 'source-over'; }, poly = (g, ...p) => { g.beginPath(); for (const q of p) g.lineTo(...q); g.closePath(); g.fill(); }, line = (g, w, ...p) => { g.lineWidth = w; g.beginPath(); for (const q of p) q.length > 2 ? g.quadraticCurveTo(...q) : g.lineTo(...q); g.stroke(); }, disc = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 2 * PI); g.fill(); };
 /* one drawing for each gang: its id, and a function that draws the mark in black on an empty canvas of W by H. What it leaves open or cuts out is light on cloth and bare on skin */
-export const MARKS = {};
+export const MARKS = {
+  /* a town gate with its portcullis half raised */
+  muren(g) { for (const x of [40, 132, 224]) g.fillRect(x, 40, 56, 66); g.fillRect(40, 104, 240, 30); g.fillRect(58, 132, 204, 348);
+    cut(g, () => { g.beginPath(); g.moveTo(104, 484); g.lineTo(104, 322); g.quadraticCurveTo(108, 262, 160, 222); g.quadraticCurveTo(212, 262, 216, 322); g.lineTo(216, 484); g.fill(); for (const x of [94, 214]) g.fillRect(x, 160, 12, 45); });
+    for (const x of [132, 160, 188]) poly(g, [x - 6, x === 160 ? 216 : 240], [x + 6, x === 160 ? 216 : 240], [x + 6, 392], [x, 414], [x - 6, 392]); g.fillRect(100, 330, 120, 11); },
+  /* a crow with folded wings on a church bell */
+  klockarna(g) { g.beginPath(); g.ellipse(166, 156, 80, 42, .6, 0, 2 * PI); g.fill(); disc(g, 104, 92, 32); poly(g, [86, 70], [22, 100], [84, 114]); poly(g, [206, 172], [292, 232], [272, 258], [190, 200]); line(g, 10, [150, 176], [146, 254]); line(g, 10, [178, 190], [176, 254]);
+    cut(g, () => { disc(g, 98, 86, 7); line(g, 10, [124, 140], [186, 150, 232, 206]); });
+    g.beginPath(); g.moveTo(128, 262); g.bezierCurveTo(96, 280, 104, 392, 62, 440); g.lineTo(258, 440); g.bezierCurveTo(216, 392, 224, 280, 192, 262); g.quadraticCurveTo(160, 244, 128, 262); g.fill(); g.beginPath(); g.roundRect(46, 432, 228, 30, 15); g.fill(); disc(g, 160, 474, 20); cut(g, () => g.fillRect(60, 395, 200, 10)); },
+  /* an anchor with a twisted shank */
+  hamnradet(g) { g.lineWidth = 16; g.beginPath(); g.arc(160, 58, 30, 0, 2 * PI); g.stroke(); g.beginPath(); g.roundRect(76, 104, 168, 22, 11); g.fill(); g.fillRect(150, 86, 20, 20); g.fillRect(134, 124, 52, 322);
+    cut(g, () => { for (const y of [160, 215, 270, 325, 380]) line(g, 10, [126, y + 34.6], [194, y - 4.6]); });
+    g.save(); g.lineCap = 'butt'; g.lineWidth = 30; g.beginPath(); g.arc(160, 312, 132, 25 * PI / 180, 155 * PI / 180); g.stroke(); g.restore(); for (const s of [-1, 1]) poly(g, [160 + s * 80, 362], [160 + s * 144, 378], [160 + s * 128, 300]); poly(g, [136, 440], [184, 440], [160, 488]); },
+};
 const canvas = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c.getContext('2d'); }, tint = (pic, c) => { const g = canvas(); g.drawImage(pic, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = c; g.fillRect(0, 0, W, H); return g.canvas; };
 /* on skin it is only ink; on cloth a print with a light edge, so that it is seen on a dark jacket too. Kept once made */
 const made = {}, both = id => made[id] ||= (() => { const a = canvas(); a.fillStyle = a.strokeStyle = INK; a.lineJoin = a.lineCap = 'round'; MARKS[id](a, W, H); const g = canvas(), e = tint(a.canvas, EDGE); for (const r of [FAT, FAT * .5]) for (let i = 0; i < 20; i++) g.drawImage(e, cos(i * PI / 10) * r, sin(i * PI / 10) * r); g.drawImage(a.canvas, 0, 0); return { skin: tint(a.canvas, SKIN), cloth: g.canvas }; })();
