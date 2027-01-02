@@ -13,6 +13,7 @@ import { light } from './latt.js';
 import { porches } from './land.js';
 import { M as talk } from './uppdrag.js';
 import { ride } from './resa.js';
+import { wayUp } from './dom3d.js';
 const { sin, cos, abs, min, max, hypot, atan2, floor, round, PI, random: R } = Math, wrap = a => atan2(sin(a), cos(a)), NO = 65535, LIFE = 3, FAR = 170 /* m: this close to another player the host tells where a zombie is */, LUND = [3213, -3557];
 /* the same answer everywhere for the same night, person and question */
 const dice = (a, b, c = 0) => { let h = Math.imul(a + 1, 1597334677) ^ Math.imul(b + 7, 3812015801) ^ Math.imul(c + 3, 2246822519); h = Math.imul(h ^ h >>> 15, 2246822519); h = Math.imul(h ^ h >>> 13, 3266489917); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
@@ -117,7 +118,7 @@ export function makeNight({ G, life, nav, note, tone, hiss, ear, snd, puff, bloc
 
   /* where the arrow points from the bell to the morning */
   /* really indoors, for the text and the arrow: not the seconds after one has been down, and not the crypt, where the nun and Finn are */ const hid = () => G.mode !== 'fall' && !G.dead && !G.busted && (shop.on || !!ride.t || noGun(pl.x, pl.z) || G.mode === 'foot' && !!(Inn.cell(G.F.x, G.F.z, G.F.y) || {}).in && (G.F.y > -1.5 || !!Skydd.S.at));
-  N.goal = () => { if (st.phase === 'day') return null; if (Skydd.S.at) return ['Vila i sängen', Skydd.beds(), 1]; if (hid()) return null; const d = Skydd.best(pl, N); return d && [`Skydd: ${d.name}`, [d.x, d.z], 2.5]; };
+  N.goal = () => { if (st.phase === 'day') return null; if (Skydd.S.at) return ['Vila i sängen', Skydd.beds(), 1]; if (hid()) return null; { const up = (G.mode === 'foot' || G.mode === 'fall') && wayUp(G.F.x, G.F.z, G.F.y); if (up) return ['Ut ur kryptan', up, 1]; } const d = Skydd.best(pl, N); return d && [`Skydd: ${d.name}`, [d.x, d.z], 2.5]; };
   const box = document.getElementById('natt'), show = () => { const in_ = hid(), d = st.phase === 'day' ? 0 : (st.phase === 'dusk' ? 24 : 6) - st.h, m = max(1, Math.ceil(d * 60)), t = d ? `${st.phase === 'dusk' ? 'Midnatt' : 'Gryning'} om ${m >= 60 ? (m / 60 | 0) + ' h ' : ''}${m % 60} min${in_ ? ', du är i skydd' : ''}` : ''; if (box.textContent !== t) box.textContent = t; const k = !t ? '' : in_ ? 'skydd' : st.phase; if (box.dataset.f !== k) box.dataset.f = k; };
 
   let ut = 0, gt = 2, wasDead = 0, shopT = 0, ears = 0; N.tick = dt => { if (!G.sky || !nav.ready || !net()) return; if (!ears) { ears = 1; net().listen(hear); } st.h = G.sky.h; const to = st.on ? phaseAt(st.h) : 'day', was = st.phase;
