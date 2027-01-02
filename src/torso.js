@@ -145,5 +145,5 @@ export function jobs(s, later, renderer, make) { if (later.length || stage > 2 |
 /* every picture, when the camera stands where it will be drawn from. mist 0..1 is the weather's */
 export function tick(cam, mist, t) { const c = cam.position, dx = X - c.x, dz = Z - c.z, D = hypot(dx, c.y - ROOF / 2, dz); away = hypot(dx, dz); if (!body) return; const k = min(1, cam.far * .84 / D); U.d.value = D; U.k.value = 1 / k; U.t.value = t; U.h.value = 1 - Math.exp(-D / (24000 * (1 - .9 * mist) ** 1.3));
   body.scale.setScalar(k); body.position.set(c.x + dx * k, c.y - c.y * k, c.z + dz * k); body.castShadow = away < 330;
-  if (near) { near[0].visible = near[1].visible = away < 900; near[0].castShadow = away < 200; near[2].visible = hypot(c.x + 5010, c.z - 1790) < 700; near[2].castShadow = hypot(c.x + 5010, c.z - 1790) < 170; } }
+  if (near) { near[0].visible = near[1].visible = away < 900; near[0].castShadow = away < 200; near[2].visible = hypot(c.x + 5010, c.z - 1790) < 700; near[2].castShadow = near[2].visible && c.x < -4920; } }   // the boulders' shadows only down by the water
 export const stat = () => ({ stage, away, parts: [body, ...near || []].filter(Boolean) });
