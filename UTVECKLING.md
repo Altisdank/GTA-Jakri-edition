@@ -72,6 +72,7 @@ Gården med de röda husen, resten av Hansavägen, rån i Matöppet, APK och EXE
 
 ## TAF, version 6
 - `src/land.js` och `src/land.bin`: Lomma, Hjärup och Lund från OpenStreetMap, laddas i rutor på 400 m runt spelaren. Filen görs av `karta/packa.py`. Tanken är att bygga vidare på Lund och Nova senare: där finns hus, vägar, träd, domkyrkan och Novas skylt, men inga människor eller bilar.
+- `src/torso.js`: Turning Torso vid Malmövägen, helt i kod. Byggs när starten är klar, torget, entrén och stenarna först när man är nära. Längre bort än kameran ritar flyttas tornet närmare och krymps (`tick`), så att det syns från hela kartan. Huset vrider sig, därför har det egna väggar för den som går eller flyger (`wall`, `top`). `TORSO.door` är entrédörren.
 - `src/cheat.js` är listan med fusk, `src/fun.js` är de knasiga: flygande bil, raketturbo, jätte, pytteliten, disko, pizzaregn och koregn. Barnen träffas aldrig. `roligt.js` testar dem.
 - Startbilden är fasta former i `src/index.html`. Typsnittet (Pricedown) får inte läggas i repot, bara den färdiga loggan.
 - Den gamla adressen `/GTA-Jakri-edition/` står på tryckta QR-koder. Den skickas vidare från repot `Altisdank.github.io`. Ta aldrig bort den, och skapa inget nytt repo med det gamla namnet.
