@@ -23,7 +23,7 @@ const EN = { t0: 5, t1: 14, n: 4.6, h: 4.3 }, left = (t, n) => { const [u, v] = 
 const world = (u, v, y = 0) => { const [x, z] = out(u, v, y); return [X + x, Z + z]; };
 /* for the rest of the game: the middle, and the entrance door (a: straight out from the wall) */
 export const TORSO = { x: X, z: Z, door: [...world(...left((EN.t0 + EN.t1) / 2, EN.n)), -PI / 2] };
-/* the steel door down to the shelter, beside the glass entrance (skydd.js) */ export const SHELTER = [...world(...left(2.9, .04)), -PI / 2];
+/* the steel door down to the shelter, beside the glass entrance (skydd.js) */ export const SHELTER = [...world(...left(2.9, .3)), -PI / 2];
 /* the outline at street level, for walls, cars and the maps */
 export const outline = () => [...ring.slice(0, -3), left(EN.t1, 0), ENT[2], ENT[1], left(EN.t0, 0), ring.at(-1)].map(([u, v]) => world(u, v));
 export const paved = (x, z) => x < -4816 && z > 1848 && z < 1912 && x > ROADX(z);
