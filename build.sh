@@ -8,7 +8,7 @@ src=$(cd "$1" && pwd); out=$(realpath -m "$2"); cd "$src"
 sky=2k; [ "${3:-}" = mobil ] && sky=1k
 npx esbuild main.js --bundle --minify --format=esm --loader:.json=json --loader:.glb=dataurl --loader:.bin=binary --loader:.hdr=binary --loader:.mp4=binary --alias:himmel.hdr=./img/himmel_$sky.hdr --outfile=.bundle.js --log-level=warning
 python3 - "$out" "${3:-}" <<'P'
-import sys,json,base64,glob,os,io
+import sys,json,base64,glob,os,io,re
 mini=sys.argv[2]=='mobil'; SMALL={'hd_s':.5,'hd_p':.5,'fo_':.5,'hjalte':.5,'tag':.5,'in_':2/3,'kupe':.6,'ratt_':.625,'bilar':.25,'bilmask':.25}
 def data(f):
     n=os.path.basename(f); k=next((v for p,v in SMALL.items() if mini and n.startswith(p)),0)
@@ -18,6 +18,8 @@ def data(f):
 from concurrent.futures import ThreadPoolExecutor
 fs=sorted(glob.glob('img/*.webp')); pics={os.path.basename(f)[:-5]:'data:image/webp;base64,'+base64.b64encode(d).decode() for f,d in zip(fs,ThreadPoolExecutor().map(data,fs))}
 h=open('index.html',encoding='utf8').read(); j=open('.bundle.js',encoding='utf8').read().replace('</script','<\\/script')
+# esbuild unpacks the .bin files one letter at a time in a loop (1.6 s on a fast computer): let the browser do it where it can
+j,n=re.subn(r'(new Uint8Array\(128\).{0,160}?return ?\(?(\w+)\)? ?=> ?\{)',r'\1if(Uint8Array.fromBase64)return Uint8Array.fromBase64(\2);',j,count=1,flags=re.S); assert n==1, 'the unpacking loop has changed'
 assert '<!--BUNDLE-->' in h, 'index.html needs <!--BUNDLE-->'
 open(sys.argv[1],'w',encoding='utf8').write(h.replace('<!--BUNDLE-->','<script>window.MINI='+str(int(mini))+';window.PIC={};(async()=>{const s='+json.dumps(pics)+';await Promise.all(Object.entries(s).map(async([k,u])=>{try{const i=new Image();i.src=u;PIC[k]=i;if(!MINI||!/^(in|ratt)_/.test(k))await i.decode()}catch{delete PIC[k]}}));await(async()=>{'+j+'})()})()</script>'))
 P
