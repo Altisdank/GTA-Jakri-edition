@@ -18,4 +18,4 @@ Den röda Passaten står vid stadsmuren. Hitta nyckeln, som hänger i en hiss, s
 
 Testerna kräver Playwright. Mer om koden och vad som är kvar står i `UTVECKLING.md`.
 
-Karta: © OpenStreetMap contributors
+Karta: © OpenStreetMap contributors. Ljud och övriga upphov: [CREDITS.md](CREDITS.md)

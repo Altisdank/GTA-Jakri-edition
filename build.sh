@@ -19,9 +19,9 @@ from concurrent.futures import ThreadPoolExecutor
 fs=sorted(glob.glob('img/*.webp')); pics={os.path.basename(f)[:-5]:'data:image/webp;base64,'+base64.b64encode(d).decode() for f,d in zip(fs,ThreadPoolExecutor().map(data,fs))}
 h=open('index.html',encoding='utf8').read(); j=open('.bundle.js',encoding='utf8').read().replace('</script','<\\/script')
 # esbuild unpacks the .bin files one letter at a time in a loop (1.6 s on a fast computer): let the browser do it where it can
-j,n=re.subn(r'(new Uint8Array\(128\).{0,160}?return ?\(?(\w+)\)? ?=> ?\{)',r'\1if(Uint8Array.fromBase64)return Uint8Array.fromBase64(\2);',j,count=1,flags=re.S); assert n==1, 'the unpacking loop has changed'
+j,n=re.subn(r'(new Uint8Array\(128\).{0,160}?return ?\(?([\w$]+)\)? ?=> ?\{)',r'\1if(Uint8Array.fromBase64)return Uint8Array.fromBase64(\2);',j,count=1,flags=re.S); assert n==1, 'the unpacking loop has changed'
 # and it gives every byte of them a property of its own (ten million, 1.6 s and a lot of memory): not for those
-j,n=re.subn(r'for ?\((let|const) (\w+) of (\w+)\((\w+)\)\)',r'for(\1 \2 of ArrayBuffer.isView(\4)?[]:\3(\4))',j,count=1); assert n==1 and j.index('ArrayBuffer.isView(')<3000, 'the copying loop has changed'
+j,n=re.subn(r'for ?\((let|const) ([\w$]+) of ([\w$]+)\(([\w$]+)\)\)',r'for(\1 \2 of ArrayBuffer.isView(\4)?[]:\3(\4))',j,count=1); assert n==1 and j.index('ArrayBuffer.isView(')<3000, 'the copying loop has changed'
 assert '<!--BUNDLE-->' in h, 'index.html needs <!--BUNDLE-->'
 open(sys.argv[1],'w',encoding='utf8').write(h.replace('<!--BUNDLE-->','<script>window.MINI='+str(int(mini))+';window.PIC={};window.SOON=[];(async()=>{const s='+json.dumps(pics)+';await Promise.all(Object.entries(s).map(async([k,u])=>{try{const i=new Image();i.src=u;PIC[k]=i;if(/^(in_|ratt_|kupe|finn|nunna|val_|tidning)/.test(k))return;const d=i.decode();if(/^(fo|hd)_/.test(k))SOON.push(d.catch(()=>{}));else await d}catch{delete PIC[k]}}));await(async()=>{'+j+'})()})()</script>'))
 P
