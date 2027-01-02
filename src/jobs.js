@@ -9,7 +9,7 @@ import { DOM } from './land.js';
 const { sin, cos, atan2, hypot, abs, min, max, ceil, PI } = Math;
 /* tuning, in metres, seconds and kronor: where the EPA is to stand in Hjärup and how near is there; the three doors and how near and how slow (m/s) one must be; how long Finn needs to let go of his pillar */
 const PIN = [318, 684], THERE = 7, DOORS = [[-41, -94], [99, -25], [-12, 284]], AT_DOOR = 4, SLOW = 3, PIZZA = 180, LETS_GO = 4.5;
-let G, life, say, B, body, box, pies, poked = 0, still = 0;
+let G, life, say, B, body, box, pies, poked = 0, still = 0, again = 0;
 const now = () => G.net ? G.net.now() : 0, left = s => s - (now() - M.at) / 1000, NO = ['Inte nu.', 'nej'], YES = ['Jag är med.', 'ja'], PAY = ['Vad får jag för det?', 'lön'];
 
 /* ---- 2. the EPA tractor: the slow pick-ups of life.js ---- */
@@ -51,7 +51,7 @@ JOBS.push({ first: 'hamta', pay: 1500, won: 'Tre varma pizzor levererade. Du fic
 /* ---- 4. his cash box in the crypt under the cathedral: between Finn and his pillar, out of reach until he lets go ---- */
 const S = 1.06, T = atan2(-cos(DOM[4]), -sin(DOM[4])), OX = DOM[0] + 2.4 * S * sin(T), OZ = DOM[1] + 2.4 * S * cos(T), FLOOR = -4.9 * S; /* the church's own frame, as in dom3d.js */
 const inDom = (u, v) => [OX + S * (u * cos(T) + v * sin(T)), OZ + S * (-u * sin(T) + v * cos(T))], CASE = inDom(-2.9, -24.75), FINN = inDom(-2.15, -23.75), WEST = inDom(0, 39), ALTAR = inDom(0, -29.7), UP = inDom(4.1, -26.7);
-const crypt = F => F.y < -1.5 * S && !!Dom3.cell(F.x, F.z, F.y), awake = () => (G.net?.get('natt')?.phase || 0) > 0 || M.n > 0, far = () => hypot(G.pl.x - DOM[0], G.pl.z - DOM[1]) > 70, own = () => !M.who || M.who === me_(), me_ = () => G.net?.id || 'jag';
+const crypt = F => F.y < -1.5 * S && !!Dom3.cell(F.x, F.z, F.y), awake = () => M.n > 0 /* somebody has poked him for the box */, far = () => hypot(G.pl.x - DOM[0], G.pl.z - DOM[1]) > 70, own = () => !M.who || M.who === me_(), me_ = () => G.net?.id || 'jag';
 JOBS.push({ first: 'finn', pay: 10000, won: 'Kassan är ute. Du fick 10 000 kr', start: () => ({ n: 0, who: '' }),
   pass: { finn: 'Domkyrkan i Lund. Ner i kryptan med dig.', klar: 'Snyggt jobbat. Jag hör av mig.' }, news: { finn: 'Uppdrag: hämta kassan i kryptan under domkyrkan i Lund', ut: 'Du har kassan. Ut ur kryptan!' },
   talk: {
@@ -63,7 +63,8 @@ JOBS.push({ first: 'finn', pay: 10000, won: 'Kassan är ute. Du fick 10 000 kr',
     igen: { m: 'Kassan står kvar. Det gör stenkarlen också. Har du ändrat dig?', pick: [YES, PAY, NO], wide: 1 },
     fast: { m: 'Jaha. Han var visst inte av sten hela vägen igenom. Ett försök till?', pick: [YES, PAY, NO], wide: 1 } },
   on: { finn() { poked = 0; } },
-  tick(dt) { if (M.step === 'finn') { poked = awake() ? poked + dt : 0; return; } if (!own()) { /* a friend carries it: if that friend is gone it stands there again */ if (!G.net.players.has(M.who)) go('finn', { who: '' }); return; } if (!crypt(G.F)) win(); },
+  /* Finn has made it evening and the man has gone home, so a blow does not lose this job: the box stands there again */ safe() { if (own() && (M.n || M.step === 'ut')) { again = 1; go('finn', { n: 0, who: '' }); } return true; },
+  tick(dt) { if (again) { again = 0; G.note('Kassan står kvar i kryptan. Väck Finn igen', 5); } if (M.step === 'finn') { poked = awake() ? poked + dt : 0; return; } if (!own()) { /* a friend carries it: if that friend is gone it stands there again */ if (!G.net.players.has(M.who)) go('finn', { who: '' }); return; } if (!crypt(G.F)) win(); },
   goal() { const F = G.F; if (G.mode !== 'foot' || !Dom3.cell(F.x, F.z, F.y)) return ['Domkyrkan i Lund', WEST, 3]; if (!crypt(F)) return ['Ner i kryptan', ALTAR, 2]; return M.step === 'ut' ? ['Ut ur kryptan', UP, 1] : poked ? ['Kassan', CASE, 1] : ['Stenkarlen', FINN, 2]; },
   mark: () => M.step === 'finn' && poked > LETS_GO && crypt(G.F) ? [CASE[0], FLOOR + .35, CASE[1]] : null });
 const poke = F => { const n = Dom3.near(F); return n && /Finn/.test(n.t) ? { t: n.t, go() { n.go(); M.n = 1; } } : null; };
