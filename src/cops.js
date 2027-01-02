@@ -3,7 +3,7 @@ import { cheat } from './cheat.js';
 import { shop } from './butik.js';
 const { sin, cos, abs, min, max, hypot, atan2, sign, ceil, random: R } = Math, wrap = a => atan2(sin(a), cos(a));
 export function makeCops({ G, life, nav, ring, stop, blocked, seen, note, free }) {
-  const W = { heat: 0, warn: 0, met: 0, late: 0, goal: [[0, 0], [0, 0]], hunt: [0, 0], lx: 0, lz: 0, cuff: 0, calm: 0, call: 0, sir: null }, pl = G.pl, cars = life.cars.filter(c => c.cop), men = life.cops; let tn = 0, kn = 0, spawnT = 0;
+  const W = { heat: 0, warn: 0, met: 0, late: 0, goal: [[0, 0], [0, 0]], hunt: [0, 0], lx: 0, lz: 0, cuff: 0, calm: 0, call: 0, sir: null }, pl = G.pl, cars = life.cars.filter(c => c.cop && !c.ghost), men = life.cops.filter(f => !f.ghost); let tn = 0, kn = 0, spawnT = 0;
   W.stars = () => min(3, ceil(W.heat - .01)); W.add = n => { if (cheat.calm || G.dead || G.busted) return; spot(); if (!W.heat) { W.warn += n; if (W.warn < .6) return; n = W.warn; W.warn = 0; W.call = 8; W.met = W.late = 0; spawnT = 0; } W.heat = min(3, W.heat + n); W.calm = 0; };
   /* where they think you are: the last place anyone saw you, then places around it */
   const spot = () => { const p = shop.on ? shop.door : pl; /* the shop is bigger than its house: no way leads to a place in there */ W.lx = p.x; W.lz = p.z; for (const k of [0, 1]) { W.goal[k] = [p.x, p.z]; W.hunt[k] = 0; } };
