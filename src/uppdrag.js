@@ -80,4 +80,4 @@ export function film(cam) { if (!M.on) return; const A = act.at(), D = A.d, s = 
     : wide ? [at(D / 2 + .5 - k * .5, 3.5 - k * .7, 1.45), at(D / 2, 0, 1.3), 44] : who === 'm' ? [at(D + .85 - k * .15, .62, 1.68), at(0, -.05, 1.5), 40] : [at(-.85, .62, 1.7), at(D, -.05, 1.5), 40];
   cam.position.set(...from); cam.lookAt(...to); cam.fov = max(f, 2 * atan(tan((wide ? 24 : 17) * PI / 180) / cam.aspect) * 180 / PI); }
 /* for the arrow: [name, place, how close counts as there], or nothing when the missions are over */
-export const goal = () => !man || M.step === 'klar' ? null : M.step === 'mot' ? ['Mannen på torget', [man.x, man.z], 3] : M.step === 'lund' ? ['Lund', LUND, 25] : shop.on ? ['Kassan', out(2.75, -3.2), 1.5] : ['Matöppet', [shop.door.x, shop.door.z], 3];
+export const goal = () => !man || M.step === 'klar' || M.step === 'mot' && man.off /* gone home for the night */ ? null : M.step === 'mot' ? ['Mannen på torget', [man.x, man.z], 3] : M.step === 'lund' ? ['Lund', LUND, 25] : shop.on ? ['Kassan', out(2.75, -3.2), 1.5] : ['Matöppet', [shop.door.x, shop.door.z], 3];

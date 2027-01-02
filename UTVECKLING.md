@@ -214,3 +214,14 @@ Användaren vill vänta med mer bygge tills användningsgränsen har återställ
 - Mannen på tåget heter `hjarup` (`fo_hjarup`, `who('hjarup')` ger hans nummer). Sitter han på ett säte: `act` 9 i folkben.js och `q.seat` = sätets höjd + .17 m, delat med `h`. Han pratar med `talk()` ur mun.js som alla andra; guldtanden syns när munnen är öppen.
 - Munnarna: `src/mun.js`. `talk(f, text)` låter vem som helst med mjuk kropp säga en text, `hush(f)` stänger munnen. Bokstäverna blir form 0 till 4 i `q.mun`. Pratbubblorna (`say` i `main.js`) och uppdragens repliker går redan dit. Ny figur: läs av ögon och mun med `verktyg/folk/ansikten.py` och fyll i `EYES` (`folkkropp.js`) och `MOUTHS` (`mun.js`).
 - Barnen kan aldrig skadas. Nya faror ska läggas till i `figurer.js`. Test: `node figurer.js <fil> [phone] [pics]`.
+
+## Natten (version 3)
+- `src/natt.js`. Kl 21.00 ringer klockan (sju slag) och texten "Tre timmar kvar till midnatt. Ta skydd!" kommer en gång per kväll. Rutan `#natt` räknar ner till midnatt och sedan till gryningen. Kl 00.00 blir de som är kvar ute zombier, kl 06.00 är allt som vanligt. En timme i spelet är 150 sekunder.
+- Ingen person skapas eller tas bort. En zombie är samma person i `life.folk` med `zom` = 1, den som hunnit in har `off` och `hem`. Därför kan ingen komma tillbaka dubbelt.
+- **Så återställs de kl 06.00:** `dawn()` tar bort `zom`, sår och fall, och personen går hem till sin vanliga runda från platsen där den stod (`back`). De extra zombierna (`extra`) försvinner och blir lediga igen. De som var inne kommer ut en efter en till ungefär 06.50.
+- `f.kept` = blir aldrig zombie: barnen (`royal`) och mannen med uppdraget (`skum`). De går in direkt kl 21 och är inne hela natten. `turn()` vägrar dem även om en annan dator säger något annat. Zombier letar bara efter dem som står i `N.players()`, och bara `me` skadas här.
+- Skydd (`N.safe`): i Matöppet, i trapphuset, på förskolans område och ombord på tåget. Zombier går aldrig in där. Pilen pekar på närmaste skydd, utom under ett pågående uppdrag och långt från Jakriborg. Ingen hoppar över natten: klockan går likadant för alla.
+- Horderna: tre mötesplatser som byts varje halvtimme i spelet, samma på alla datorer (`dice` räknar ut dem ur kvällens tal). De ser 32 m framåt, hör steg, motorer och skott, och väcker varandra. Sju skott fäller en, en bil välter den men den reser sig. Högst 40 på datorn och 26 på mobilen.
+- Två spelare: allt som behövs ligger i `N.st`. `N.set(kopia)` tar över en annan dators natt och kan köras flera gånger utan att något blir dubbelt. Inkopplingen i nätspelet är inte gjord.
+- Utseendet: `DEAD` i `folkkropp.js` målar om den vanliga figuren (hud, sår, trasiga kläder, ögon), munnen är den ur mun.js. Gång och armar: `act` 11 (jagar) och 12 (går) i `folkben.js`.
+- Test: `node natt.js <fil> [phone] kvall`, samma med `natt` och `bild`. Zombierna och barnen prövas där, inte i `figurer.js`.
