@@ -2,7 +2,7 @@
 // Friends (G.net.players) are drawn here and on the round map, in the colour of their figure.
 import { FIGS } from './hjalte.js';
 /* the same colours as DOT in natverk.js: the jackets by figure, or by player number */
-const DOT = ['#2456c4', '#b3201c', '#2c8a4b', '#d99a1c'], PIN = '#e2402f', colour = p => DOT[p.fig ? FIGS.indexOf(p.fig) : p.slot] || '#fff';
+const DOT = ['#2456c4', '#b3201c', '#2c8a4b', '#d99a1c'], PIN = '#e2402f', JOB = '#ffb52e', colour = p => DOT[p.fig ? FIGS.indexOf(p.fig) : p.slot] || '#fff';
 const CSS = `#storkarta{position:fixed;inset:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));z-index:15;border-radius:18px;overflow:hidden;background:#10181d;box-shadow:0 6px 30px #000a;touch-action:none;user-select:none;-webkit-user-select:none}
 #storkarta canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}#storkarta button{position:absolute;min-width:48px;min-height:48px;border:0;border-radius:24px;background:#fffdf6;color:#23282b;font:800 24px/1 system-ui,sans-serif;box-shadow:0 2px 8px #0006}
 #storkarta .x{top:10px;right:10px}#storkarta .in{right:10px;bottom:70px}#storkarta .ut{right:10px;bottom:14px}#storkarta .hit{left:10px;bottom:14px;font-size:15px;padding:0 16px}#storkarta .bort{left:10px;top:10px;font-size:15px;padding:0 16px}
@@ -38,7 +38,7 @@ export function makeBigMap({ base, Z, Land, G, mp, head, town = [] }) {
     g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 12px system-ui,sans-serif'; if (s >= .45) for (const t of tags) { const [x, y] = scr(t.x, t.z); g.save(); g.translate(x, y); g.rotate(t.a); g.lineWidth = 3.5; g.strokeStyle = '#ffffffe0'; g.strokeText(t.n, 0, 0); g.fillStyle = '#3a4146'; g.fillText(t.n, 0, 0); g.restore(); }
     g.textBaseline = 'alphabetic'; const pl = G().pl; g.font = '700 14px system-ui,sans-serif';
     for (const p of G().net.players.values()) { if (!p.now) continue; const [x, y] = scr(p.now.x, p.now.z); g.globalAlpha = p.away ? .45 : 1; g.fillStyle = colour(p); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); g.stroke(); g.lineWidth = 4; g.strokeStyle = '#10181dcc'; g.strokeText(p.name, x, y - 15); g.fillStyle = '#fff'; g.fillText(p.name, x, y - 15); g.globalAlpha = 1; }
-    if (M.pin) { const [x, y] = scr(...M.pin); g.fillStyle = PIN; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.arc(x, y - 22, 10, Math.PI * .8, Math.PI * .2); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y - 22, 3.5, 0, 7); g.fill(); }
+    /* where the job is to be done (uppdrag.js), and the player's own pin */ for (const [q, c_] of [[G().spot, JOB], [M.pin, PIN]]) if (q) { const [x, y] = scr(...q); g.fillStyle = c_; g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.arc(x, y - 22, 10, Math.PI * .8, Math.PI * .2); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y - 22, 3.5, 0, 7); g.fill(); }
     { const [x, y] = scr(pl.x, pl.z); g.save(); g.translate(x, y); g.rotate(Math.PI - head()); g.fillStyle = PIN; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.fill(); g.stroke(); g.restore(); } };
   /* fingers and the mouse: one drags, two pinch, a short tap pins */
   const mid = () => { const v = [...P.values()]; return [(v[0].x + v[1].x) / 2, (v[0].y + v[1].y) / 2, Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y)]; }, xy = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -59,6 +59,6 @@ export function makeBigMap({ base, Z, Land, G, mp, head, town = [] }) {
     goal(pl) { if (!M.pin) return null; if (Math.hypot(M.pin[0] - pl.x, M.pin[1] - pl.z) < 15) { M.pin = null; const g_ = G(); g_.msg = 'Framme vid nålen'; g_.msgT = 3; tell(); return null; } return ['Nål', M.pin, 15]; },
     /* on the round map, drawn where it is turned and scaled: world metres times Z, the player in the middle. Far ones sit on the edge */
     mini(mc, pl, k) { const dot = (x, z, f, r) => { let dx = x - pl.x, dz = z - pl.z; const d = Math.hypot(dx, dz), e = 112; if (d > e) { dx *= e / d; dz *= e / d; } mc.fillStyle = f; mc.strokeStyle = '#fff'; mc.lineWidth = 2.5 / k; mc.beginPath(); mc.arc(dx * Z, dz * Z, r / k, 0, 7); mc.fill(); mc.stroke(); };
-      if (M.pin) dot(M.pin[0], M.pin[1], PIN, 8); for (const p of G().net.players.values()) if (p.now) dot(p.now.x, p.now.z, colour(p), 9); } };
+      const q = G().spot; if (q) dot(q[0], q[1], JOB, 8); if (M.pin) dot(M.pin[0], M.pin[1], PIN, 8); for (const p of G().net.players.values()) if (p.now) dot(p.now.x, p.now.z, colour(p), 9); } };
   return M;
 }

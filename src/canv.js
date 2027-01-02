@@ -10,4 +10,6 @@ let roof_; export const roofTex = () => roof_ ||= photo('roof', 256);   // 8 by 
 export const lift = (c, k = 1.3) => new THREE.Color(c).multiplyScalar(k);
 export const coat = (g, x, y, w, h, s) => { const p = pic('plaster'); if (!p) return; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.globalCompositeOperation = 'multiply'; for (let i = x; i < x + w; i += s) for (let j = y; j < y + h; j += s) g.drawImage(p, i, j, s, s); g.restore(); };
 export const release = renderer => { let n = 0; for (const e of all) if (!e.off && renderer.properties.get(e.t).__webglTexture) { n += e.c.width * e.c.height * 4; e.c.width = e.c.height = 1; e.off = true; } return n; };
+/* paint one picture again and let go of the drawing as soon as the chip has it; or leave it out from now on, when it is used no more */
+export const redo = t => { const e = all.find(e => e.t === t); if (!e) return; e.draw(); e.off = false; t.needsUpdate = true; t.onUpdate = () => { e.c.width = e.c.height = 1; e.off = true; t.onUpdate = null; }; }, forget = t => { const i = all.findIndex(e => e.t === t); if (i >= 0) all.splice(i, 1); };
 export const repaint = () => { for (const e of all) if (e.off) { e.draw(); e.off = false; e.t.needsUpdate = true; } };

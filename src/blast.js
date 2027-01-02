@@ -27,7 +27,7 @@ export function makeBlast({ G, scene, life, props, note, S, tone, hiss, puff, bl
   /* kind 0 smoke, 1 fireball, 2 flame */
   const part = (kind, x, y, z, vx, vy, vz, s0, s1, T, al = 1, up = 0) => { let q = P[pi++ % N]; for (let i = 0; i < 6 && q.t > 0; i++) q = P[pi++ % N]; Object.assign(q, { kind, x, y, z, vx, vy, vz, s0, s1, t: T, T, al, up, e: R() }); };
   /* ---- places that burn ---- */
-  const sites = [], burn = o => { if (sites.length > 22) sites.shift(); const s = { r: 1, T: 30, t: 0, n: R(), m: R(), ...o }; sites.push(s); return s; };
+  const sites = [], burn = o => { if (sites.length > 22) sites.shift(); const s = { r: 1, T: 30, t: 0, n: R(), m: R(), ...o }; sites.push(s); return at(s); /* its place at once: a scare from nowhere sends the whole town away for good */ };
   const at = s => { const f = s.f; if (!f) return s; if (f === G) { s.x = G.pl.x; s.z = G.pl.z; s.y = (G.mode === 'foot' ? G.F.y : 0) + .7; return s; } if (f.x === undefined || f.off) { s.t = s.T; return s; } s.x = f.x; s.z = f.z; s.y = s.car ? .75 + (f.hy || 0) : .5; if (f.rag && f.m === 'rag') { const h = f.rag.hub(); s.x = h[0]; s.y = h[1]; s.z = h[2]; } return s; };
   const B0 = {};
   /* ---- holes ---- */

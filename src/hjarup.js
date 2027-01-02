@@ -2,14 +2,14 @@
 // resa.js draws him in his seat. uppdrag.js runs the talk. main.js calls tick and goal, game.js asks near about the action button.
 import * as THREE from 'three';
 import * as KR from './folkkropp.js';
-import { M, meet } from './uppdrag.js';
+import { M, meet, busy, goal as job } from './uppdrag.js'; import * as Jobs from './jobs.js'; import * as Gang from './gang.js';
 import { host, ride, place, seat, GUEST } from './resa.js';
 import { shop } from './butik.js';
 import { places } from './land.js';
 import { sheet, pic } from './canv.js';
 import { light } from './latt.js';
 import { sign, show } from './ikon.js';
-const { sin, cos, hypot, PI } = Math, P = new THREE.Vector3();
+const { sin, cos, hypot, PI } = Math;
 /* tuning: middle of the door in Lund and the way it faces, what the job pays, how close one must be to him and to the door */
 const YARD = [3350.25, -3477.88, .024], PAY = 5000, TALK_AT = 2.2, DOOR_AT = 2;
 const own = KR.NAMES.indexOf('hjarup'); host.fig = KR.ON(own) ? own : 9; host.q = Object.assign(KR.state(), { i: 4 }); host.on = true;
@@ -50,24 +50,24 @@ function makeDoor(scene) { const g = new THREE.Group(), mat = (color, o) => { co
   /* a small roof over it on two iron brackets, and the step */ box(1.56, .07, .7, 0, 2.98, .34, new THREE.MeshStandardMaterial({ color: '#3a3d40', roughness: .9 })).rotation.x = .2; for (const s of [-1, 1]) box(.05, .05, .66, s * .7, 2.72, .31, iron).rotation.x = -.57; box(1.5, .14, .62, 0, .07, .42, new THREE.MeshStandardMaterial({ color: '#8b877f', roughness: .9 })); scene.add(g); return g; }
 
 /* G, the scene, the town (for the platform), say = a bubble over somebody's head, body = the player's figure */
-export function link(o) { ({ G, say, body } = o); yard = makeDoor(o.scene); bag = makeBag(); mark = sign(o.scene); /* the same sign for the man on the square */ M.mark = sign(o.scene); o.scene.add(bag); /* the platform in Hjärup where the trains to Lund stop, for the arrow */ const e = o.W.furn.filter(e => e[3] > 0); track = e[e.length >> 1]; }
+export function link(o) { ({ G, say, body } = o); Jobs.link(o); Gang.link(o); yard = makeDoor(o.scene); bag = makeBag(); mark = sign(o.scene); /* the same sign for the man on the square */ M.mark = sign(o.scene); o.scene.add(bag); /* the platform in Hjärup where the trains to Lund stop, for the arrow */ const e = o.W.furn.filter(e => e[3] > 0); track = e[e.length >> 1]; }
 const close = (F, x, z, y, r) => hypot(F.x - x, F.z - z) < r && Math.abs(F.y - y) < 1.2;
 /* the action button: talk to him, leave the bag at the door */
-export function near(F) { if (!G || M.on || shop.on) return null;
+export function near(F) { const q = G && Jobs.near(F); if (q) return q; if (!G || M.on || shop.on) return null;
   if (H.step === 'mot') { const p = place(F); /* not while he lies on the floor: he gets up and the offer stands */ if (!p || host.down || p.i !== GUEST.car || ride.sit && (ride.sit.up || no === p.t) || hypot(F.x - host.x, F.z - host.z) > TALK_AT) return null; return { t: 'Prata', go: () => { if (ride.sit?.s !== GUEST.other) seat(GUEST.car, GUEST.other); lines(p.t.dir); meet(act, H.first); } }; }
   return H.step === 'hem' && !ride.t && close(F, YARD[0], YARD[1], 0, DOOR_AT) ? { t: 'Lämna väskan', go: () => { H.step = 'klar'; left = false; G.loot += PAY; G.note(`Väskan lämnad. Du fick ${PAY} kr`, 5); } } : null; }
 
-export function tick(dt) { if (!G) return; clock += dt; /* a job to give: his sign, while his train is drawn */ show(mark, H.step === 'mot' && !M.on && host.on && host.seen-- > 0, host.x, host.y + .95, host.z, clock); const F = G.F, foot = G.mode === 'foot', pl = G.pl, d = hypot(pl.x - YARD[0], pl.z - YARD[1]);
+export function tick(dt) { if (!G) return; Jobs.tick(dt); Gang.tick(dt); clock += dt; /* a job to give: his sign, while his train is drawn */ show(mark, H.step === 'mot' && !M.on && host.on && host.seen-- > 0, host.x, host.y + .95, host.z, clock); const F = G.F, foot = G.mode === 'foot', pl = G.pl, d = hypot(pl.x - YARD[0], pl.z - YARD[1]);
   /* caught or knocked out with the bag: back to the man */ if (G.dead > 0 || G.busted > 0) { if (H.step === 'hem') { H.step = 'mot'; host.on = true; no = null; fell = 1; } } else if (fell) { fell = 0; G.note('Väskan är borta. Prata med mannen på tåget igen', 5); }
   /* he calls out once on every ride */ if (!ride.t) told = no = host.stay = null; else if (H.step === 'mot' && told !== ride.t && ride.t.v > 3 && hypot(F.x - host.x, F.z - host.z) < 9 && host.x) { told = ride.t; say(host, 'Psst! Du. Kom hit ett tag.', 1); }
   if (H.step === 'hem' && !told2 && foot && !ride.t && d < 25) { told2 = 1; G.note('Knacka på dörren med lampan över', 4); }
   yard.visible = d < 400; if (H.step === 'klar' && d > 40) left = true; const held = H.step === 'hem' && foot; bag.visible = held ? body.visible && !F.sit : H.step === 'klar' && !left;
-  if (held) { /* hangs from the right hand, a little out from the leg */ const a = F.a, h = body.userData.hand; body.updateMatrixWorld(); h ? h.getWorldPosition(P) : P.set(F.x - cos(a) * .25, F.y + .8, F.z + sin(a) * .25); bag.position.set(P.x - cos(a) * .07, P.y - .36, P.z + sin(a) * .07); bag.rotation.set(0, a + PI / 2, 0); }
+  if (held) Jobs.hang(bag, .36);
   else if (bag.visible) { /* on the step by the door */ const a = YARD[2]; bag.position.set(YARD[0] + sin(a) * .42 + cos(a) * .3, .3, YARD[1] + cos(a) * .42 - sin(a) * .3); bag.rotation.set(0, a, 0); }
   host.q.act = host.gest || 0; }
 
-/* for the arrow, like goal in uppdrag.js: nothing until the first mission is done, except aboard, where he sits */
-export const goal = () => { if (!G) return null; const pl = G.pl, lund = hypot(pl.x - places.Lund[0], pl.z - places.Lund[1]) < 2500;
-  if (H.step === 'mot') return ride.t && host.x && no !== ride.t ? ['Mannen på tåget', [host.x, host.z], 1.5] : M.step === 'klar' && !lund ? ['Tåget till Lund', track, 6] : null;
+/* for the arrow, before goal in uppdrag.js: nothing while another job goes on. The bag comes before a new job from the man on the square, and he before the way to the train, which waits for the first job to be done. Aboard: where the man with the bag sits */
+export const goal = () => { if (!G || busy()) return null; const pl = G.pl, lund = hypot(pl.x - places.Lund[0], pl.z - places.Lund[1]) < 2500;
+  if (H.step === 'mot') return ride.t && host.x && no !== ride.t ? ['Mannen på tåget', [host.x, host.z], 1.5] : M.job > 1 && !lund && !job() ? ['Tåget till Lund', track, 6] : null;
   return H.step !== 'hem' ? null : lund || ride.t ? ['Bakgården i Lund', [YARD[0], YARD[1]], 2.5] : ['Tåget till Lund', track, 6]; };
-/* for the tests */ export const man = () => host.q, at = () => ({ x: YARD[0], z: YARD[1], a: YARD[2] });
+/* for the tests */ export const man = () => host.q, at = () => ({ x: YARD[0], z: YARD[1], a: YARD[2] }); export { Gang }; export { MARKS } from './tatuering.js';
