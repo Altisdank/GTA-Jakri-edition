@@ -66,6 +66,7 @@ export const BAD = 'bool bad_(vec3 c){uvec3 u=floatBitsToUint(c)&0x7f800000u;ret
 ` + C.lights_fragment_begin.slice(a, b) + '\n#endif' + C.lights_fragment_begin.slice(b); }
 /* winter in the game: December and January by the player's own calendar. Tree, lights and hats are out and snow lies on the ground; the rest of the year it never snows. ?jul=1 or ?jul=0 decides by hand */
 export const season = (d = new Date(), q = new URLSearchParams(location.search).get('jul')) => q ? q === '1' : d.getMonth() === 11 || d.getMonth() === 0;
+/* places that burn (fire.js), [x, y, z, strength]: at night they light what stands around them in the same way as the street lamps */ export const fires = [];
 export const pools = { m: null }, wx = { grip: 1, wind: 0, gx: 0, gz: 0, night: 0, wet: 0, white: 0, snow: 0 };
 const KIND = { sol: ['Sol', .12, 0, 0, .12, 0], moln: ['Molnigt', .8, 0, 0, .25, .1], regn: ['Regn', .97, 1, 0, .4, .35], blast: ['Blåst', .5, 0, 0, 1, 0], sno: ['Snö', .93, 0, 1, .22, .55] }, NAMES = Object.keys(KIND);
 const C = s => new THREE.Color(s), mix3 = (out, stops, e) => { let i = 0; while (i < stops.length - 2 && e > stops[i + 1][0]) i++; const [a, p] = stops[i], [b, q] = stops[i + 1]; return out.copy(p).lerp(q, clamp((e - a) / (b - a), 0, 1)); };
@@ -99,7 +100,7 @@ export function makeSky({ renderer, scene, sun, hemi, lux, SUN, basis, lamps, sn
     scene.environmentIntensity = .1 + .5 * (1 - night) * (.6 + .4 * ov); scene.environmentIntensity += (.55 - scene.environmentIntensity) * S.in; lux.weather({ day, moon, night, cloud: S.cloud, fog: col, ov, el, flash: S.flash, wind: S.wind, t: now, wet: S.wet, snow: S.white, inn: S.in, sunc: sun.color });
     if ((envT -= dt * (cheat.fast ? 8 : 1)) < 0) { envT = 14; lux.env(); }
     wx.white = S.white; wx.snow = S.snow; wx.wet = max(0, S.wet - S.white); if (pools.m) { pools.m.opacity = sm(.3, .9, wx.wet) * .8; pools.m.visible = pools.m.opacity > .01; } W[0] = dry ? 0 : S.white; W[1] = dry ? 0 : S.wet; W[2] = dark; W[3] = now;
-    if ((lampT -= dt) < 0) { lampT = .3; const L = lamps().map(p => [hypot(p[0] - x, p[2] - z), p]).sort((a, b) => a[0] - b[0]); for (let i = 0; i < NL; i++) { const e = L[i]; if (e) LP.set([e[1][0], e[1][1], e[1][2], 2.6 * sm(60, 42, e[0])], i * 4); else LP[i * 4 + 3] = 0; } }
+    if ((lampT -= dt) < 0) { lampT = .3; const L = lamps().map(p => [hypot(p[0] - x, p[2] - z), p]).sort((a, b) => a[0] - b[0]); for (let i = 0; i < NL; i++) { const e = L[i]; if (e) LP.set([e[1][0], e[1][1], e[1][2], 2.6 * sm(60, 42, e[0])], i * 4); else LP[i * 4 + 3] = 0; } } /* a fire takes the place of the lamp furthest away */ fires.forEach((f, i) => LP.set(f, (NL - 1 - i) * 4)); if (fires.length < S.fn) lampT = 0; S.fn = fires.length;
     if (car) { const s = sin(car.a), c = cos(car.a); HL.set([car.x + s * 2.2, .75 + (car.fy || 0), car.z + c * 2.2, 0, s * .985, -.13, c * .985, 22]); } else HL[7] = 0;
     /* gusts */
     const g = S.wind * (.65 + .35 * sin(now * .9) * sin(now * .37 + 1)), a = .7 + .3 * sin(now * .05); wx.wind = S.wind; SW[0] = .02 + .3 * g * g; SW[1] = now; wx.gx = sin(a) * g * 9; wx.gz = cos(a) * g * 9; wx.grip = 1 - .16 * sm(.3, 1, S.wet) - .46 * sm(.25, .9, S.white);
