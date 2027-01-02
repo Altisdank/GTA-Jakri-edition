@@ -15,7 +15,7 @@ float wxK=1.,wxHt=.5;
 #ifdef GLASV
 varying float vL;
 #endif
-uniform vec2 wxQ;uniform vec4 wxW;uniform vec4 wxL[${NL}];uniform vec4 wxH[2];/* whole numbers, so every graphics card gives the same answer: sin() of large numbers does not, and then the noise breaks along the edges of its squares */float wxR(vec2 q){uvec2 u=uvec2(ivec2(floor(q+.5)));uint h=u.x*1597334677u^u.y*3812015801u;h=(h^(h>>15))*2246822519u;h=(h^(h>>13))*3266489917u;return float((h^(h>>16))>>8)*5.9604645e-8;}float wxN(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(wxR(i),wxR(i+vec2(1,0)),f.x),mix(wxR(i+vec2(0,1)),wxR(i+vec2(1,1)),f.x),f.y);}
+uniform vec2 wxQ;uniform vec4 wxW;uniform vec4 wxL[${NL}];uniform vec4 wxH[2];/* whole numbers, so every graphics card gives the same answer: sin() of large numbers does not, and then the noise breaks along the edges of its squares */float wxR(vec2 q){uvec2 u=uvec2(ivec2(floor(q+.5)));uint h=u.x*1597334677u^u.y*3812015801u;h=(h^(h>>15))*2246822519u;h=(h^(h>>13))*3266489917u;return float((h^(h>>16))>>8)*5.9604645e-8;}/* wxR of the four corners at once: the same numbers, but a shader is built in half the time */float wxN(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);uvec2 u=uvec2(ivec2(floor(i+.5)));uvec4 h=(u.x+uvec4(0u,1u,0u,1u))*1597334677u^(u.y+uvec4(0u,0u,1u,1u))*3812015801u;h=(h^(h>>15))*2246822519u;h=(h^(h>>13))*3266489917u;vec4 r=vec4((h^(h>>16))>>8)*5.9604645e-8;return mix(mix(r.x,r.y,f.x),mix(r.z,r.w,f.x),f.y);}
 float wxS_(vec2 q,float k){return wxN(q*.9)*.075+wxN(q*3.7+3.)*.022+wxN(q*13.)*.0045*k;}
 #include <common>`;
   L.fragmentShader = L.fragmentShader.replace('#include <common>', head).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>

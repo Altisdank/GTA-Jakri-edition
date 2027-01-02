@@ -106,7 +106,7 @@ const dress = (o, cast) => o.traverse(m => { if (m.isMesh) { m.castShadow = cast
 export async function make(scene) {
   const [a, b, c, d] = await Promise.all([UTE, INNE, GN, GF].map(load));
   const g = new THREE.Group(); g.position.set(P.x, .05, P.z); g.rotation.y = P.t; g.scale.setScalar(S); dress(a, true); dress(b, false); g.add(a, b); scene.add(g); ute = a; inne = b;
-  if (ready()) { giant = makeFinn(); giant.g.position.set(...FINN); g.add(giant.g); rest(); nun = makeNun(); nun.g.position.set(NUN[0], -4.9, NUN[1]); g.add(nun.g); }
+  if (ready()) { giant = makeFinn(); giant.g.position.set(...FINN); g.add(giant.g); rest(); nun = makeNun(); nun.g.position.set(NUN[0], -4.9, NUN[1]); g.add(nun.g); giant.g.visible = nun.g.visible = false; }
   g.add(stairs(a, b));
   lamp.position.set(0, -3.4, -27.5); g.add(lamp);
   hotel = new THREE.LOD(); dress(c, true); dress(d, true); hotel.addLevel(c, 0).addLevel(d, 140); hotel.position.set(H.x, .02, H.z); hotel.rotation.y = H.t; hotel.scale.setScalar(HS); scene.add(hotel);
@@ -118,4 +118,4 @@ let last = 0, dim = 0; export const gloom = () => dim;
 export function tick(x, z, y) { if (!ute) return; const now = performance.now() / 1e3, dt = min(.1, now - last), d = hypot(x - P.cx, z - P.cz); last = now; const low = d < 45 && y < -1.5 && abs(loc(P, S, x, z)[0]) < .5 - WELL[1];   /* dark down in the crypt and its passage, not on the stairs */ dim += ((low ? 1 : 0) - dim) * min(1, dt * 3); if (dim < .01) dim = 0; lamp.intensity = d < 45 && y < -1.5 ? 8 * (.82 + .1 * sin(now * 9.1) * sin(now * 4.3) + .08 * sin(now * 23)) : 0;   // candle flicker
   if (giant && finn.t >= 0) { const [u, v] = loc(P, S, x, z); wake(dt, u, v, d < 45 && y < -1.5 && abs(u) < 6.6 && v < -15.5 && v > -33); }
   if (nun && d < 45 && y < -1.5) { const [u, v] = loc(P, S, x, z), a = atan2(u - NUN[0], v - NUN[1]), k = Math.abs(a) < 2.2 ? max(-.75, min(.75, a)) : 0, T = now; nun.neck.rotation.y += (k - nun.neck.rotation.y) * (1 - Math.exp(-dt * 2.2)); nun.neck.rotation.z = .1 + .012 * sin(T * .7); nun.g.scale.y = 1 + .0025 * sin(T * 1.5); }   // she lets her head follow you, and breathes
-  ute.visible = d < 2600; inne.visible = d < 75; hotel.visible = hypot(x - H.x, z - H.z) < 2600; }
+  ute.visible = d < 2600; inne.visible = d < 75; /* they are never outside the picture as far as three knows, so they were drawn in the whole game */ for (const q of [giant, nun]) if (q) q.g.visible = d < 75; hotel.visible = hypot(x - H.x, z - H.z) < 2600; }
