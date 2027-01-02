@@ -22,7 +22,7 @@ const WARN = ['Tre timmar kvar till midnatt. Ta skydd!', 'Domkyrkan ringer, och 
 const DAWN = ['Klockan är sex. De är människor igen. Fråga inte vad de minns.', 'Solen är uppe. Alla går till jobbet som om inget har hänt.', 'God morgon. Du överlevde natten. Kaffet är slut, annars är allt som vanligt.'];
 
 export function makeNight({ G, life, nav, note, tone, hiss, ear, puff, blocked, noGun }) {
-  const folk = life.folk, pl = G.pl, st = { on: 0, world: 1, n: 0, seed: 0, phase: 'day', h: 12, warned: 0, cast: 0 /* this night's dead are chosen */, turned: [], extra: [] }, N = { st, mob: [], sweep: f => f() /* a dark moment in which the clock may jump (krakor.js) */ }, town = folk.filter(f => !f.cop); for (const f of town) /* never a zombie: the children, and the man with the mission */ f.kept = !!(f.royal || f.skum);
+  const folk = life.folk, pl = G.pl, st = { on: 0, world: 1, n: 0, seed: 0, phase: 'day', h: 12, warned: 0, cast: 0 /* this night's dead are chosen */, turned: [], extra: [] }, N = { st, mob: [], sweep: f => f() /* a dark moment in which the clock may jump (krakor.js) */ }, town = folk.filter(f => !f.cop); for (const f of town) /* never a zombie: the children, the man with the mission, and the three who want the player for their gang */ f.kept = !!(f.royal || f.skum || f.keep);
   const inn = (x, z) => { const q = Inn.cell(x, z, 0); return !!(q && q.in); }, taboo = (x, z) => noGun(x, z) || inn(x, z), net = () => G.net, clock = () => performance.now();
 
   /* ---- a town: a grid of where the dead may go, and how far every square metre is from the nearest of some places ---- */
