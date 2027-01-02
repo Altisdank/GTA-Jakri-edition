@@ -69,21 +69,23 @@ const FINN = [-2.15, -4.9, -23.75], finn = { t: -1, a: Math.PI, to: 0, cd: 0, hi
 /* what Finn shouts, once each time, for the game to show */
 const LINES = ['VEM VÄCKER FINN?!', 'Du hörde mig inte komma, va?', 'GISSA MITT NAMN!', 'Ingen slipper undan jätten Finn!'];
 /* by(): what his roar sets off (natt.js), at the one who poked him. Playing together (main.js): poke() tells the others, others() is where they stand, [x, z, y] each */ export const woken = { by: null, poke: null, others: null };
-/* t: for how long he has been awake already */ export const poke = (t = 0, mine = 0) => { if (!giant || finn.t >= 0) return; finn.t = t; finn.mine = mine; };
+/* t: for how long he has been awake already */ export const poke = (t = 0, mine = 0) => { if (!giant || finn.t >= 0) return; finn.t = t; finn.mine = mine; finn.said = finn.roar = 0; finn.gr = 9; };
 const inCrypt = (x, z, y) => { const [u, v] = loc(P, S, x, z); return hypot(x - P.cx, z - P.cz) < 45 && y < -1.5 && abs(u) < 6.6 && v < -15.5 && v > -33 ? [u, v] : null; };
 export const shout = () => { const w = finn.say; finn.say = null; return w; };
+/* his voice: [clip, x, z, y] */ export const voice = () => { const n = finn.snd; if (!n) return null; finn.snd = null; const p = giant.g.getWorldPosition(new THREE.Vector3()); return [n, p.x, p.z, p.y]; };
 export const blow = () => { const h = finn.hit; finn.hit = null; return h; };
 const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
 function rest() { giant.g.position.set(...FINN); finn.t = -1; finn.a = Math.PI; giant.face(false); giant.hot.uHot.value = giant.hot.uFar.value = 0; giant.arms(POSE.hug, POSE.hug, 0); giant.legs(0, 0, 0); giant.g.scale.set(1, 1, 1); giant.g.rotation.y = finn.a; }
 /* poked, he wakes (3 s), turns (1.5 s), roars (1.5 s), then goes after you round the crypt and strikes when he reaches you; when you are gone or after a while he walks back to his pillar, shrinks and turns to stone again */
 function wake(dt, u, v, here, me) { const H = giant.hot, p = giant.g.position; let t = finn.t += dt; if (t > 6 && t < 14 && !here) t = finn.t = 14;
   const k = t < 14 ? ease(t / 3) : 1 - ease((t - 14) / 3); H.uT.value = t; giant.g.scale.set(1 + .3 * k, 1 + .25 * k, 1 + .3 * k); H.uHot.value = t < 14 ? .6 + .6 * k : 1.2 * k; H.uFar.value = .4 + 3.6 * k;   // bigger, wider and longer, the cracks glowing further and further
+  /* the roar swells for a second before he throws out his arms */ if (t >= 3.6 && t < 6 && !finn.roar) { finn.roar = 1; finn.snd = 'finn_roar'; finn.gr = 9; } if (t > 6 && t < 14 && t > finn.gr) { finn.gr = t + 3 + Math.random() * 2; finn.snd = 'finn_growl1'; }
   const face = (x, z, r) => { const d = ((atan2(x - p.x, z - p.z) - finn.a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI; finn.a += max(-dt * r, min(dt * r, d)); }, walk = (x, z, sp, stop) => { const d = hypot(x - p.x, z - p.z); if (d <= stop) { giant.legs(0, 0, 0); return d; } const s_ = min(d - stop, dt * sp); p.x = max(-5.4, min(5.4, p.x + sin(finn.a) * s_)); p.z = max(-32.2, min(-16.6, p.z + cos(finn.a) * s_)); giant.legs(t * 6, .6, 0); return d; };
   if (t < 3) { const j = ease(t / 3) * .03; p.set(FINN[0] + sin(t * 61) * j, FINN[1], FINN[2] + sin(t * 53) * j); giant.arms(POSE.hug, POSE.stand, ease(t / 3)); }
   else if (t < 4.5) { face(u, v, 2.6); giant.legs(t * 7, .5, 0); }   // turns round to face you
   else if (t < 6) { if (!finn.said) { finn.said = 1; finn.say = LINES[0]; if (finn.mine) woken.by?.(); } giant.face(true); giant.arms(POSE.stand, POSE.rage, ease((t - 4.5) * 2)); giant.legs(0, 0, .08 * ease((t - 4.5) * 2)); giant.neck.rotation.x = -.25 * ease((t - 4.5) * 2); }   // raaaaawr
   else if (t < 14) { giant.face(true); giant.neck.rotation.x = 0; face(u, v, 3.2); const d = walk(u, v, 1.9, 1.2); finn.cd -= dt; const sw = max(0, finn.cd - 1.1) / .7;   // after you; a blow when he is close, one every two seconds
-    giant.arms(POSE.stand, POSE.rage, sw > 0 ? 1 - sw : 1); if (finn.cd <= 0 && d < 2) { finn.cd = 1.8; finn.say = LINES[1 + (finn.said++ - 1) % 3]; const a = P.t + finn.a; if (me) finn.hit = [sin(a), cos(a)]; } }
+    giant.arms(POSE.stand, POSE.rage, sw > 0 ? 1 - sw : 1); if (finn.cd <= 0 && d < 2) { finn.cd = 1.8; finn.snd = 'finn_growl2'; finn.gr = t + 3; finn.say = LINES[1 + (finn.said++ - 1) % 3]; const a = P.t + finn.a; if (me) finn.hit = [sin(a), cos(a)]; } }
   else { giant.face(false); giant.arms(POSE.hug, POSE.rage, k); face(FINN[0], FINN[2], 2.6); if (walk(FINN[0], FINN[2], 1.4, .05) <= .05) finn.a += (Math.PI - finn.a) * min(1, dt * 2); if (t > 17) { if (hypot(p.x - FINN[0], p.z - FINN[2]) > .1) finn.t = 16.9; else return rest(); } }   // back to his pillar
   giant.g.rotation.y = finn.a; }
 /* what the cut-out holes need: the steps down, the walls of the shaft and the passage, and the two west doors standing open. Materials from the models themselves */
