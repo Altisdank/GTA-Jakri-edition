@@ -60,7 +60,8 @@ export function near(F) { if (!near_(F.x, F.z)) return null; const [u, v] = loc(
   if (giant && finn.t < 0 && abs(yl + 4.9) < .6 && hypot(u - FINN[0], v - FINN[2]) < 2.2) return { t: 'Peta på Finn', go: () => { finn.t = 0; } }; return null; }
 
 /* ---- the models ---- */
-let ute = null, inne = null, hotel = null, lamp = null, giant = null, nun = null;
+/* a warm light in the crypt, 0 elsewhere. main.js puts it in the scene before the first picture and it is never hidden: three rebuilds every lit shader when the number of lights changes (20 s on a slow phone) */ export const lamp = new THREE.PointLight('#ffb070', 0, 11 * S, 1.8);
+let ute = null, inne = null, hotel = null, giant = null, nun = null;
 const NUN = [0, -30.3];   // the nun stands between the angel pillars at the east end of the crypt, looking at whoever comes
 /* the giant Finn: at rest a stone statue hugging his pillar, as in the crypt. Poked, he wakes: cracks glow, he grows a little bigger, wider and longer, turns round and roars; then he goes back to his pillar */
 const FINN = [-2.15, -4.9, -23.75], finn = { t: -1, a: Math.PI, to: 0, cd: 0, hit: null };
@@ -107,14 +108,14 @@ export async function make(scene) {
   const g = new THREE.Group(); g.position.set(P.x, .05, P.z); g.rotation.y = P.t; g.scale.setScalar(S); dress(a, true); dress(b, false); g.add(a, b); scene.add(g); ute = a; inne = b;
   if (ready()) { giant = makeFinn(); giant.g.position.set(...FINN); g.add(giant.g); rest(); nun = makeNun(); nun.g.position.set(NUN[0], -4.9, NUN[1]); g.add(nun.g); }
   g.add(stairs(a, b));
-  lamp = new THREE.PointLight('#ffb070', 8, 11 * S, 1.8); lamp.position.set(0, -3.4, -27.5); g.add(lamp);   // a warm light in the crypt, 0 elsewhere. Never hide it: three rebuilds every lit shader when the number of lights changes (20 s on a slow phone)
+  lamp.position.set(0, -3.4, -27.5); g.add(lamp);
   hotel = new THREE.LOD(); dress(c, true); dress(d, true); hotel.addLevel(c, 0).addLevel(d, 140); hotel.position.set(H.x, .02, H.z); hotel.rotation.y = H.t; hotel.scale.setScalar(HS); scene.add(hotel);
   { const wood = new THREE.MeshStandardMaterial({ color: '#4a2a1a', roughness: .7 }), cloth = new THREE.MeshStandardMaterial({ color: '#f1ece2', roughness: .9 }), top = new THREE.CylinderGeometry(.42, .42, .04, 16), leg = new THREE.CylinderGeometry(.05, .05, .72, 6), seat = new THREE.BoxGeometry(.42, .05, .42), back = new THREE.BoxGeometry(.42, .5, .04), T = new THREE.Group();
     for (const [u, v] of TABLES) { const t = new THREE.Mesh(top, cloth), l = new THREE.Mesh(leg, wood); t.position.set(u, FLOOR + .74, v); l.position.set(u, FLOOR + .37, v); T.add(t, l);
       for (const k of [-1, 1]) { const c = new THREE.Mesh(seat, wood), b = new THREE.Mesh(back, wood); c.position.set(u + k * .62, FLOOR + .45, v); b.position.set(u + k * .84, FLOOR + .7, v); b.rotation.y = Math.PI / 2; T.add(c, b); } }
     T.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); c.add(T); } }   // tables and chairs in the near model only
 let last = 0, dim = 0; export const gloom = () => dim;
-export function tick(x, z, y) { if (!ute) return; const now = performance.now() / 1e3, dt = min(.1, now - last), d = hypot(x - P.cx, z - P.cz); last = now; const low = d < 45 && y < -1.5 && abs(loc(P, S, x, z)[0]) < .5 - WELL[1];   /* dark down in the crypt and its passage, not on the stairs */ dim += ((low ? 1 : 0) - dim) * min(1, dt * 3); if (dim < .01) dim = 0; if (lamp) lamp.intensity = d < 45 && y < -1.5 ? 8 * (.82 + .1 * sin(now * 9.1) * sin(now * 4.3) + .08 * sin(now * 23)) : 0;   // candle flicker
+export function tick(x, z, y) { if (!ute) return; const now = performance.now() / 1e3, dt = min(.1, now - last), d = hypot(x - P.cx, z - P.cz); last = now; const low = d < 45 && y < -1.5 && abs(loc(P, S, x, z)[0]) < .5 - WELL[1];   /* dark down in the crypt and its passage, not on the stairs */ dim += ((low ? 1 : 0) - dim) * min(1, dt * 3); if (dim < .01) dim = 0; lamp.intensity = d < 45 && y < -1.5 ? 8 * (.82 + .1 * sin(now * 9.1) * sin(now * 4.3) + .08 * sin(now * 23)) : 0;   // candle flicker
   if (giant && finn.t >= 0) { const [u, v] = loc(P, S, x, z); wake(dt, u, v, d < 45 && y < -1.5 && abs(u) < 6.6 && v < -15.5 && v > -33); }
   if (nun && d < 45 && y < -1.5) { const [u, v] = loc(P, S, x, z), a = atan2(u - NUN[0], v - NUN[1]), k = Math.abs(a) < 2.2 ? max(-.75, min(.75, a)) : 0, T = now; nun.neck.rotation.y += (k - nun.neck.rotation.y) * (1 - Math.exp(-dt * 2.2)); nun.neck.rotation.z = .1 + .012 * sin(T * .7); nun.g.scale.y = 1 + .0025 * sin(T * 1.5); }   // she lets her head follow you, and breathes
   ute.visible = d < 2600; inne.visible = d < 75; hotel.visible = hypot(x - H.x, z - H.z) < 2600; }
