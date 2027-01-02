@@ -4,13 +4,13 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as KR from './folkkropp.js';
-import { light } from './latt.js';
+import { light } from './latt.js'; import { SHELTER } from './torso.js';
 import { M, meet } from './uppdrag.js';
 const { min, max, abs, hypot, sin, cos, atan2, PI, floor } = Math, wrap = a => atan2(sin(a), cos(a)); let sd = 4177; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, pick = a => a[r() * a.length | 0];
 export const DEEP = -40; const H = 2.5, T = .3, XE = 8.3, W = 2.75, PRICE = 500;
 /* x, z, the direction out from the wall, what the arrow calls it, town. The walls of Jakriborg are thicker, and in Lund the doors stand in the middle between two windows: moved out from the wall and to the right */
 export const DOORS = [[-56.66, 43.44, 1.124, 'torget', 0], [-110.88, 19.95, -2.013, 'nordväst', 0], [3.62, -32.49, -1.913, 'Köpmannagatan', 0], [24.92, 12.21, -3.068, 'mitt i byn', 0], [-5.39, 99.59, .795, 'söder', 0], [112.64, 151.55, 1.126, 'vid stationen', 0], [264.75, 701.13, -1.571, 'Hjärup', 1],
-  [3572.88, -3262.88, 1.546, 'väster om domkyrkan', 2], [3677.11, -3191.45, -3.111, 'bakom domkyrkan', 2], [3336.13, -3263, -.139, 'vid Grand Hotel', 2], [3501.25, -3342.88, 1.329, 'mitt i Lund', 2], [3363.88, -3466.75, 3.142, 'vid Lund C', 2]].map(([x, z, a, name, town], i) => { const s = sin(a), c = cos(a), f = i === 3 ? .34 : town ? 0 : .2, l = town ? .28 : 0; return { i, x: x + s * f + c * l, z: z + c * f - s * l, a, name, town, s, c, shut: -1, wait: 0 }; });
+  [3572.88, -3262.88, 1.546, 'väster om domkyrkan', 2], [3677.11, -3191.45, -3.111, 'bakom domkyrkan', 2], [3336.13, -3263, -.139, 'vid Grand Hotel', 2], [3501.25, -3342.88, 1.329, 'mitt i Lund', 2], [3363.88, -3466.75, 3.142, 'vid Lund C', 2], /* the thirteenth, alone in Malmö: it belongs to Hamnrådet */ [...SHELTER, 'vid Turning Torso', 3]].map(([x, z, a, name, town], i) => { const s = sin(a), c = cos(a), f = i === 3 ? .34 : town ? 0 : .2, l = town === 2 ? .28 : 0; return { i, x: x + s * f + c * l, z: z + c * f - s * l, a, name, town, s, c, shut: -1, wait: 0 }; });
 /* `at`: the door whose room I am in, `talk`: the one I am talking at */ export const S = { at: null, talk: null, ready: false, g: null }; let G, N, L, now = 0, open = 0, leaves, glow, eyes, leafIn, crowd = null, stage = 0, thud = 6;
 const loc = (d, X, Z) => { const a = X - d.x, b = Z - d.z; return [-a * d.s - b * d.c, a * d.c - b * d.s]; }, out = (d, x, z) => [d.x - x * d.s + z * d.c, d.z - x * d.c - z * d.s];
 const solid = [], hard = (x0, x1, z0, z1) => solid.push({ x0, x1, z0, z1 }), room = (x, z) => x > T && x < XE && abs(z) < W || /* the doorway, while the door is open */ open > .4 && x > -.5 && x <= T + .05 && abs(z) < .5;
